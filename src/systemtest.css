@@ -1,0 +1,53 @@
+.system-main { width: min(100%, 1060px); margin: 0 auto; padding: 36px 32px 32px; }
+.system-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+.system-heading h1 { font-size: 30px; line-height: 1.25; color: #354b53; }
+.system-eyebrow { font-size: 11px; letter-spacing: 1.2px; color: #596d74; margin-bottom: 9px; }
+.system-intro { background: #f0f7f7; padding: 20px; margin: 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.system-intro button { flex-shrink: 0; }
+.system-progress { display: block; width: 100%; height: 12px; border: 1px solid #9cb7c0; border-radius: 5px; overflow: hidden; background: white; accent-color: #007a9c; }
+.system-progress::-webkit-progress-bar { background: white; }
+.system-progress::-webkit-progress-value { background: #007a9c; }
+.system-progress::-moz-progress-bar { background: #007a9c; }
+.system-progress-label { text-align: right; color: #586971; font-size: 12px; margin: 6px 0 18px; }
+.system-checks { list-style: none; padding: 0; margin: 0; border-top: 1px solid #d9e1e3; }
+.system-check { display: grid; grid-template-columns: 32px minmax(0, 1fr) 80px; gap: 18px; padding: 26px 0; border-bottom: 1px solid #d9e1e3; }
+.check-symbol { display: flex; justify-content: center; align-items: center; height: 32px; border-radius: 50%; background: #edf2f3; color: #596e77; font-size: 17px; }
+.status-pass .check-symbol { color: white; background: #398342; font-size: 23px; }
+.status-fail .check-symbol { color: white; background: #ae3636; font-size: 27px; }
+.status-warn .check-symbol { color: #754b00; background: #fff0c5; font-weight: bold; }
+.status-running .check-symbol { color: #007a9c; background: #e1f3f7; }
+.check-heading { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; flex-wrap: wrap; }
+.check-heading h2 { font-size: 20px; color: #384b54; }
+.check-status { text-transform: capitalize; font-size: 12px; color: #52666e; }
+.status-pass .check-status { color: #256131; }
+.status-fail .check-status { color: #a13232; }
+.status-warn .check-status { color: #805500; }
+.check-rerun { align-self: start; margin-top: 5px; font-size: 14px; }
+.check-detail { overflow-wrap: anywhere; }
+.check-tip, .check-note { color: #5c6870; font-size: 13px; line-height: 1.6; }
+.check-tip { margin: 14px 0 0; }
+.mic-meter { max-width: 380px; margin: 14px 0; }
+.mic-meter label { display: block; font-size: 13px; }
+.mic-meter label span { color: #5c6870; }
+.mic-meter meter { width: 100%; height: 22px; }
+.camera-preview { display: block; width: 260px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #edf2f3; border: 1px solid #cbd7dc; }
+.app-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 20px 0; }
+.app-checklist label { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; cursor: pointer; }
+.system-summary { background: #f0f7f7; padding: 24px; margin-top: 30px; border-left: 4px solid #007a9c; }
+.system-summary h2 { font-size: 22px; margin-bottom: 10px; }
+.system-summary p { margin: 0; font-size: 14px; }
+.system-summary ul { list-style: disc; padding-left: 22px; margin-bottom: 14px; }
+.summary-pass { background: #eef7ee; border-color: #398342; color: #245631; }
+.summary-fail { background: #fff2f1; border-color: #ae3636; color: #8d2e2e; }
+.system-bottom { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-top: 28px; }
+.system-bottom span { font-size: 12px; color: #5c6870; }
+.dashboard-system-result { font-size: 14px; margin-top: -12px; margin-bottom: 22px; }
+@media (max-width: 650px) {
+  .system-main { padding: 24px 18px; }
+  .system-heading, .system-intro, .system-bottom { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .system-heading h1 { font-size: 27px; }
+  .system-check { grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+  .check-symbol { height: 28px; }
+  .check-rerun { grid-column: 2; justify-self: start; }
+  .app-checklist { grid-template-columns: 1fr; }
+}

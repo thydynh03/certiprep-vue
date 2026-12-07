@@ -1,0 +1,28 @@
+import type { Question } from './exam';
+import saaUrl from './data/exams/saa-c03.json?url';
+
+/** Each bank is a separate chunk, fetched on demand instead of living in the main bundle. */
+const loaders: Record<string, () => Promise<{ default: unknown }>> = {
+  demo: () => import('./data/exams/demo-advanced.json'),
+  'aif-c01': () => import('./data/exams/aif-c01.json'),
+  'clf-c02': () => import('./data/exams/clf-c02.json'),
+  'az-900': () => import('./data/exams/az-900.json'),
+  'ai-900': () => import('./data/exams/ai-900.json'),
+  'gcp-cdl': () => import('./data/exams/gcp-cdl.json'),
+};
+
+async function loadSaa(): Promise<Question[]> {
+  const response = await fetch(saaUrl);
+  if (!response.ok) throw new Error('Question bank request failed');
+  const bank: Question[] = await response.json();
+  if (!Array.isArray(bank) || bank.length < 65) throw new Error('Question bank is incomplete');
+  return bank;
+}
+
+export async function loadAllBanks(): Promise<Record<string, Question[]>> {
+  const entries = await Promise.all([
+    loadSaa().then(b => ['saa-c03', b] as const),
+    ...Object.entries(loaders).map(async ([id, load]) => [id, (await load()).default as Question[]] as const),
+  ]);
+  return Object.fromEntries(entries);
+}

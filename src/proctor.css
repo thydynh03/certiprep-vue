@@ -1,0 +1,20 @@
+﻿.practice-settings label { display:block; margin:12px 0; }
+.practice-settings select,.mobile-handoff select { display:block; padding:8px; border:1px solid #7995a0; background:white; max-width:100%; }
+.proctor-chat { position:fixed; bottom:70px; right:20px; width:330px; max-width:calc(100vw - 32px); z-index:30; background:white; border:1px solid #7899a2; box-shadow:0 6px 22px #1234; font-size:14px; }
+.chat-toggle { width:100%; background:#17617a; color:white; padding:12px; text-align:left; }
+.unread { background:#fff; color:#17465b; border-radius:12px; padding:2px 7px; margin-left:8px; }
+.chat-log { max-height:280px; overflow:auto; padding:12px; }
+.chat-log p { padding:8px; background:#f0f6f6; margin-bottom:8px; }
+.chat-log time { font-size:11px; color:#4e626a; }
+.proctor-chat form { display:flex; padding:8px; gap:6px; border-top:1px solid #ccc; }
+.proctor-chat input { min-width:0; flex:1; padding:8px; border:1px solid #849ba5; }
+.room-scan video { width:420px; max-width:100%; background:#173e4c; }
+.room-scan label { display:inline-flex; gap:6px; margin:12px; }
+.proctor-warning { background:#fff0c7; border-bottom:2px solid #b66f00; padding:12px 24px; }
+.revoked { padding:60px; max-width:800px; margin:auto; }
+
+.monitor-status { display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:420px; font-size:12px; }
+.monitor-status small { flex-basis:100%; }
+.monitor-status button { padding:4px 8px; border:1px solid currentColor; border-radius:3px; }
+.monitor-preview { width:100px; height:75px; object-fit:cover; transform:scaleX(-1); }
+.monitor-hidden { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }

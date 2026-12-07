@@ -1,0 +1,282 @@
+[
+  {
+    "id": "demo-1",
+    "stem": "An AWS application needs durable object storage for uploaded photographs. Which service fits?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Amazon S3"
+      },
+      {
+        "key": "B",
+        "text": "Amazon Route 53"
+      },
+      {
+        "key": "C",
+        "text": "AWS IAM"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Amazon S3 stores objects such as photographs.",
+    "domain": "Cloud architecture",
+    "type": "single"
+  },
+  {
+    "id": "demo-2",
+    "stem": "Choose two practices that reduce the impact of a leaked application credential.",
+    "options": [
+      {
+        "key": "A",
+        "text": "Grant only required permissions"
+      },
+      {
+        "key": "B",
+        "text": "Share one administrator key"
+      },
+      {
+        "key": "C",
+        "text": "Use short-lived credentials"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "Least privilege limits access; short-lived credentials limit exposure time.",
+    "domain": "Cloud architecture",
+    "type": "multi",
+    "multi": true
+  },
+  {
+    "id": "demo-3",
+    "stem": "Arrange a safe deployment sequence from first to last.",
+    "options": [],
+    "answer": [
+      "test:first",
+      "deploy:second",
+      "observe:third"
+    ],
+    "explanation": "Test before deploying, then observe the deployed service.",
+    "domain": "Cloud architecture",
+    "type": "dragdrop",
+    "ordered": true,
+    "items": [
+      {
+        "key": "observe",
+        "text": "Observe health metrics"
+      },
+      {
+        "key": "test",
+        "text": "Run automated tests"
+      },
+      {
+        "key": "deploy",
+        "text": "Deploy to staging"
+      }
+    ],
+    "targets": [
+      {
+        "key": "first",
+        "text": "1 - First"
+      },
+      {
+        "key": "second",
+        "text": "2 - Second"
+      },
+      {
+        "key": "third",
+        "text": "3 - Third"
+      }
+    ]
+  },
+  {
+    "id": "demo-4",
+    "stem": "Place each AWS service in its primary category. Categories may contain multiple items.",
+    "options": [],
+    "answer": [
+      "s3:storage",
+      "ebs:storage",
+      "lambda:compute"
+    ],
+    "explanation": "S3 and EBS provide storage; Lambda runs compute functions.",
+    "domain": "Cloud architecture",
+    "type": "dragdrop",
+    "items": [
+      {
+        "key": "s3",
+        "text": "Amazon S3"
+      },
+      {
+        "key": "ebs",
+        "text": "Amazon EBS"
+      },
+      {
+        "key": "lambda",
+        "text": "AWS Lambda"
+      }
+    ],
+    "targets": [
+      {
+        "key": "storage",
+        "text": "Storage"
+      },
+      {
+        "key": "compute",
+        "text": "Compute"
+      }
+    ]
+  },
+  {
+    "id": "demo-5",
+    "stem": "For each Azure access statement, select Yes or No.",
+    "options": [],
+    "answer": [
+      "r1:yes",
+      "r2:no"
+    ],
+    "explanation": "Read-only permissions prevent writes. Public repositories are not secret stores.",
+    "domain": "Cloud architecture",
+    "type": "hotspot",
+    "variant": "yesno",
+    "rows": [
+      {
+        "key": "r1",
+        "text": "A read-only role should prevent a user from modifying resources."
+      },
+      {
+        "key": "r2",
+        "text": "An application should store its administrator password in a public repository."
+      }
+    ]
+  },
+  {
+    "id": "demo-6",
+    "stem": "Complete the Azure architecture sentences.",
+    "options": [],
+    "answer": [
+      "r1:vault",
+      "r2:blob"
+    ],
+    "explanation": "Key Vault manages secrets; Blob Storage stores objects.",
+    "domain": "Cloud architecture",
+    "type": "hotspot",
+    "variant": "dropdown",
+    "rows": [
+      {
+        "key": "r1",
+        "text": "Store application secrets in",
+        "suffix": ".",
+        "options": [
+          {
+            "key": "vault",
+            "text": "Azure Key Vault"
+          },
+          {
+            "key": "dns",
+            "text": "Azure DNS"
+          }
+        ]
+      },
+      {
+        "key": "r2",
+        "text": "Store image objects in",
+        "suffix": ".",
+        "options": [
+          {
+            "key": "blob",
+            "text": "Azure Blob Storage"
+          },
+          {
+            "key": "entra",
+            "text": "Microsoft Entra ID"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "demo-7",
+    "stem": "Which access level should the analysts receive?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Read-only access to required data"
+      },
+      {
+        "key": "B",
+        "text": "Storage account administrator"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Read-only access meets the requirement with least privilege.",
+    "domain": "Cloud architecture",
+    "type": "casestudy",
+    "caseId": "northwind"
+  },
+  {
+    "id": "demo-8",
+    "stem": "Which feature helps recover an overwritten blob?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Blob versioning"
+      },
+      {
+        "key": "B",
+        "text": "A public DNS record"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Blob versioning retains earlier versions of objects.",
+    "domain": "Cloud architecture",
+    "type": "casestudy",
+    "caseId": "northwind"
+  },
+  {
+    "id": "demo-9",
+    "stem": "Where should the application keep its secrets?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Azure Key Vault"
+      },
+      {
+        "key": "B",
+        "text": "A file committed to the public source repository"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Key Vault keeps secrets outside source code.",
+    "domain": "Cloud architecture",
+    "type": "casestudy",
+    "caseId": "northwind"
+  },
+  {
+    "id": "demo-10",
+    "stem": "An AWS workload must survive the failure of one Availability Zone. Which placement supports this requirement?",
+    "options": [
+      {
+        "key": "A",
+        "text": "All instances in one Availability Zone"
+      },
+      {
+        "key": "B",
+        "text": "Instances in multiple Availability Zones"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Multiple Availability Zones remove dependence on a single zone.",
+    "domain": "Cloud architecture",
+    "type": "single"
+  }
+]

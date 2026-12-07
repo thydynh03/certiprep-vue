@@ -1,0 +1,26 @@
+/** passScore is on the 100-1000 practice scale; passPercent (if set) replaces it with a percent-correct rule. */
+export interface ExamConfig { id: string; title: string; code: string; minutes: number; count: number; passScore: number; passPercent?: number; domains?: string[] }
+export const examConfigs: ExamConfig[] = [
+  { id: 'saa-c03', title: 'AWS Certified Solutions Architect - Associate', code: 'SAA-C03', minutes: 130, count: 65, passScore: 720 },
+  { id: 'demo', title: 'Advanced question types demo', code: 'DEMO', minutes: 30, count: 10, passScore: 720 },
+  { id: 'aif-c01', title: 'AWS Certified AI Practitioner', code: 'AIF-C01', minutes: 90, count: 65, passScore: 700, domains: ['Fundamentals of AI and ML', 'Fundamentals of Generative AI', 'Applications of Foundation Models', 'Guidelines for Responsible AI', 'Security, Compliance, and Governance for AI Solutions'] },
+  { id: 'clf-c02', title: 'AWS Certified Cloud Practitioner', code: 'CLF-C02', minutes: 90, count: 65, passScore: 700, domains: ['Cloud Concepts', 'Security and Compliance', 'Cloud Technology and Services', 'Billing, Pricing, and Support'] },
+  { id: 'az-900', title: 'Microsoft Azure Fundamentals', code: 'AZ-900', minutes: 45, count: 40, passScore: 700, domains: ['Describe cloud concepts', 'Describe Azure architecture and services', 'Describe Azure management and governance'] },
+  { id: 'ai-900', title: 'Microsoft Azure AI Fundamentals', code: 'AI-900', minutes: 45, count: 40, passScore: 700, domains: ['Describe Artificial Intelligence workloads and considerations', 'Describe fundamental principles of machine learning on Azure', 'Describe features of computer vision workloads on Azure', 'Describe features of Natural Language Processing (NLP) workloads on Azure', 'Describe features of generative AI workloads on Azure'] },
+  { id: 'gcp-cdl', title: 'Google Cloud Digital Leader', code: 'GCP-CDL', minutes: 90, count: 50, passScore: 700, passPercent: 70, domains: ['Digital Transformation with Google Cloud', 'Exploring Data Transformation with Google Cloud', 'Innovating with Google Cloud Artificial Intelligence', 'Modernize Infrastructure and Applications with Google Cloud', 'Trust and Security with Google Cloud', 'Scaling with Google Cloud Operations'] },
+];
+export const caseStudies: Record<string, Record<string, string>> = {
+  northwind: {
+    Overview: 'Northwind Field Labs collects sensor readings from remote research stations. Its small operations team is moving an internal reporting service to Azure.',
+    Requirements: 'Keep blob data private. Grant analysts read-only access. Retain recoverable copies after accidental overwrites. Store application secrets outside source code.',
+    'Existing environment': 'The team uses Microsoft Entra ID. An Azure Storage account holds daily CSV files. An application runs on an Azure virtual machine with a managed identity.',
+  },
+};
+
+
+/** When a bank is smaller than the configured count, use every question and scale time proportionally. */
+export function examPlan(config: ExamConfig, bankSize: number) {
+  const count = Math.min(config.count, bankSize);
+  const minutes = count === config.count ? config.minutes : Math.max(1, Math.round(config.minutes * count / config.count));
+  return { count, minutes, scaled: count < config.count };
+}

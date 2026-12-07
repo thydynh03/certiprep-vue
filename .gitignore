@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+.DS_Store
+public/speedtest.bin
+public/speedtest-ping.txt
+.env*
+!.env.example
+server/node_modules/

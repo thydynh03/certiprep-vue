@@ -1,0 +1,46 @@
+{
+  "source": "E:\\XBRAIN_AWS\\aws-exam-prep-new\\src\\data\\questions.json",
+  "output": "src/data/exams/saa-c03.json",
+  "sourceCount": 1019,
+  "imported": 1012,
+  "skipped": [
+    {
+      "index": 191,
+      "id": 192,
+      "reason": "Contains missing image (//IMG//)"
+    },
+    {
+      "index": 380,
+      "id": 381,
+      "reason": "Contains missing image (//IMG//)"
+    },
+    {
+      "index": 386,
+      "id": 387,
+      "reason": "Contains missing image (//IMG//)"
+    },
+    {
+      "index": 439,
+      "id": 440,
+      "reason": "Contains missing image (//IMG//)"
+    },
+    {
+      "index": 458,
+      "id": 459,
+      "reason": "Contains missing image (//IMG//)"
+    },
+    {
+      "index": 896,
+      "id": 897,
+      "reason": "Duplicate id or stem"
+    },
+    {
+      "index": 975,
+      "id": 976,
+      "reason": "Contains missing image (//IMG//)"
+    }
+  ],
+  "multi": 121,
+  "withExplanation": 0,
+  "withDomain": 0
+}
