@@ -9,3 +9,6 @@ public/speedtest-ping.txt
 .env*
 !.env.example
 server/node_modules/
+
+.vercel
+.env*.local
