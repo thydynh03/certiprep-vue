@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePracticeStorage } from './account-storage';
 import { cameraStatus, combineStatuses, measureNetwork, MIC_THRESHOLD, screenStatus, SYSTEM_TEST_KEY } from './systemtest-helpers';
 import type { CheckStatus } from './systemtest-helpers';
 import type { LastSystemTest } from './systemtest-helpers';
@@ -50,6 +51,7 @@ async function media(constraints: MediaStreamConstraints, job: Job) {
   return bounded(request, job, 15000);
 }
 export default function SystemTest({ onDashboard, embedded = false, onContinue }: { onDashboard: () => void; embedded?: boolean; onContinue?: (result: LastSystemTest) => void }) {
+  const { local } = usePracticeStorage();
   const [results, setResults] = useState(initial);
   const [closed, setClosed] = useState<string[]>([]);
   const [level, setLevel] = useState(0);
@@ -83,10 +85,10 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
   useEffect(() => {
     if (!finished) return;
     try {
-      localStorage.setItem(SYSTEM_TEST_KEY, JSON.stringify({ passed: summary === 'pass', date: new Date().toISOString(), checks: Object.fromEntries(Object.entries(results).map(([key, result]) => [key, result.status])) }));
+      local.setItem(SYSTEM_TEST_KEY, JSON.stringify({ passed: summary === 'pass', date: new Date().toISOString(), checks: Object.fromEntries(Object.entries(results).map(([key, result]) => [key, result.status])) }));
       setStorageError('');
     } catch { setStorageError('The result could not be saved in this browser.'); }
-  }, [results, summary, finished]);
+  }, [local, results, summary, finished]);
 
   async function run(id: CheckId) {
     jobs.current[id]?.stop();
@@ -167,7 +169,7 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
 
   const completed = Object.values(results).filter(r => ['pass', 'fail', 'warn'].includes(r.status)).length;
   return <div className={`system-page flex flex-col ${embedded ? 'system-embedded' : 'min-h-dvh'}`}>
-    {!embedded && <><header className="brand-header flex items-center justify-between"><div className="brand" aria-label="P Sim">P <span>|</span> Sim</div><span className="brand-caption">CertiPrep VUE · System test</span></header><div className="portal-bar" /></>}
+    {!embedded && <><header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">CertiPrep</div><span className="brand-caption">CertiPrep VUE · System test</span></header><div className="portal-bar" /></>}
     <div className="system-main flex-1">
       <div className="system-heading"><div><p className="system-eyebrow">BEFORE YOUR PRACTICE EXAM</p><h1 ref={heading} tabIndex={-1}>Test your system</h1></div><button className="secondary" onClick={onDashboard}>Return to Dashboard</button></div>
       <p>Use the same computer and location you plan to use on exam day. Allow microphone and camera access when prompted.</p>

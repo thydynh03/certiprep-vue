@@ -1,32 +1,39 @@
-import { expect, test } from '@playwright/test';
+import { chooseAnswer, expect, expectExamQuestion, openPracticeAgreement, readActiveAttempt, test } from './browser-fixtures';
 import { readFileSync } from 'node:fs';
 import type { Question } from '../src/exam';
-import { createAttempt, STORAGE_KEY } from '../src/exam';
 
 const bank: Question[] = JSON.parse(readFileSync(new URL('../src/data/exams/saa-c03.json', import.meta.url), 'utf8'));
+const demo: Question[] = JSON.parse(readFileSync(new URL('../src/data/exams/demo-advanced.json', import.meta.url), 'utf8'));
 
-test('dashboard → NDA → all 65 questions → review → double confirmation → report', async ({ page }) => {
+test('dashboard → NDA → all 65 questions → review → double confirmation → report', async ({ page, context }) => {
+  test.setTimeout(60_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
   await page.screenshot({ path: 'test-results/dashboard.png', fullPage: true });
-  await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip check-in (practice)', exact: true }).click();
+  await openPracticeAgreement(page);
   await expect(page.getByRole('button', { name: 'Accept and Begin Exam' })).toBeDisabled();
-  await page.getByLabel('Candidate name').fill('Practice Tester');
   await page.getByLabel('I have read and accept').check();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
-  await expect(page.getByRole('timer')).toHaveText('02:10:00');
+  await expectExamQuestion(page, 1);
+  await expect(page.getByRole('timer')).toHaveText(/^(02:10:00|02:09:\d{2})$/);
   await page.getByRole('button', { name: 'Flag for Review' }).click();
   await page.screenshot({ path: 'test-results/exam.png', fullPage: true });
-  const ids = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).attempt.ids as string[], STORAGE_KEY);
+  const origin = new URL(page.url()).origin;
+  const active = await readActiveAttempt(context.request, origin);
+  expect(active?.status).toBe('active');
+  expect(active?.questions.every(item => !('answer' in item) && !('explanation' in item))).toBe(true);
+  const ids = active!.attempt.ids;
+  expect(ids).toHaveLength(65);
   for (let i = 0; i < ids.length; i++) {
     await expect(page.getByRole('heading', { name: `Question ${i + 1}`, exact: true })).toBeVisible();
     const question = bank.find(q => q.id === ids[i])!;
-    for (const key of question.answer) await page.locator(`input[value="${key}"]`).check();
+    for (const key of question.answer) await chooseAnswer(page.locator(`input[value="${key}"]`));
     if (i === 0) {
+      await expect.poll(async () => (await readActiveAttempt(context.request, origin))?.attempt.answers[question.id]).toEqual(question.answer);
       await page.reload();
+      await expectExamQuestion(page, 1);
       await expect(page.getByRole('button', { name: 'Flag for Review' })).toHaveAttribute('aria-pressed', 'true');
       for (const key of question.answer) await expect(page.locator(`input[value="${key}"]`)).toBeChecked();
     }
@@ -62,27 +69,37 @@ test('dashboard → NDA → all 65 questions → review → double confirmation 
   expect(errors).toEqual([]);
 });
 
-test('multi-select limit, partial answers, incorrect report, and timer expiry', async ({ page }) => {
-  const multi = bank.find(q => q.multi)!;
-  const a = createAttempt(bank, 'Timed Candidate');
-  a.ids = [multi.id, ...bank.filter(q => q.id !== multi.id).slice(0, 64).map(q => q.id)];
-  await page.addInitScript(({ key, state }) => localStorage.setItem(key, JSON.stringify(state)), { key: STORAGE_KEY, state: { version: 1, screen: 'exam', attempt: a } });
+test('multi-select limit, partial answers, incorrect report and server-owned deadline', async ({ page, context }) => {
+  const multi = demo[1];
   await page.goto('/');
-  await page.locator(`input[value="${multi.answer[0]}"]`).check();
+  await page.getByLabel('Exam', { exact: true }).selectOption('demo');
+  await openPracticeAgreement(page);
+  await page.getByLabel('I have read and accept').check();
+  await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
+  await expectExamQuestion(page, 1);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expectExamQuestion(page, 2);
+  await chooseAnswer(page.locator(`input[value="${multi.answer[0]}"]`));
   await page.getByRole('button', { name: 'Review', exact: true }).click();
-  await expect(page.getByText('65 incomplete · 0 flagged')).toBeVisible();
-  await page.getByRole('button', { name: 'Question 1 Incomplete', exact: true }).click();
-  for (const key of multi.answer) await page.locator(`input[value="${key}"]`).check();
+  await expect(page.getByText('10 incomplete · 0 flagged')).toBeVisible();
+  await page.getByRole('button', { name: 'Question 2 Incomplete', exact: true }).click();
+  for (const key of multi.answer) await chooseAnswer(page.locator(`input[value="${key}"]`));
   const unselected = multi.options.find(o => !multi.answer.includes(o.key))!;
   await expect(page.locator(`input[value="${unselected.key}"]`)).toBeDisabled();
-  await page.locator(`input[value="${multi.answer[0]}"]`).uncheck();
+  await chooseAnswer(page.locator(`input[value="${multi.answer[0]}"]`), false);
   await expect(page.locator(`input[value="${unselected.key}"]`)).toBeEnabled();
-  await page.clock.install();
-  await page.clock.fastForward(130 * 60 * 1000 + 1000);
-  await expect(page.getByText('Time expired. Your saved answers were submitted automatically.')).toBeVisible();
+  await page.clock.setFixedTime(new Date(Date.now() + 24 * 60 * 60 * 1000));
+  await expectExamQuestion(page, 2);
+  await expect(page.getByRole('timer')).not.toHaveText('00:00:00');
+  const active = await readActiveAttempt(context.request, new URL(page.url()).origin);
+  expect(active?.status).toBe('active');
+  expect(active?.attempt.deadline).toBeGreaterThan(active?.serverNow ?? 0);
+  await page.getByRole('button', { name: 'End Exam', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue to Submit' }).click();
+  await page.getByRole('button', { name: 'Submit Exam', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Exam result: FAIL' })).toBeVisible();
-  await page.getByText('Question 1 — Incorrect', { exact: true }).click();
-  await expect(page.locator('details[open]').getByText('No explanation was supplied in the source question bank.', { exact: false })).toBeVisible();
+  await page.getByText('Question 2 — Incorrect', { exact: true }).click();
+  await expect(page.locator('details[open]').getByText(multi.explanation!, { exact: false })).toBeVisible();
 });
 
 test('narrow viewport stays within the screen', async ({ page }) => {

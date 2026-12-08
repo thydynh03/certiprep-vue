@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/data/
 *.tsbuildinfo
 test-results/
 playwright-report/
@@ -12,3 +13,5 @@ server/node_modules/
 
 .vercel
 .env*.local
+.dev.vars*
+.wrangler/

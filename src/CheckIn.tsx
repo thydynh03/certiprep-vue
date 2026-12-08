@@ -2,6 +2,7 @@ import ChatPanel from './ChatPanel';
 import RoomScan from './RoomScan';
 import { chooseScenario, readSettings, scenarios } from './scenarios';
 import { useEffect, useRef, useState } from 'react';
+import { usePracticeStorage } from './account-storage';
 import AppChecklist, { APP_NAMES } from './AppChecklist';
 import SystemTest from './SystemTest';
 import PhotoCapture from './PhotoCapture';
@@ -22,7 +23,7 @@ const directions = {
 function DeviceIcon({ phone = false }: { phone?: boolean }) {
   return <svg viewBox="0 0 100 86" className="step-device" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="5">
     {phone ? <><rect x="29" y="4" width="42" height="76" rx="5" /><path d="M42 12h16M45 72h10" /></> : <><rect x="5" y="5" width="90" height="59" rx="5" /><path d="M50 65v14M23 81h54" /></>}
-    <text x="50" y="43" textAnchor="middle" stroke="none" fill="currentColor" fontSize="14">P | Sim</text>
+    <text x="50" y="43" textAnchor="middle" stroke="none" fill="currentColor" fontSize="11">CertiPrep</text>
   </svg>;
 }
 function Stepper({ step }: { step: number }) {
@@ -46,8 +47,9 @@ function WorkspaceDiagram({ direction }: { direction: keyof typeof directions })
   </svg>;
 }
 export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => void; onLaunch: () => void }) {
-  const [state, setState] = useState(() => { try { return restoreCheckIn(sessionStorage.getItem(CHECKIN_KEY)); } catch { return restoreCheckIn(null); } });
-  const [settings] = useState(readSettings);
+  const { local, session } = usePracticeStorage();
+  const [state, setState] = useState(() => { try { return restoreCheckIn(session.getItem(CHECKIN_KEY)); } catch { return restoreCheckIn(null); } });
+  const [settings] = useState(() => readSettings(local));
   const [retakeMobile, setRetakeMobile] = useState(false);
   const scenario = scenarios.find(s => s.id === state.greeter?.scenario);
   const [mobile, setMobile] = useState(false);
@@ -63,7 +65,7 @@ export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => 
   function dispatch(event: CheckInEvent) {
     const updated = checkInReducer(state, event);
     if (updated === state) return;
-    try { sessionStorage.setItem(CHECKIN_KEY, JSON.stringify(updated)); setError(''); setState(updated); }
+    try { session.setItem(CHECKIN_KEY, JSON.stringify(updated)); setError(''); setState(updated); }
     catch { setError('Unable to save this check-in in session storage. Free browser storage and try again, or use Skip check-in (practice). Your current step has been kept.'); }
   }
   useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, [state.step, target]);
@@ -81,7 +83,7 @@ export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => 
   const next = () => dispatch({ type: 'NEXT', now: Date.now(), waitSeconds: 20 + Math.floor(Math.random() * 41) });
   const allPhotos = requiredPhotos(state.idType);
   return <div className="checkin-page">
-    <header className="checkin-header"><div className="brand" aria-label="P Sim">P <span>|</span> Sim</div><span>Practice check-in</span><span className="checkin-access">Access code: <strong data-testid="access-code">{state.code}</strong></span></header>
+    <header className="checkin-header"><div className="brand certiprep-brand">CertiPrep</div><span>Practice check-in</span><span className="checkin-access">Access code: <strong data-testid="access-code">{state.code}</strong></span></header>
     <div className="checkin-utilities"><button className="text-link" onClick={onDashboard}>Return to Dashboard</button><button className="text-link" onClick={onLaunch}>Skip check-in (practice)</button></div>
     <main className="checkin-main">
       <p className="checkin-window">Check-in is available 30 minutes before to 15 minutes after appointment. Practice is available at any time.</p>
@@ -90,15 +92,15 @@ export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => 
         <div className="checkin-title"><p>{state.step < 5 ? 'ONVUE SETUP' : state.step < 9 ? 'MOBILE CHECK-IN · USING WEBCAM' : 'FINAL STEPS'} · STEP {state.step < 5 ? state.step + 1 : state.step < 9 ? state.step - 4 : state.step - 8}</p><h1 id="checkin-title" ref={heading} tabIndex={-1}>{titles[state.step]}</h1></div>
         {error && <p role="alert" className="storage-warning">{error}</p>}
         {state.step === 0 && <><p className="checkin-lead">Before we begin, review the policies for your practice appointment.</p><div className="policy-columns"><section className="instruction-box"><h2>Admission policy</h2><p>Use a quiet, private room. Clear your desk, close other applications, and keep your phone out of reach after check-in. Stay at your desk for the exam.</p><label><input type="checkbox" checked={admission} onChange={e => setAdmission(e.target.checked)} />I agree to the admission policy.</label></section><section className="instruction-box"><h2>Privacy policy</h2><p>Your practice photos stay in this tab’s session storage. Mobile photos pass through the local server and expire there after 30 minutes. They are not sent to a proctor. Closing the tab ends this photo session. A sample ID can be used for practice.</p><label><input type="checkbox" checked={privacy} onChange={e => setPrivacy(e.target.checked)} />I agree to the privacy policy.</label></section></div><div className="checkin-actions"><button className="primary" disabled={!admission || !privacy} onClick={() => dispatch({ type: 'AGREE', admission, privacy })}>Agree and continue</button></div></>}
-        {state.step === 1 && <><p className="checkin-lead">Enter your unique exam access code to begin this practice session.</p><form className="access-form instruction-box" onSubmit={e => { e.preventDefault(); if (code.replace(/\D/g, '') !== state.code.replace(/-/g, '')) setError('The access code does not match. Enter the code shown above.'); else dispatch({ type: 'CODE', code, result: readLastSystemTest(), now: Date.now() }); }}><p>Your practice access code: <strong>{state.code}</strong></p><label htmlFor="access-code">Access code</label><input id="access-code" autoComplete="off" inputMode="numeric" placeholder="123-456-789" maxLength={15} value={code} onChange={e => setCode(e.target.value)} /><p className="checkin-note">Type the code displayed on this screen. No download is required for this simulator.</p><button className="primary" disabled={!code.trim()} type="submit">Continue</button></form></>}
+        {state.step === 1 && <><p className="checkin-lead">Enter your unique exam access code to begin this practice session.</p><form className="access-form instruction-box" onSubmit={e => { e.preventDefault(); if (code.replace(/\D/g, '') !== state.code.replace(/-/g, '')) setError('The access code does not match. Enter the code shown above.'); else dispatch({ type: 'CODE', code, result: readLastSystemTest(local), now: Date.now() }); }}><p>Your practice access code: <strong>{state.code}</strong></p><label htmlFor="access-code">Access code</label><input id="access-code" autoComplete="off" inputMode="numeric" placeholder="123-456-789" maxLength={15} value={code} onChange={e => setCode(e.target.value)} /><p className="checkin-note">Type the code displayed on this screen. No download is required for this simulator.</p><button className="primary" disabled={!code.trim()} type="submit">Continue</button></form></>}
         {state.step === 2 && <><p className="checkin-lead">A passing system test from the last 24 hours is required. Complete the checks below to continue.</p><SystemTest embedded onDashboard={onDashboard} onContinue={result => dispatch({ type: 'SYSTEM_PASS', result, now: Date.now() })} /></>}
-        {state.step === 3 && <><p className="checkin-lead">Close all other applications before continuing.</p>{recentSystemPass(readLastSystemTest()) && <p className="recent-pass">✓ Passing system test saved within the last 24 hours.</p>}<div className="instruction-box"><h2>Prepare your testing computer</h2><p>Close messaging, screen sharing, cloud sync, VPN, and virtual machine apps. Confirm each item when it is closed or not running.</p><AppChecklist closed={closed} onChange={(name, checked) => setClosed(previous => checked ? [...previous, name] : previous.filter(item => item !== name))} /></div><div className="checkin-actions"><button className="primary" disabled={!APP_NAMES.every(name => closed.includes(name))} onClick={() => dispatch({ type: 'APPS', closed })}>Continue</button></div></>}
+        {state.step === 3 && <><p className="checkin-lead">Close all other applications before continuing.</p>{recentSystemPass(readLastSystemTest(local)) && <p className="recent-pass">✓ Passing system test saved within the last 24 hours.</p>}<div className="instruction-box"><h2>Prepare your testing computer</h2><p>Close messaging, screen sharing, cloud sync, VPN, and virtual machine apps. Confirm each item when it is closed or not running.</p><AppChecklist closed={closed} onChange={(name, checked) => setClosed(previous => checked ? [...previous, name] : previous.filter(item => item !== name))} /></div><div className="checkin-actions"><button className="primary" disabled={!APP_NAMES.every(name => closed.includes(name))} onClick={() => dispatch({ type: 'APPS', closed })}>Continue</button></div></>}
         {state.step === 4 && !mobile && <><p className="checkin-lead">Take a headshot, a photo of your ID, and four photos of your workspace.</p><div className="method-columns"><section className="instruction-box mobile-method"><h2>Use mobile phone</h2><DeviceIcon phone /><p>Scan a QR code to take photos on your phone.</p><button className="secondary" onClick={() => setMobile(true)}>Use mobile phone</button></section><section className="instruction-box webcam-method"><DeviceIcon /><h2>Use webcam</h2><p>Use your computer’s camera to take each photo. You can review and retake photos before submitting.</p><button className="primary" onClick={() => dispatch({ type: 'WEBCAM' })}>Use webcam</button></section></div></>}
-        {state.step === 4 && mobile && <><MobileHandoff onDone={photos => { sessionStorage.removeItem('certiprep.mobile.session'); dispatch({ type: 'MOBILE_DONE', photos }); }} /><button className="text-link" onClick={() => { setMobile(false); sessionStorage.removeItem('certiprep.mobile.session'); }}>Choose another method / new session</button></>}
+        {state.step === 4 && mobile && <><MobileHandoff onDone={photos => { session.removeItem('certiprep.mobile.session'); dispatch({ type: 'MOBILE_DONE', photos }); }} /><button className="text-link" onClick={() => { setMobile(false); session.removeItem('certiprep.mobile.session'); }}>Choose another method / new session</button></>}
         {target && <>
           {state.greeter && <p role="alert">{scenario?.message}</p>}
-          {state.greeter && <button className="secondary" onClick={() => { sessionStorage.removeItem('certiprep.mobile.session'); setRetakeMobile(v => !v); }}>{retakeMobile ? 'Use webcam instead' : 'Retake on mobile'}</button>}
-          {retakeMobile ? <MobileHandoff retake={target} onDone={photos => { const data = photos[target]; if (data) { dispatch({ type: 'PHOTO', key: target, data }); setRetakeMobile(false); sessionStorage.removeItem('certiprep.mobile.session'); } }} /> : <>
+          {state.greeter && <button className="secondary" onClick={() => { session.removeItem('certiprep.mobile.session'); setRetakeMobile(v => !v); }}>{retakeMobile ? 'Use webcam instead' : 'Retake on mobile'}</button>}
+          {retakeMobile ? <MobileHandoff retake={target} onDone={photos => { const data = photos[target]; if (data) { dispatch({ type: 'PHOTO', key: target, data }); setRetakeMobile(false); session.removeItem('certiprep.mobile.session'); } }} /> : <>
           {state.step === 6 && !state.retake && <label className="id-type">Identification type<select value={state.idType} onChange={e => dispatch({ type: 'ID_TYPE', idType: e.target.value as IdType })}><option value="passport">Passport (photo page only)</option><option value="national-id">National ID (front and back)</option><option value="driver-licence">Driver licence (front and back)</option></select></label>}
           <div className="capture-layout"><aside className="instruction-box"><h2>{PHOTO_LABELS[target]}{target === 'id-front' && state.idType === 'passport' ? ' · Passport photo page' : ''}</h2>
             {target === 'headshot' ? <><p>Look directly at the camera. Center your face in the oval.</p><ul><li>Use a plain background and good lighting.</li><li>Keep your whole face visible and in focus.</li></ul></> : target.startsWith('id-') ? <><p>Fit the {target === 'id-back' ? 'back of your ID' : state.idType === 'passport' ? 'passport photo page' : 'front of your ID'} inside the rectangle.</p><ul><li>Keep all edges visible and avoid glare.</li><li>Your name and photograph should be readable.</li><li>You may use a sample ID for this practice.</li></ul></> : <><WorkspaceDiagram direction={target as keyof typeof directions} /><p>{directions[target as keyof typeof directions]}</p><p>Clear notes and extra equipment. Disconnect other monitors and keep the room private.</p></>}

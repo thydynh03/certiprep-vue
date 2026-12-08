@@ -64,3 +64,88 @@
 - Results: build PASS (no chunk warning); npm test 96/96 PASS; playwright 33/33 PASS.
 - Lesson: a lazy component directly inside App with Suspense only in main.tsx suspends App itself, so its persistence effect never runs before reload; keep Suspense inside the screen branch.
 Fact-check 132 câu tự viết: không sai đáp án; đã cập nhật tên dịch vụ (Bedrock Agents/Guardrails, Microsoft Foundry, Cloud Run functions, Config Sync); clf-24 cần kiểm tra gói Support AWS mới.
+
+## Project completion sprint 1 (2026-12-08)
+
+- Added same-origin Node runtime, SQLite accounts, session cookies, server-side authorization and account-scoped browser storage. Registration, sign-in and sign-out now run in the main portal.
+- Independent QA passed. Verified SQLite persistence, permission checks, session revocation, 97 unit cases, the account portal, and same-origin production QR pairing with a separate mobile browser context.
+- Next sprint moves attempts, deadlines, grading and candidate history to the API.
+
+## Project completion sprint 2 (2026-12-08)
+
+- Added server-owned attempts, frozen question/config snapshots, optimistic concurrency checks, deadlines, submission, revocation and grading. Added account history, explicit legacy-summary import, an interactive tutorial and a distinct CertiPrep portal header.
+- Replaced the unverified SAA-C03 pool with 65 original scenarios and added 25 original AI-102 items. Production no longer serves question banks as assets.
+- Independent QA passed. Verified 103 unit and 8 integration cases, cross-browser resume, concurrent edit recovery, reopening reports while another exam is active, and all candidate workflows. Admin and telemetry follow in Sprint 3.
+
+## Project completion sprint 3 (2026-12-08)
+
+- Added admin user search, separated activity and audit views, session revocation, protected last active admin, transactional role changes and append-only audit.
+- Added W3C trace headers and optional OTLP/HTTP export. Browser automation confirmed one trace spans the browser, Node API and SQLite. Added role-specific grants, exact-origin validation and temporary acknowledged media on the same-origin mobile relay.
+- Independent QA passed with 104 unit tests and targeted browser evidence for admin, relay and tracing. Production packaging and final regression follow in Sprint 4.
+
+## Project completion sprint 4 (2026-12-08)
+
+- Added a non-root Node 24 production image, hardened Compose service with a persistent SQLite volume, CI checks, and a manually approved GHCR release workflow. Removed the obsolete split Vercel and Render configurations. GitHub-hosted jobs and remote rollout were not executed locally.
+- Made auth changes and their audit events atomic. Updated CertiPrep branding across the portal, check-in, system test and installable app. Enabled portable Chromium as the browser test default.
+- A fresh dashboard uses two exam API calls instead of seven bank downloads. Exam progress updates omit immutable question content. Integration verification showed a 65-question progress response under one-fifth of the initial snapshot size.
+- Final results: production build passed, 104/104 unit tests, 19/19 integration tests, 41/41 Chromium browser cases, and 41/41 Edge cases at the prior Sprint 3 gate. Current browser evidence includes `test-results/dashboard.png`, `test-results/exam.png`, and `test-results/mobile-complete-passport.png`. Media uses deterministic simulated fixtures.
+- Final Docker smoke passed as UID 1000 with healthy HTTP response and persistent session, account and active attempt after restart and container replacement. Compose validation and `actionlint` passed.
+- Final independent QA passed (9/10). A physical phone with an external HTTPS proxy and a hosted deployment are outside this local verification.
+
+## Administration and monitoring follow-up (2026-12-08)
+
+- Added an audited local command to promote an existing active account without changing its password. Promotion revokes the old session.
+- Added a responsive overview with account, session and exam counts, hourly activity, API traffic and approximate p95, server errors, memory and uptime. User and audit lists use indexed cursor pagination. The API sample window is process-local.
+- Verified 104 unit tests, 21 integration tests, and the 41-case Chromium regression suite. Rechecked the final mobile management and audit layout at 320–360 CSS pixels. Synthetic verification with 10,000 candidates and 50,000 audit rows returned stable pages and correct totals. No concurrency capacity is implied by that data-volume check.
+
+## Local concurrency and course catalog (2026-12-08)
+
+- Candidate landing now lists all eight available practice banks with course code, question count, and configured duration. The selected course retains the existing check-in and delivery options.
+- Ran `node scripts/load-local.mjs` on a Windows i7-1185G7 host with four cores and eight logical processors. Used a temporary file-backed SQLite database, a separate server process, and synchronized HTTP waves. Each candidate answered 12 of 65 questions. The distinct synthetic client addresses isolated the shared four-hash concurrency guard from the per-address login limit.
+
+| Candidates | Initial login success / 429 | Login complete after batches | Start p95 | Save/navigation p95 | Submit p95 | Graded |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 4 / 6 | 0.69 s | 44 ms | 29 ms | 30 ms | 10 |
+| 25 | 4 / 21 | 1.65 s | 54 ms | 49 ms | 49 ms | 25 |
+| 50 | 4 / 46 | 3.41 s | 115 ms | 85 ms | 112 ms | 50 |
+| 100 | 4 / 96 | 6.71 s | 210 ms | 160 ms | 219 ms | 100 |
+
+- All 4,255 navigation and answer writes succeeded. At 100 candidates, 2,300 writes completed in 3.79 seconds across synchronized rounds. No 5xx occurred. This short loopback scenario does not establish a sustained capacity limit.
+- The monitor returned HTTP 200 for 81 of 81 concurrent samples, p95 111 ms and peak 100 active exams. It counted 169 HTTP 429 responses and 0 errors. The browser displayed the observed throttled total. Handler p95 of at most 10 ms did not include queue time and must not be used for an end-to-end latency objective.
+- An intentionally competing SQLite writer held its write reservation for 315 ms. The application write and a subsequent monitor read took 350 ms and 295 ms respectively and both succeeded. The normal waves had no SQLite busy errors. A writer competing with synchronous SQLite can block the Node event loop until the lock releases or the busy timeout elapses.
+- Practical warning thresholds for the same workload are repeated login 429 during real check-in, end-to-end write or submit p95 over 300 ms for several minutes, or any recurring SQLite busy errors. Review login admission and hashing capacity first if only login saturates. Investigate transaction duration and move to shared database/relay infrastructure before enabling multiple app instances.
+
+## Authentication queue follow-up (2026-12-08)
+
+- Password hashing remains capped at four concurrent operations. A bounded FIFO buffers up to 128 pending authentication operations for up to 20 seconds. Disconnects remove pending entries, and any already running hash retains its slot until complete. Per-address and per-email login throttles remain unchanged.
+- The 100-client wave completed in 6.20 seconds, with end-to-end p95 5.92 seconds and no client retries. All 100 signed in and submitted successfully. Comparing with the previous run, initial 429s decreased from 96 to zero. The login limit test still permitted only 30 requests from a single address in the configured window.
+- Dashboard metrics reported a peak of 96 queued logins, observed four active password checks at most, and returned the current queue to zero. All 83 monitor samples succeeded. Across the four waves, all 185 attempts were graded and no 429 or 5xx responses occurred.
+
+## PostgreSQL local verification (2026-12-08)
+
+- PostgreSQL 17 ran locally in Docker with separate databases per test suite. The full Chromium suite passed 41 tests. The HTTP integration verified session and result persistence after restarting the runtime. The import tests verified SQLite and WAL preservation, audit continuity, and rollback on error, using synthetic data.
+- The 100-user PostgreSQL wave finished all logins in 6.82 seconds with login p95 of 6.42 seconds. Start p95 was 1.14 seconds, save p95 was 367 ms, and submit p95 was 185 ms. All 2,300 navigation and answer writes succeeded, and all 100 submissions were graded.
+- The admission queue peaked at 96 waiting and four hashes running. It returned to zero. All 88 monitor samples returned HTTP 200, with p95 of 132 ms. Across the four waves, all 185 exams were graded with zero 429s and zero 5xx. The load script confirmed the dashboard numbers in Chromium.
+- A competing PostgreSQL transaction held a single attempt row for 314 ms. The application write completed in 325 ms, and the monitor returned during the lock in 24 ms. This deliberately induced contention test does not establish a sustained capacity limit.
+- Supabase MCP returned `USER_NOT_LOGGED_IN`. The hosted project still needs confirmation. Local measurements use loopback and synthetic source IPs. They do not measure Supabase, WAN latency, or cohorts sharing an address.
+
+## Cloudflare Edge local migration (2026-12-08)
+
+- React/Vite runs through the Pages Function and its Worker service binding inside Miniflare. D1 holds accounts, sessions, exam state, results and audit. The admin exports a private R2 report. Per-owner Durable Objects carry short-lived mobile check-in WebSockets.
+- Synthetic import tests verified rollback, safe repeat, exact row reconciliation, and real password/session compatibility after reopening D1. The existing SQLite snapshot imported into local D1 with one account, one session row, zero attempts and legacy results, and three audit entries. A new process returned `already_imported` and the running Edge server reported `database: d1`.
+- Windows Chromium passed all 41 applicable Edge checks, with one Node-only OTLP exporter test skipped. Tests covered the full 65-question exam, phone check-in, admin mobile layout, trace links in audit, and an actual R2 download restricted to administrators.
+- The Workerd Windows load run observed 70 successful distinct-IP logins and 30 socket errors in the 100-user wave. All 70 who logged in completed and were graded. All 91 admin samples returned HTTP 200. The separate shared-IP test enforced 30 successful logins and 70 HTTP 429 responses. The FIFO admission test confirms four available slots, queued arrivals, cancellation, and metrics draining to zero.
+- Before switching the load driver to fresh HTTP/1.1 sockets, the 100-user Linux Docker run returned 58 successful distinct-IP logins and 42 socket errors. The revised driver uses one connection per request and no login, start, save or submission retries.
+- The final 100-user wave signed in 100/100 in 19.975 seconds (p95 19.964 seconds), started 100/100 (p95 1.206 seconds), saved 2,300/2,300 changes (p95 1.687 seconds), and graded 100/100 submissions (p95 1.192 seconds). The auth queue peaked at 67 and drained to zero, with a limit of four password checks. There were no HTTP 429 or 5xx responses on the distinct-IP wave.
+- All 27 monitor samples returned HTTP 200, with client p95 of 1.835 seconds and a maximum of 18.963 seconds. The isolated shared-IP run returned 30 HTTP 200 and 70 HTTP 429 responses. These results describe loopback Workerd emulation and the stated transport. The earlier socket resets and monitor stalls remain relevant to production verification.
+- Final regression checks passed 104 unit tests, 37 integration tests including local PostgreSQL, 41 applicable Edge Chromium tests, and the production bundle build.
+
+## Admin console and Cloudflare staging (2026-12-08)
+
+- The redesigned console prioritizes active exams, login capacity, 429 and 5xx, chart history, freshness, and browser-observed latency beside handler p95. Users, Exams and Audit support focused filters and keyboard-accessible detail panels. R2 reports remain admin-only.
+- D1 migration 0002 adds bounded Unicode account search, filters and audit/attempt lookup. The rare-name test used one D1 query and read fewer than 150 rows in a fixture of 1,501 accounts.
+- The focused Edge Chromium suite passed 3/3. The full Edge Chromium suite passed 42 cases, with the Node-only OTLP test skipped. Independent Sprint 1 QA passed.
+- Independent Sprint 2 QA passed. Final integration ran 39/39 cases including PostgreSQL. The 100-user workload signed in and graded every candidate in its respective phase, saved 2,300/2,300 changes, and recorded zero HTTP 429 or 5xx on distinct addresses. Login finished in 21.808 seconds. The queue peaked at 69 and returned to zero. All 27 monitor samples returned HTTP 200, with p95 3.419 seconds and a maximum of 17.926 seconds. The separate shared-IP workload returned 30 HTTP 200 and 70 HTTP 429.
+- Wrangler authenticated against the user-selected account. Initial read-only R2 preflight returned 10042. The user activated R2, the second preflight passed, and the staging Pages, Worker, D1, private R2 and Durable Objects were deployed. Both D1 migrations and the synthetic HTTPS/Chromium smoke suite passed. See [the staging runbook](../cloudflare-staging.md).
+- The `certiprep` Pages project was Direct Uploaded as the primary sample URL on the same staging backend. Verified sample identities and attempt records across both domains, as well as submissions, phone pairing and Chromium rendering on the new URL. The existing `certiprep-staging` project remains available.
+- Added optional Cloudflare Turnstile on the Worker-backed signup and sign-in flows, with server validation for the current hostname and action. Local tests exercise rejection, expiry, fresh proof and both protected routes. Hosted activation requires a Managed widget and its two Worker bindings.

@@ -3,9 +3,9 @@ import bank from '../src/data/exams/saa-c03.json';
 import { createAttempt, DURATION_MS, formatTime, isComplete, isCorrect, remainingSeconds, restoreState, scoreAttempt } from '../src/exam';
 import type { Question } from '../src/exam';
 
-describe('imported bank', () => {
+describe('original SAA-C03 bank', () => {
   it('has unique, valid questions and answer keys', () => {
-    expect(bank.length).toBe(1012);
+    expect(bank.length).toBe(65);
     expect(bank.some(q => /\/\/IMG\/\//.test(q.stem + q.options.map(o => o.text).join('')))).toBe(false);
     expect(new Set(bank.map(q => q.id)).size).toBe(bank.length);
     expect(new Set(bank.map(q => q.stem)).size).toBe(bank.length);
@@ -13,7 +13,7 @@ describe('imported bank', () => {
       expect(q.options.length).toBeGreaterThan(1);
       expect(q.options.every(o => o.key && o.text)).toBe(true);
       expect(q.answer.every(key => q.options.some(o => o.key === key))).toBe(true);
-      expect(q.multi).toBe(q.answer.length > 1);
+      expect(q.multi === true).toBe(q.answer.length > 1);
     }
   });
 });

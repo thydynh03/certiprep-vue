@@ -1,11 +1,13 @@
 import { Component } from 'react';
-import type { ErrorInfo, ReactNode } from 'react';
-import { STORAGE_KEY } from './exam';
+import type { ContextType, ErrorInfo, ReactNode } from 'react';
+import { PRACTICE_VIEW_KEY, PracticeStorageContext } from './account-storage';
 
 interface State { error: Error | null }
 
 /** Catches render errors anywhere in the app and offers a safe way back to the dashboard. */
 export default class ErrorBoundary extends Component<{ children: ReactNode }, State> {
+  static contextType = PracticeStorageContext;
+  declare context: ContextType<typeof PracticeStorageContext>;
   state: State = { error: null };
 
   static getDerivedStateFromError(error: Error): State { return { error }; }
@@ -14,9 +16,7 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
 
   private returnToDashboard = () => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      const saved = raw ? JSON.parse(raw) : null;
-      if (saved && typeof saved === 'object') localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, screen: 'dashboard' }));
+      this.context.session.setItem(PRACTICE_VIEW_KEY, 'dashboard');
     } catch { /* Navigation still resets below. */ }
     location.assign('/');
   };

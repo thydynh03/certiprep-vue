@@ -65,7 +65,7 @@ export default function TestCenter({ onDashboard, onLaunch }: { onDashboard: () 
   useEffect(() => { if (palm !== 'scanning') return; const t = setTimeout(() => setPalm('done'), 900); return () => clearTimeout(t); }, [palm]);
   const titles = ['Arrival checklist', 'Sign-in at reception', 'Test administrator rules', 'Escort to workstation'];
   return <div className="testcenter min-h-dvh flex flex-col">
-    <header className="brand-header flex items-center justify-between"><div className="brand">P <span>|</span> Sim</div><span>Test center check-in (simulation)</span></header>
+    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">CertiPrep</div><span>Test center check-in (simulation)</span></header>
     <main className="report-content tc-main">
       <ol className="tc-steps" aria-label="Check-in progress">{titles.map((t, i) => <li key={t} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : i === step ? 'current' : ''}>{t}</li>)}</ol>
       <h1 ref={heading} tabIndex={-1}>{titles[step]}</h1>

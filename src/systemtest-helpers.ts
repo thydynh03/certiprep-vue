@@ -34,9 +34,9 @@ export function latencyStats(samples: number[]) {
   return { latency, jitter };
 }
 export interface LastSystemTest { passed: boolean; date: string; checks: Record<string, CheckStatus> }
-export function readLastSystemTest(): LastSystemTest | null {
+export function readLastSystemTest(storage?: Pick<Storage, 'getItem'>): LastSystemTest | null {
   try {
-    const value = JSON.parse(localStorage.getItem(SYSTEM_TEST_KEY) ?? 'null');
+    const value = JSON.parse((storage ?? globalThis.localStorage)?.getItem(SYSTEM_TEST_KEY) ?? 'null');
     return value && typeof value.passed === 'boolean' && typeof value.date === 'string' && Number.isFinite(Date.parse(value.date)) ? value : null;
   } catch { return null; }
 }

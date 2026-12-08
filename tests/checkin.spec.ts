@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, installMediaFixture, test } from './browser-fixtures';
 import type { Page } from '@playwright/test';
 import { CHECKIN_KEY, PHOTO_LIMIT } from '../src/checkin-state';
 import { SYSTEM_TEST_KEY } from '../src/systemtest-helpers';
@@ -6,20 +6,17 @@ import { mockCloudflare } from './network-mock';
 
 test.beforeEach(async ({ page }) => {
   await mockCloudflare(page);
+  await installMediaFixture(page);
   await page.addInitScript(() => {
     Object.defineProperty(window.screen, 'isExtended', { configurable: true, value: false });
-    const captured: MediaStreamTrack[] = [];
-    Object.assign(window, { capturedTracks: captured });
-    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = async constraints => { const stream = await original(constraints); captured.push(...stream.getTracks()); return stream; };
   });
 });
 async function stopped(page: Page) {
   await expect.poll(() => page.evaluate(() => (window as unknown as { capturedTracks: MediaStreamTrack[] }).capturedTracks.every(t => t.readyState === 'ended'))).toBe(true);
 }
-async function begin(page: Page, recentPass = true) {
+async function begin(page: Page, recentPassKey?: string) {
   await page.goto('/');
-  if (recentPass) await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ passed: true, date: new Date().toISOString(), checks: {} })), SYSTEM_TEST_KEY);
+  if (recentPassKey) await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ passed: true, date: new Date().toISOString(), checks: {} })), recentPassKey);
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Admission and privacy policies' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Agree and continue' })).toBeDisabled();
@@ -53,10 +50,10 @@ async function capture(page: Page, retake = false) {
 }
 
 for (const idType of ['passport', 'national-id', 'driver-licence']) {
-  test(`full webcam ${idType} check-in, review retake, greeter and NDA`, async ({ page }) => {
+  test(`full webcam ${idType} check-in, review retake, greeter and NDA`, async ({ page, candidate }) => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await begin(page, idType !== 'passport');
+    await begin(page, idType === 'passport' ? undefined : candidate.storageKey(SYSTEM_TEST_KEY));
     if (idType === 'passport') {
       await expect(page.getByRole('heading', { name: 'Same-day system test' })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Continue check-in' })).toBeDisabled();
@@ -86,7 +83,7 @@ for (const idType of ['passport', 'national-id', 'driver-licence']) {
     await expect(page.locator('.review-photos img')).toHaveCount(expectedCount);
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Review your photos' })).toBeVisible();
-    const stored = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)!), CHECKIN_KEY);
+    const stored = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)!), candidate.storageKey(CHECKIN_KEY));
     expect(Object.values(stored.photos).every(data => typeof data === 'string' && data.startsWith('data:image/jpeg;base64,') && data.length <= PHOTO_LIMIT)).toBe(true);
     expect(await page.evaluate(() => JSON.stringify(localStorage).includes('data:image'))).toBe(false);
     await expect.poll(() => page.locator('.review-photos img').first().evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -117,8 +114,8 @@ for (const idType of ['passport', 'national-id', 'driver-licence']) {
   });
 }
 
-test('camera denial recovers; leaving an active capture stops tracks', async ({ page }) => {
-  await begin(page);
+test('camera denial recovers; leaving an active capture stops tracks', async ({ page, candidate }) => {
+  await begin(page, candidate.storageKey(SYSTEM_TEST_KEY));
   await page.evaluate(() => {
     const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     let deny = true;
@@ -134,8 +131,8 @@ test('camera denial recovers; leaving an active capture stops tracks', async ({ 
   await expect(page.getByRole('heading', { name: 'Non-Disclosure Agreement' })).toBeVisible();
 });
 
-test('late camera permission is cleaned up when returning to dashboard', async ({ page }) => {
-  await begin(page);
+test('late camera permission is cleaned up when returning to dashboard', async ({ page, candidate }) => {
+  await begin(page, candidate.storageKey(SYSTEM_TEST_KEY));
   await page.evaluate(() => {
     const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async constraints => { const stream = await original(constraints); await new Promise(resolve => setTimeout(resolve, 800)); return stream; };

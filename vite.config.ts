@@ -3,28 +3,42 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { mobileRelay } from './server/mobile-relay';
+import { createApi } from './server/runtime.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  server: { host: true },
+  server: { host: process.env.HTTPS === '1' ? true : '127.0.0.1' },
   plugins: [react(), tailwindcss(), mobileRelay(), VitePWA({
     injectRegister: false,
     registerType: 'autoUpdate',
     includeAssets: ['icon.svg'],
     manifest: {
-      name: 'CertiPrep VUE practice simulator', short_name: 'P | Sim', description: 'Practice simulator - not affiliated with Pearson VUE',
-      start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], background_color: '#ffffff', theme_color: '#0b4f8a',
+      name: 'CertiPrep VUE practice simulator', short_name: 'CertiPrep', description: 'Practice simulator - not affiliated with Pearson VUE',
+      start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], background_color: '#ffffff', theme_color: '#164f4a',
       icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
     },
     workbox: {
-      // Exam UI and banks work offline; speed test, upload and the mobile relay always need the network.
-      globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
+      // Cache the public application shell; assessments and account data come from the API.
+      cleanupOutdatedCaches: true,
+      globPatterns: ['**/*.{js,css,html,svg,woff2}'],
       globIgnores: ['**/speedtest*'],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigateFallback: '/index.html',
-      navigateFallbackDenylist: [/^\/m\//, /^\/__/, /^\/speedtest/, /^\/relay/],
+      navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/m\//, /^\/__/, /^\/speedtest/, /^\/relay/],
     },
   }), ...(process.env.HTTPS === '1' ? [basicSsl()] : []), {
+    name: 'certiprep-api',
+    async configureServer(server) {
+      const api = await createApi();
+      const stopRelay = server.httpServer ? api.attachRelay(server.httpServer) : undefined;
+      server.httpServer?.once('close', () => { stopRelay?.(); api.close(); });
+      server.middlewares.use((req, res, next) => {
+        const pathname = req.url?.split('?')[0] ?? '/';
+        if (!pathname.startsWith('/api/')) { next(); return; }
+        void api.handle(req, res, pathname).catch(next);
+      });
+    },
+  }, {
     name: 'system-test-upload',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

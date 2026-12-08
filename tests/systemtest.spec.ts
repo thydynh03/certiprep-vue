@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, installMediaFixture, test } from './browser-fixtures';
 import type { Page } from '@playwright/test';
 import { mockCloudflare } from './network-mock';
 import { SYSTEM_TEST_KEY } from '../src/systemtest-helpers';
@@ -17,18 +17,6 @@ async function singleMonitor(page: Page) {
 async function closeApps(page: Page) {
   for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.check();
 }
-async function trackMedia(page: Page) {
-  await page.addInitScript(() => {
-    const captured: MediaStreamTrack[] = [];
-    Object.assign(window, { capturedTracks: captured });
-    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = async constraints => {
-      const stream = await original(constraints);
-      captured.push(...stream.getTracks());
-      return stream;
-    };
-  });
-}
 async function allTracksStopped(page: Page) {
   await expect.poll(() => page.evaluate(() => {
     const tracks = (window as unknown as { capturedTracks: MediaStreamTrack[] }).capturedTracks;
@@ -36,11 +24,11 @@ async function allTracksStopped(page: Page) {
   })).toBe(true);
 }
 
-test('fake media, mocked Cloudflare download/upload, retry, persistence, cleanup, and exam entry', async ({ page, request }) => {
+test('fake media, mocked Cloudflare download/upload, retry, persistence, cleanup, and exam entry', async ({ page, request, candidate }) => {
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await singleMonitor(page);
-  await trackMedia(page);
+  await installMediaFixture(page);
   const receiver = await request.post('/__upload', { data: Buffer.alloc(128) });
   expect(await receiver.json()).toEqual({ bytes: 128 });
   expect((await request.get('/__upload')).status()).toBe(405);
@@ -59,7 +47,7 @@ test('fake media, mocked Cloudflare download/upload, retry, persistence, cleanup
   await page.getByRole('button', { name: 'Return to Dashboard' }).first().click();
   await allTracksStopped(page);
   await expect(page.getByText('System test: passed')).toBeVisible();
-  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).passed, SYSTEM_TEST_KEY)).toBe(true);
+  expect(await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).passed, candidate.storageKey(SYSTEM_TEST_KEY))).toBe(true);
   await page.reload();
   await expect(page.getByText('System test: passed')).toBeVisible();
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
@@ -68,10 +56,14 @@ test('fake media, mocked Cloudflare download/upload, retry, persistence, cleanup
   expect(errors).toEqual([]);
 });
 
-test.describe('static preview', () => {
+test.describe('production runtime', () => {
   test.use({ baseURL: 'http://127.0.0.1:4173' });
-  test('unavailable upload and unknown monitors warn and persist a failed result', async ({ page }) => {
+  test('unavailable upload and unknown monitors warn and persist a failed result', async ({ page, request }) => {
+    const upload = await request.post('/__upload', { data: Buffer.alloc(128) });
+    expect(await upload.json()).toEqual({ bytes: 128 });
     await mockCloudflare(page, true);
+    await installMediaFixture(page);
+    await page.route(url => url.pathname === '/__upload', route => route.fulfill({ status: 503 }));
     await page.addInitScript(() => Object.defineProperty(window.screen, 'isExtended', { value: undefined }));
     await openTest(page);
     await page.getByRole('button', { name: 'Run all checks', exact: true }).click();
@@ -86,14 +78,7 @@ test.describe('static preview', () => {
 });
 
 test('permission denial and missing network payload fail with useful tips; retry recovers', async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    let deny = true;
-    navigator.mediaDevices.getUserMedia = constraints => {
-      if (deny) { deny = false; return Promise.reject(new DOMException('Microphone permission denied.', 'NotAllowedError')); }
-      return original(constraints);
-    };
-  });
+  await installMediaFixture(page, { denyFirst: true });
   await mockCloudflare(page, true);
   await page.route('**/speedtest.bin?*', route => route.fulfill({ status: 200, body: '<html>fallback</html>' }));
   await openTest(page);
@@ -112,7 +97,7 @@ test('permission denial and missing network payload fail with useful tips; retry
 });
 
 test('silence fails after ten seconds and stops microphone capture', async ({ page }) => {
-  await trackMedia(page);
+  await installMediaFixture(page);
   await page.addInitScript(() => { AnalyserNode.prototype.getFloatTimeDomainData = array => array.fill(0); });
   await openTest(page);
   await page.getByRole('button', { name: 'Run again: Microphone', exact: true }).click();
@@ -122,15 +107,7 @@ test('silence fails after ten seconds and stops microphone capture', async ({ pa
 });
 
 test('leaving while a permission request is pending stops tracks delivered later', async ({ page }) => {
-  await trackMedia(page);
-  await page.addInitScript(() => {
-    const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-    navigator.mediaDevices.getUserMedia = async constraints => {
-      const stream = await original(constraints);
-      await new Promise(resolve => setTimeout(resolve, 700));
-      return stream;
-    };
-  });
+  await installMediaFixture(page, { delayMs: 700 });
   await openTest(page);
   await page.getByRole('button', { name: 'Run again: Webcam', exact: true }).click();
   await expect(page.getByTestId('check-webcam').getByRole('status')).toHaveText('running');

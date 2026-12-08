@@ -8,6 +8,7 @@ const loaders: Record<string, () => Promise<{ default: unknown }>> = {
   'clf-c02': () => import('./data/exams/clf-c02.json'),
   'az-900': () => import('./data/exams/az-900.json'),
   'ai-900': () => import('./data/exams/ai-900.json'),
+  'ai-102': () => import('./data/exams/ai-102.json'),
   'gcp-cdl': () => import('./data/exams/gcp-cdl.json'),
 };
 

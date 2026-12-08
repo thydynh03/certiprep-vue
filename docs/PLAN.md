@@ -1,5 +1,7 @@
 # CertiPrep VUE: kế hoạch dự án
 
+Kế hoạch này ghi lại thiết kế ban đầu của bản mô phỏng. Xem [README](../README.md) để chạy phiên bản hiện tại với tài khoản, SQLite, Docker và CI/CD, cùng [nhật ký tiến độ](memory/PROGRESS.md) để đối chiếu thay đổi.
+
 > Mô phỏng trải nghiệm thi **Pearson VUE (tại trung tâm)** và **OnVUE (thi online có giám thị)** cho các chứng chỉ **AI / Cloud**
 > (AWS, Azure/Microsoft AI, Google Cloud). Mục tiêu: quen tay giao diện, quy trình check-in, system test và các luật lệ
 > **trước** ngày thi thật, để không bị bất ngờ hay mất thời gian.
