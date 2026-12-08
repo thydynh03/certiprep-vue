@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('credentials form waits for verification and obtains a fresh token after a rejection', async ({ page }) => {
+  test.skip(process.env.CERTIPREP_BROWSER_RUNTIME !== 'edge', 'Turnstile protects credentials on the Cloudflare Worker.');
   await page.route('**/api/auth/session', async route => {
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...await response.json(), turnstileSiteKey: 'fixture-sitekey' } });
