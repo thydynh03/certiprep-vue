@@ -12,9 +12,11 @@ test('Turnstile checks successful proof, action, hostname and failure responses'
   const send = (result, status) => async (url, options) => {
     assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
     assert.equal(options.method, 'POST');
-    assert.equal(options.body.get('response'), proof.token);
-    assert.equal(options.body.get('secret'), config.TURNSTILE_SECRET_KEY);
-    assert.equal(options.body.get('remoteip'), proof.ip);
+    assert.equal(options.headers['Content-Type'], 'application/json');
+    assert.equal(options.redirect, 'manual');
+    assert.deepEqual(JSON.parse(options.body), {
+      response: proof.token, secret: config.TURNSTILE_SECRET_KEY, remoteip: proof.ip,
+    });
     return Response.json(result, { status });
   };
 
@@ -22,6 +24,7 @@ test('Turnstile checks successful proof, action, hostname and failure responses'
   await assert.rejects(verifyTurnstile(config, proof, send({ success: true, action: 'login', hostname: proof.hostname })), { status: 403 });
   await assert.rejects(verifyTurnstile(config, proof, send({ success: true, action: proof.action, hostname: 'example.test' })), { status: 403 });
   await assert.rejects(verifyTurnstile(config, proof, send({ success: false, 'error-codes': ['timeout-or-duplicate'] })), { code: 'turnstile_invalid' });
+  await assert.rejects(verifyTurnstile(config, proof, send({}, 302)), { code: 'turnstile_unavailable' });
   await assert.rejects(verifyTurnstile(config, proof, send({}, 502)), { code: 'turnstile_unavailable' });
   await assert.rejects(verifyTurnstile(config, { ...proof, token: 'x'.repeat(2049) }, () => assert.fail('Vendor called for oversized token')), { code: 'turnstile_required' });
   await verifyTurnstile({}, proof, () => assert.fail('Vendor called without widget configuration'));
