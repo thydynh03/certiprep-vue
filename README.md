@@ -170,4 +170,6 @@ Workflow **CertiPrep CI** chạy unit, integration, production build, Chromium v
 
 Nếu proxy là đầu kết nối duy nhất với Node và kiểm soát `X-Forwarded-For`, có thể đặt `CERTIPREP_TRUST_PROXY_ADDRESS` thành địa chỉ socket của proxy để giới hạn đăng nhập theo từng địa chỉ khách. Chỉ bật khi Node không nhận lưu lượng trực tiếp từ Internet.
 
-Vercel tĩnh và relay Render riêng thuộc phiên bản trước khi có tài khoản. Để nâng cấp, đưa frontend, API và WebSocket về một runtime cùng origin, rồi kiểm tra đăng ký, đăng nhập, ghép nối QR và health check.
+## Cloudflare Pages và Workers
+
+Bản public chạy trên [CertiPrep](https://certiprep.pages.dev/) với Pages, Workers và D1. Xem [hướng dẫn đóng gói, triển khai và kiểm tra](docs/cloudflare-staging.md).
