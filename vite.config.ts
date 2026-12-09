@@ -18,14 +18,28 @@ export default defineConfig({
       icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
     },
     workbox: {
-      // Cache the public application shell; assessments and account data come from the API.
+      // Leave entry HTML out of the precache so returning tabs can fetch the current release.
       cleanupOutdatedCaches: true,
+      inlineWorkboxRuntime: true,
+      skipWaiting: true,
+      clientsClaim: true,
       globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-      globIgnores: ['**/speedtest*'],
+      globIgnores: ['index.html', '**/speedtest*'],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-      navigateFallback: '/index.html',
-      navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/m\//, /^\/__/, /^\/speedtest/, /^\/relay/, /^\/offline\.html$/],
+      navigateFallback: null,
       runtimeCaching: [
+        {
+          urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate'
+            && (url.pathname === '/' || url.pathname === '/index.html'),
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'certiprep-home-v1',
+            fetchOptions: { cache: 'no-cache' },
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 5, maxAgeSeconds: 7 * 24 * 60 * 60 },
+            precacheFallback: { fallbackURL: '/offline.html' },
+          },
+        },
         {
           urlPattern: /^\/logos\/.*/i,
           handler: 'CacheFirst',
