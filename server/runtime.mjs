@@ -190,6 +190,17 @@ export async function createApi(options = {}) {
           json(res, register ? 201 : 200, { user });
           break;
         }
+        case 'GET /api/profile':
+          json(res, 200, { profile: await accounts.profile(rawId), quota: null });
+          break;
+        case 'POST /api/profile/name':
+          await requireUser(req);
+          json(res, 200, { profile: await accounts.updateProfile(rawId, await readJson(req)) });
+          break;
+        case 'POST /api/profile/password':
+          await requireUser(req);
+          json(res, 200, { profile: await accounts.changePassword(rawId, await readJson(req)) });
+          break;
         case 'POST /api/auth/logout': {
           const user = await accounts.getSession(rawId);
           await accounts.logout(rawId);

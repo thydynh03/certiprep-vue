@@ -645,3 +645,15 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
 :root[data-theme="dark"] .reset-confirm button { background: var(--dark-panel); color: var(--dark-ink); }
 :root[data-theme="dark"] :is(.checkin-progress, .system-progress) { background: var(--dark-panel-raised); border-color: var(--dark-line); }
 :root[data-theme="dark"] :is(.checkin-progress, .system-progress)::-webkit-progress-bar { background: var(--dark-panel-raised); }
+
+.profile-account-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; margin-top: 12px; }
+.profile-account-grid > section, .profile-quota { border: 1px solid #8192a577; border-radius: 8px; padding: 16px; min-width: 0; }
+.profile-account h3 { font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+.profile-account form { display: grid; gap: 10px; justify-items: start; }
+.profile-account form label { display: grid; gap: 4px; width: 100%; }
+.profile-account input { width: 100%; min-width: 0; border: 1px solid #8192a5; border-radius: 6px; padding: 8px 10px; }
+.profile-account-facts { margin-top: 16px; }
+.profile-account-facts > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-block: 6px; border-bottom: 1px solid #8192a550; }
+.profile-account-facts dd { font-weight: 650; }
+.profile-quota { margin-top: 16px; }
+.profile-quota button { margin-top: 8px; }

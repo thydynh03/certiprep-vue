@@ -214,6 +214,17 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
         throw error;
       }
     }
+    case 'GET /api/profile': {
+      const user = await requireUser();
+      const [profile, quota] = await Promise.all([accounts.profile(cookie.rawId), attempts.quota(user)]);
+      return Response.json({ profile, quota });
+    }
+    case 'POST /api/profile/name':
+      await requireUser();
+      return Response.json({ profile: await accounts.updateProfile(cookie.rawId, await readJson(request)) });
+    case 'POST /api/profile/password':
+      await requireUser();
+      return Response.json({ profile: await accounts.changePassword(cookie.rawId, await readJson(request), request.signal) });
     case 'POST /api/auth/logout': {
       const user = await userFor();
       await accounts.logout(cookie.rawId, traceId);

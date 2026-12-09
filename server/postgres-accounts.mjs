@@ -12,6 +12,14 @@ import {
 } from './accounts.mjs';
 import { withPostgresTransaction } from './postgres-db.mjs';
 
+import { incorrectPassword, passwordChange, profileConflict, profileExpired, profileLookup, profileName, profileView,
+  updateProfileName, updateProfilePassword } from './profile-domain.mjs';
+
+function positional(sql) {
+  let index = 0;
+  return sql.replaceAll('?', () => '$' + ++index);
+}
+
 const findByEmail = 'SELECT id, email, display_name, password_hash, role, status FROM users WHERE email = $1';
 
 export function openPostgresAccounts(pool, { now = Date.now, sessionTtlMs = SESSION_TTL_MS, registrationLimit = 8, onAuth } = {}) {
@@ -92,6 +100,32 @@ export function openPostgresAccounts(pool, { now = Date.now, sessionTtlMs = SESS
         WHERE sessions.id_hash = $1 AND sessions.expires_at > $2 AND users.status = 'active'
       `, [digest, now()]);
       return result.rows[0] ? publicUser(result.rows[0]) : null;
+    },
+    async profile(rawId) {
+      const at = now();
+      const { rows: [row] } = await pool.query(positional(profileLookup), [at, sessionDigest(rawId), at]);
+      return profileView(row);
+    },
+    async updateProfile(rawId, input) {
+      const result = await pool.query(positional(updateProfileName), [profileName(input), sessionDigest(rawId), now()]);
+      if (!result.rowCount) throw profileExpired();
+      return this.profile(rawId);
+    },
+    async changePassword(rawId, input) {
+      const digest = sessionDigest(rawId);
+      const at = now();
+      const { rows: [row] } = await pool.query(positional(profileLookup), [at, digest, at]);
+      if (!row) throw profileExpired();
+      security.rateLimit(`password-change:${row.id}`, 5);
+      const { currentPassword, newPassword } = passwordChange(input);
+      if (!await security.verifyPassword(currentPassword, row.password_hash)) throw incorrectPassword();
+      const hash = await security.encodePassword(newPassword);
+      await withPostgresTransaction(pool, async client => {
+        const changed = await client.query(positional(updateProfilePassword), [hash, row.id, row.password_hash, digest, now()]);
+        if (!changed.rowCount) throw profileConflict();
+        await client.query('DELETE FROM sessions WHERE user_id = $1 AND id_hash <> $2', [row.id, digest]);
+      });
+      return this.profile(rawId);
     },
     async logout(rawId) {
       const digest = sessionDigest(rawId);

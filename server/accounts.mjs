@@ -1,3 +1,5 @@
+import { incorrectPassword, passwordChange, profileConflict, profileExpired, profileLookup, profileName, profileView,
+  revokeOtherSessions, updateProfileName, updateProfilePassword } from './profile-domain.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -159,6 +161,31 @@ export function openAccounts(databasePath, { now = Date.now, sessionTtlMs = SESS
       if (!digest) return null;
       const row = findSession.get(digest, now());
       return row ? publicUser(row) : null;
+    },
+    profile(rawId) {
+      const at = now();
+      return profileView(db.prepare(profileLookup).get(at, sessionDigest(rawId), at));
+    },
+    updateProfile(rawId, input) {
+      const result = db.prepare(updateProfileName).run(profileName(input), sessionDigest(rawId), now());
+      if (!result.changes) throw profileExpired();
+      return this.profile(rawId);
+    },
+    async changePassword(rawId, input) {
+      const digest = sessionDigest(rawId);
+      const at = now();
+      const row = db.prepare(profileLookup).get(at, digest, at);
+      if (!row) throw profileExpired();
+      rateLimit(`password-change:${row.id}`, 5);
+      const { currentPassword, newPassword } = passwordChange(input);
+      if (!await verifyPassword(currentPassword, row.password_hash)) throw incorrectPassword();
+      const hash = await encodePassword(newPassword);
+      return transaction(db, () => {
+        const changed = db.prepare(updateProfilePassword).run(hash, row.id, row.password_hash, digest, now());
+        if (!changed.changes) throw profileConflict();
+        db.prepare(revokeOtherSessions).run(row.id, digest);
+        return this.profile(rawId);
+      });
     },
     logout(rawId) {
       const digest = sessionDigest(rawId);
