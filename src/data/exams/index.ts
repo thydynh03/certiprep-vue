@@ -3,6 +3,7 @@ export interface ExamConfig { id: string; title: string; code: string; minutes: 
 export const examConfigs: ExamConfig[] = [
   { id: 'saa-c03', title: 'AWS Certified Solutions Architect - Associate', code: 'SAA-C03', minutes: 130, count: 65, passScore: 720, domains: ['Design Secure Architectures', 'Design Resilient Architectures', 'Design High-Performing Architectures', 'Design Cost-Optimized Architectures'] },
   { id: 'demo', title: 'Advanced question types demo', code: 'DEMO', minutes: 30, count: 10, passScore: 720 },
+  { id: 'saa-c03-2', title: 'AWS Certified Solutions Architect - Associate (Set 2)', code: 'SAA-C03', minutes: 130, count: 65, passScore: 720, domains: ['Design Secure Architectures', 'Design Resilient Architectures', 'Design High-Performing Architectures', 'Design Cost-Optimized Architectures'] },
   { id: 'dva-c02', title: 'AWS Certified Developer - Associate', code: 'DVA-C02', minutes: 130, count: 65, passScore: 720, domains: ['Development with AWS Services', 'Deployment', 'Troubleshooting and Optimization', 'Security'] },
   { id: 'dva-c02-2', title: 'AWS Certified Developer - Associate (Set 2)', code: 'DVA-C02', minutes: 130, count: 65, passScore: 720, domains: ['Development with AWS Services', 'Deployment', 'Troubleshooting and Optimization', 'Security'] },
   { id: 'dva-c02-3', title: 'AWS Certified Developer - Associate (Set 3)', code: 'DVA-C02', minutes: 130, count: 65, passScore: 720, domains: ['Development with AWS Services', 'Deployment', 'Troubleshooting and Optimization', 'Security'] },

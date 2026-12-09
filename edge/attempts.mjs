@@ -1,4 +1,5 @@
 import saa from '../src/data/exams/saa-c03.json' with { type: 'json' };
+import saa2 from '../src/data/exams/saa-c03-2.json' with { type: 'json' };
 import dva1 from '../src/data/exams/dva-c02.json' with { type: 'json' };
 import dva2 from '../src/data/exams/dva-c02-2.json' with { type: 'json' };
 import dva3 from '../src/data/exams/dva-c02-3.json' with { type: 'json' };
@@ -19,6 +20,7 @@ import { prepareAudit } from './audit.mjs';
 
 const banks = {
   'saa-c03': saa,
+  'saa-c03-2': saa2,
   'dva-c02': dva1, 'dva-c02-2': dva2, 'dva-c02-3': dva3,
   'dva-c02-4': dva4, 'dva-c02-5': dva5, 'dva-c02-6': dva6, 'dva-c02-nds-1': dvaNds1,
   'demo-advanced': demo, 'aif-c01': aif, 'clf-c02': clf,

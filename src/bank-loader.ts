@@ -4,6 +4,7 @@ import saaUrl from './data/exams/saa-c03.json?url';
 /** Each bank is a separate chunk, fetched on demand instead of living in the main bundle. */
 const loaders: Record<string, () => Promise<{ default: unknown }>> = {
   demo: () => import('./data/exams/demo-advanced.json'),
+  'saa-c03-2': () => import('./data/exams/saa-c03-2.json'),
   'dva-c02': () => import('./data/exams/dva-c02.json'),
   'dva-c02-2': () => import('./data/exams/dva-c02-2.json'),
   'dva-c02-3': () => import('./data/exams/dva-c02-3.json'),

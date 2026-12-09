@@ -44,6 +44,7 @@ const PROVIDERS: Record<ProviderId, ProviderMeta> = {
 
 const ACTIVE_META: Record<string, CertMeta> = {
   'saa-c03': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/saa-c03.png' },
+  'saa-c03-2': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/saa-c03.png' },
   'dva-c02': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
   'dva-c02-2': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
   'dva-c02-3': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
