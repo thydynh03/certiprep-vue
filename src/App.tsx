@@ -69,10 +69,10 @@ function Modal({ title, children, onClose }: { title: string; children: ReactNod
   </dialog>;
 }
 
-function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onReport, onSystemTest, delivery, onDelivery, mode, onMode, onHistory, user }: { config: ExamConfig; onSelect: (id: string) => void; snapshot: ExamSnapshot | null; banks: Record<string, number>; bankCount: number; onBegin: () => void; onReport: () => void; onSystemTest: () => void; delivery: Delivery; onDelivery: (d: Delivery) => void; mode: ExamMode; onMode: (m: ExamMode) => void; onHistory: () => void; user: AccountUser }) {
+function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onReport, onSystemTest, delivery, onDelivery, mode, onMode, onHistory }: { config: ExamConfig; onSelect: (id: string) => void; snapshot: ExamSnapshot | null; banks: Record<string, number>; bankCount: number; onBegin: () => void; onReport: () => void; onSystemTest: () => void; delivery: Delivery; onDelivery: (d: Delivery) => void; mode: ExamMode; onMode: (m: ExamMode) => void; onHistory: () => void }) {
   const { t } = useI18n();
   const plan = examPlan(config, bankCount);
-  const [info, setInfo] = useState<'profile' | 'help' | null>(null);
+  const [info, setInfo] = useState(false);
   const { local } = usePracticeStorage();
   const lastTest = readLastSystemTest(local);
   const [expanded, setExpanded] = useState(false);
@@ -84,10 +84,10 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
     <div className="portal-layout flex flex-1">
       <nav className={`sidebar ${expanded ? 'expanded' : ''}`} aria-label="Portal navigation">
         <button aria-label={t('dash.nav')} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>
-        <button onClick={() => setInfo('profile')} aria-label={t('dash.candidate')}><Icon name="user" />{expanded && <span>{t('dash.candidate')}</span>}</button>
-        <button className="selected" aria-current="page" aria-label={t('dash.examDetails')} onClick={() => setInfo(null)}><Icon name="grid" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
+        <a href="/profile" aria-label={t('dash.candidate')}><Icon name="user" />{expanded && <span>{t('dash.candidate')}</span>}</a>
+        <button className="selected" aria-current="page" aria-label={t('dash.examDetails')} onClick={() => setInfo(false)}><Icon name="grid" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
         <button onClick={onHistory} aria-label={t('dash.history')}><Icon name="clock" />{expanded && <span>{t('dash.history')}</span>}</button>
-        <button onClick={() => setInfo('help')} aria-label={t('dash.help')}><Icon name="help" />{expanded && <span>{t('dash.help')}</span>}</button>
+        <button onClick={() => setInfo(true)} aria-label={t('dash.help')}><Icon name="help" />{expanded && <span>{t('dash.help')}</span>}</button>
       </nav>
       <main className="portal-main flex-1 min-w-0">
         <div className="portal-content">
@@ -117,9 +117,9 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
       </main>
     </div>
     <footer className="portal-footer">{t('app.disclaimer')}</footer>
-    {info && <Modal title={info === 'profile' ? t('dash.profileTitle') : t('dash.helpTitle')} onClose={() => setInfo(null)}>
-      {info === 'profile' ? <><p>{user.displayName}</p><p>{user.email}</p></> : <p>{t('dash.helpText')}</p>}
-      <div className="dialog-actions"><button className="primary" onClick={() => setInfo(null)}>{t('common.close')}</button></div>
+    {info && <Modal title={t('dash.helpTitle')} onClose={() => setInfo(false)}>
+      <p>{t('dash.helpText')}</p>
+      <div className="dialog-actions"><button className="primary" onClick={() => setInfo(false)}>{t('common.close')}</button></div>
     </Modal>}
   </div>;
 }
@@ -163,7 +163,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const latest = useRef<ExamSnapshot | null>(null);
   const [anchor, setAnchor] = useState(0);
   const [tick, setTick] = useState(0);
-  const [screen, setScreen] = useState<WorkspaceScreen>('dashboard');
+  const [screen, setScreen] = useState<WorkspaceScreen>(() => /^\/history\/?$/.test(location.pathname) ? 'history' : 'dashboard');
   const [selected, setSelected] = useState(() => { try { return local.getItem('certiprep.exam') ?? 'saa-c03'; } catch { return 'saa-c03'; } });
   const [delivery, setDelivery] = useState<Delivery>(() => { try { return local.getItem('certiprep.delivery') === 'center' ? 'center' : 'onvue'; } catch { return 'onvue'; } });
   const [mode, setMode] = useState<ExamMode>(() => { try { return local.getItem('certiprep.mode') === 'practice' ? 'practice' : 'exam'; } catch { return 'exam'; } });
@@ -208,6 +208,10 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const latestWarning = attempt?.incidents?.at(-1)?.message;
 
   function navigate(next: WorkspaceScreen) {
+    if (/^\/history\/?$/.test(location.pathname) && next === 'dashboard') {
+      location.assign('/');
+      return;
+    }
     setScreen(next);
     try { session.setItem(PRACTICE_VIEW_KEY, next); } catch { /* Resume remains available through the account. */ }
   }
@@ -421,6 +425,16 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     run(async current => (await getActiveAttempt()).attempt ?? current, 'dashboard');
   }
 
+  if (/^\/profile\/?$/.test(location.pathname)) return <main className="candidate-profile">
+    <a className="text-link" href="/">{t('common.returnToDashboard')}</a>
+    <h1>{t('dash.profileTitle')}</h1>
+    <section className="profile-identity">
+      <span className="profile-monogram" aria-hidden="true">{user.displayName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toLocaleUpperCase()}</span>
+      <div><h2>{user.displayName}</h2><p>{user.email}</p><p>{user.role === 'admin' ? t('auth.adminDashboard') : t('dash.candidate')}</p></div>
+    </section>
+    <div className="profile-links"><a href="/history" className="secondary">{t('dash.history')}</a></div>
+    <PracticeSettingsPanel />
+  </main>;
   if (loadError) return <OfflinePage title={t('dash.unableToLoadTitle')} message={t('dash.unableToLoadMsg')} onRetry={() => { setLoadError(false); setRetry(value => value + 1); }} />;
   if (!bankSizes) return screenFallback;
 
@@ -444,7 +458,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
       </button>
     )}
   </div>;
-  if (screen === 'dashboard') return <>{warning}<Dashboard user={user} config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} mode={active ? (attempt?.mode ?? mode) : mode} onMode={value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={() => beginCheckin()} /></>;
+  if (screen === 'dashboard') return <>{warning}<Dashboard config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} mode={active ? (attempt?.mode ?? mode) : mode} onMode={value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={() => beginCheckin()} /></>;
   if (screen === 'checkin') return <Suspense fallback={screenFallback}><CheckIn onDashboard={() => navigate('dashboard')} onLaunch={() => {
     checkinMs.current = checkinStart.current ? Date.now() - checkinStart.current : undefined;
     try { session.removeItem(CHECKIN_KEY); } catch { /* Closing the account also clears temporary media. */ }

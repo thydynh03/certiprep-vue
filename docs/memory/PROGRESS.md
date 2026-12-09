@@ -1,5 +1,11 @@
 # Progress
 
+## Cloudflare issue audit (2026-12-09)
+
+- Confirmed the public Pages health endpoint reports D1. Assigned GitHub issues #2 through #20 to the repository account.
+- Fixed practice attempt creation and added coverage for answer reveal (#13). Updated exam workspace height (#3), removed the body width floor (#5), fixed calculator contrast and style scope (#9), and adjusted the admin KPI grid (#12).
+- Production build, 152 unit tests, seven attempt integration tests, and 12 local Edge integration tests passed. Browser validation for the layout changes is still pending.
+
 ## Exam simulator controls (2026-12-09)
 
 - Added a System Test skip action in the standalone and check-in screens. Both paths still require the exam agreement and configured Turnstile before creating an attempt.

@@ -237,7 +237,7 @@
   color: #e2e8f0;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 360px; }
+body { margin: 0; }
 button, input { font: inherit; }
 button, summary { cursor: pointer; }
 button { transition: background-color .12s; }
@@ -502,9 +502,9 @@ input:disabled { opacity: .5; }
 .calculator {width:270px;padding-bottom:12px;}
 .calculator header {cursor:move;}
 .calculator>p,.calculator>small {margin:8px 15px;display:block;}
-.calculator output {display:block;background:#dbe4c8;border:2px inset #a1ad9b;margin:8px 15px;padding:12px 8px;text-align:right;font:24px monospace;overflow:hidden;}
+.calculator output {display:block;background:#dbe4c8;color:#142735;border:2px inset #a1ad9b;margin:8px 15px;padding:12px 8px;text-align:right;font:24px monospace;overflow:hidden;}
 .calculator-keys {display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 15px;}
-.exam-bottom .calculator-keys button {display:block;background:#fff;color:#142735;border:1px solid #8b9ba7;padding:8px;}
+.calculator .calculator-keys button {display:block;background:#fff;color:#142735;border:1px solid #8b9ba7;padding:8px;}
 .calculator-keys button:last-child {grid-column:span 4;}
 .whiteboard {left:5vw;top:12vh;width:90vw;max-width:940px;}
 .whiteboard-tools {display:flex;gap:10px;padding:10px;}
@@ -514,7 +514,7 @@ input:disabled { opacity: .5; }
 .review-question:disabled {opacity:.65;cursor:not-allowed;}
 @media(max-width:600px){.exam-picker{align-items:start;flex-direction:column}.exam-picker select{width:100%}.move-controls label{width:100%}}
 .calculator {background:#086d98;color:white;}
-.exam-bottom .calculator-keys button:nth-child(-n+8),.exam-bottom .calculator-keys button:nth-child(4n),.exam-bottom .calculator-keys button:last-child {background:#a72e42;color:white;border-color:#681c2a;}
+.calculator .calculator-keys button:nth-child(-n+8),.calculator .calculator-keys button:nth-child(4n),.calculator .calculator-keys button:last-child {background:#a72e42;color:white;border-color:#681c2a;}
 
 /* M9: test center, history, noteboard */
 .tc-main { max-width: 900px; }
@@ -553,3 +553,22 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
 .reset-confirm p { margin: 0 0 10px; }
 .reset-confirm button { padding: 6px 14px; border: 1px solid #767676; border-radius: 3px; background: white; }
 .reset-confirm button.primary { background: #b3261e; border-color: #b3261e; color: white; }
+
+.account-profile-link { color: inherit; overflow-wrap: anywhere; }
+.account-session-bar { flex-wrap: wrap; padding-block: 4px; }
+.candidate-profile { width: min(100% - 32px, 900px); margin-inline: auto; padding-block: 32px; }
+.candidate-profile h1 { margin-block: 20px; font-size: clamp(1.6rem, 5vw, 2.25rem); }
+.profile-identity { display: flex; align-items: center; gap: 16px; border-block: 1px solid currentColor; padding-block: 20px; overflow-wrap: anywhere; }
+.profile-identity h2 { margin: 0; font-size: 1.25rem; }
+.profile-identity p { margin: 5px 0 0; }
+.profile-monogram { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 50%; background: #16504d; color: white; font-weight: 700; }
+.profile-links { margin-block: 24px; }
+.sidebar { align-self: flex-start; }
+.sidebar a { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 62px; color: inherit; border-bottom: 1px solid #8885; }
+.sidebar.expanded a { justify-content: flex-start; padding: 16px; }
+@media (max-width: 680px) {
+  .portal-layout { flex-direction: column; }
+  .sidebar, .sidebar.expanded { display: flex; width: 100%; flex-wrap: wrap; }
+  .sidebar button, .sidebar.expanded button, .sidebar a, .sidebar.expanded a { width: auto; min-height: 44px; padding: 8px 12px; }
+  .details-table { min-width: 0; table-layout: fixed; overflow-wrap: anywhere; }
+}
