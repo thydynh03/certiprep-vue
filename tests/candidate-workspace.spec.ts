@@ -71,3 +71,42 @@ test('workspace routes support Back, Forward and direct entry', async ({ page })
   await page.goto('/history');
   await expect(page.getByRole('heading', { level: 1, name: /history/i })).toBeVisible();
 });
+
+test('sidebar shortcuts navigate to tools, preferences and the latest result', async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/');
+  const menu = page.getByRole('navigation', { name: 'Navigation' });
+  const toggle = menu.getByRole('button', { name: 'Navigation' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(menu.getByRole('link', { name: 'Latest result' })).toHaveCount(0);
+
+  await menu.getByRole('button', { name: 'Exam details' }).click();
+  await expect(page).toHaveURL(/\/exam-details$/);
+  await menu.getByRole('button', { name: 'Test your system' }).click();
+  await expect(page).toHaveURL(/\/system-test$/);
+  await page.goBack();
+
+  await menu.getByRole('link', { name: 'Practice settings' }).click();
+  await expect(page).toHaveURL(/\/profile#practice-preferences$/);
+  await expect(page.getByRole('heading', { name: 'Preferences', exact: true })).toBeFocused();
+
+  const origin = new URL(baseURL!).origin;
+  const start = await context.request.post(origin + '/api/attempts', {
+    headers: { Origin: origin },
+    data: { examId: 'demo', delivery: 'center', agreement: true },
+  });
+  expect(start.status()).toBe(201);
+  const { id, revision } = await start.json();
+  await page.goto('/');
+  await expect(menu.getByRole('button', { name: 'Resume Exam', exact: true })).toBeVisible();
+
+  const submitted = await context.request.post(origin + `/api/attempts/${id}/submit`, { headers: { Origin: origin }, data: { revision } });
+  await expect(submitted).toBeOK();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await menu.getByRole('link', { name: 'Latest result' }).click();
+  await expect(page).toHaveURL(new RegExp(`/report/${id}$`));
+  await expect(page.getByRole('heading', { name: /exam result/i })).toBeVisible();
+});

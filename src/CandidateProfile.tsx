@@ -15,6 +15,19 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
   const [failed, setFailed] = useState(false);
   const vi = locale === 'vi';
   useEffect(() => {
+    function focusSection() {
+      const id = location.hash.slice(1);
+      if (id !== 'practice-progress' && id !== 'practice-preferences') return;
+      const heading = document.getElementById(id);
+      heading?.scrollIntoView({ block: 'start' });
+      heading?.focus({ preventScroll: true });
+    }
+    focusSection();
+    window.addEventListener('hashchange', focusSection);
+    return () => window.removeEventListener('hashchange', focusSection);
+  }, []);
+
+  useEffect(() => {
     let mounted = true;
     getExamHistory(true).then(({ entries }) => {
       if (mounted) setEntries(entries.filter(entry => entry.source === 'server').sort((a, b) => b.date - a.date));
@@ -38,7 +51,7 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
       <div><h2>{user.displayName}</h2><p>{user.email}</p><p>{user.role === 'admin' ? t('auth.adminDashboard') : t('dash.candidate')} <span className="profile-account-status">{vi ? 'Hoạt động' : 'Active'}</span></p></div>
     </section>
     <section className="profile-section">
-      <div className="profile-section-heading"><h2>{vi ? 'Tiến độ luyện thi' : 'Practice progress'}</h2><a className="text-link" href="/history">{t('dash.history')}</a></div>
+      <div className="profile-section-heading"><h2 id="practice-progress" tabIndex={-1}>{t('dash.practiceProgress')}</h2><a className="text-link" href="/history">{t('dash.history')}</a></div>
       {failed ? <p role="alert">{vi ? 'Không tải được lịch sử luyện thi.' : 'Could not load your practice history.'}</p>
         : !entries ? <p role="status">{t('history.loading')}</p> : <>
         <dl className="profile-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
@@ -50,7 +63,7 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
     </section>
     <ProfileAccount />
     <section className="profile-section">
-      <h2>{vi ? 'Tuỳ chọn' : 'Preferences'}</h2>
+      <h2 id="practice-preferences" tabIndex={-1}>{vi ? 'Tuỳ chọn' : 'Preferences'}</h2>
       <label className="exam-picker">{vi ? 'Ngôn ngữ' : 'Language'}<select value={locale} onChange={event => setLocale(event.target.value === 'vi' ? 'vi' : 'en')}><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>
       <label className="exam-picker">{vi ? 'Giao diện' : 'Theme'}<select value={choice} onChange={event => selectTheme(event.target.value as ThemeChoice)}><option value="system">{vi ? 'Theo hệ thống' : 'System'}</option><option value="light">{vi ? 'Sáng' : 'Light'}</option><option value="dark">{vi ? 'Tối' : 'Dark'}</option></select></label>
       <label className="exam-picker">{t('dash.delivery')}<select value={delivery} onChange={event => onDelivery(event.target.value as Delivery)}><option value="onvue">{t('dash.deliveryOnvue')}</option><option value="center">{t('dash.deliveryCenter')}</option></select></label>
