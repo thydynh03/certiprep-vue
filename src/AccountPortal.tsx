@@ -77,12 +77,15 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
   </AccountFrame>;
 }
 
-export default function AccountPortal({ children }: { children: (user: AccountUser) => ReactNode }) {
+export default function AccountPortal({ initialAdmin = false, children }: {
+  initialAdmin?: boolean;
+  children: (user: AccountUser) => ReactNode;
+}) {
   const [session, setSession] = useState<SessionView>({ status: 'checking' });
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string>();
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
-  const [showAdmin, setShowAdmin] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(initialAdmin);
   const request = useRef<AbortController | undefined>(undefined);
   const channel = useRef<BroadcastChannel | undefined>(undefined);
   const currentAccount = useRef<AccountUser | null>(null);
@@ -92,10 +95,10 @@ export default function AccountPortal({ children }: { children: (user: AccountUs
     if (prior && prior.id !== user?.id) {
       try { createPracticeStorage(prior.id).session.clear(); } catch { /* Account scopes remain separate. */ }
     }
-    if (prior?.id !== user?.id || user?.role !== 'admin') setShowAdmin(false);
+    if (prior?.id !== user?.id || user?.role !== 'admin') setShowAdmin(initialAdmin && user?.role === 'admin');
     currentAccount.current = user;
     setSession({ status: 'ready', user });
-  }, []);
+  }, [initialAdmin]);
 
   const refresh = useCallback(async (hideWorkspace = true) => {
     if (!hideWorkspace && request.current) return;
@@ -172,7 +175,18 @@ export default function AccountPortal({ children }: { children: (user: AccountUs
       <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
     </div>
     {signOutError && <p role="alert" className="account-session-error">{signOutError}</p>}
-    {showAdmin && session.user.role === 'admin' ? <Suspense fallback={<main className="report-content" role="status">Loading admin dashboard…</main>}><AdminDashboard onDashboard={() => { setShowAdmin(false); void refresh(false); }} /></Suspense> : children(session.user)}
+    {initialAdmin && session.user.role !== 'admin'
+      ? <main className="account-main">
+          <section className="account-card" aria-labelledby="admin-denied-title">
+            <p className="account-eyebrow">Error 403</p>
+            <h1 id="admin-denied-title">Admin access required</h1>
+            <p className="account-copy">This account does not have administrator permissions for <code>/admin-cert</code>.</p>
+            <a className="account-submit" href="/" style={{ display: 'inline-block', textAlign: 'center', textDecoration: 'none' }}>Back to practice courses</a>
+          </section>
+        </main>
+      : showAdmin && session.user.role === 'admin'
+        ? <Suspense fallback={<main className="report-content" role="status">Loading admin dashboard…</main>}><AdminDashboard onDashboard={() => { setShowAdmin(false); if (/^\/admin-cert\/?$/.test(location.pathname)) history.replaceState(null, '', '/'); void refresh(false); }} /></Suspense>
+        : children(session.user)}
   </div>;
   return <CredentialsForm key={turnstileSiteKey ?? 'unconfigured'} onAuthenticated={changeSession} turnstileSiteKey={turnstileSiteKey} />;
 }

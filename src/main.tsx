@@ -7,6 +7,7 @@ import type { AccountUser } from './account-client';
 import './styles.css';
 
 const MobileCheckIn = lazy(() => import('./MobileCheckIn'));
+const NotFoundPage = lazy(() => import('./NotFoundPage'));
 const App = lazy(() => import('./App'));
 const root = ReactDOM.createRoot(document.getElementById('root')!);
 const loading = <main className="report-content" role="status"><h1>Loading practice exam…</h1></main>;
@@ -28,7 +29,12 @@ function SignedInPractice({ user }: { user: AccountUser }) {
 }
 
 const mobile = location.pathname.match(/^\/m\/([a-zA-Z0-9-]{16,80})\/?$/);
+const isHome = location.pathname === '/' || location.pathname === '/index.html';
+const isAdmin = /^\/admin-cert\/?$/.test(location.pathname);
+
 root.render(<React.StrictMode>{mobile
   ? <ErrorBoundary><Suspense fallback={loading}><MobileCheckIn session={mobile[1]} /></Suspense></ErrorBoundary>
-  : <AccountPortal>{user => <SignedInPractice key={user.id} user={user} />}</AccountPortal>
+  : isHome || isAdmin
+    ? <AccountPortal initialAdmin={isAdmin}>{user => <SignedInPractice key={user.id} user={user} />}</AccountPortal>
+    : <ErrorBoundary><Suspense fallback={loading}><NotFoundPage path={location.pathname} /></Suspense></ErrorBoundary>
 }</React.StrictMode>);
