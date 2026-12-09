@@ -154,6 +154,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     const onSessionInvalid = () => { void refresh(); };
     const onExamLocked = () => { void refresh(false); };
     window.addEventListener('focus', onFocus);
+    window.addEventListener('certiprep-profile-updated', onFocus);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener(SESSION_INVALID_EVENT, onSessionInvalid);
     window.addEventListener(EXAM_LOCK_EVENT, onExamLocked);
@@ -162,7 +163,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       channel.current = broadcaster;
       broadcaster.onmessage = event => {
         if (event.data === 'session-changed') void refresh();
-        if (event.data === 'exam-locked') void refresh(false);
+        if (event.data === 'exam-locked' || event.data === 'profile-session-changed') void refresh(false);
       };
     }
     return () => {
@@ -170,6 +171,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       channel.current?.close();
       channel.current = undefined;
       window.removeEventListener('focus', onFocus);
+      window.removeEventListener('certiprep-profile-updated', onFocus);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener(SESSION_INVALID_EVENT, onSessionInvalid);
       window.removeEventListener(EXAM_LOCK_EVENT, onExamLocked);

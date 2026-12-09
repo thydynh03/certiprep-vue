@@ -103,7 +103,21 @@ export function openEdgeAttempts(db, { now = Date.now } = {}) {
     return project(current.row, current.stamp);
   }
 
+  async function quotaFor(user, stamp = now()) {
+    if (user.role === 'admin') return null;
+    const since = stamp - DAY_MS;
+    const quota = await prepare(`
+      SELECT
+        (SELECT COUNT(*) FROM attempts WHERE user_id = ? AND CAST(json_extract(state_json, '$.startedAt') AS INTEGER) >= ?) AS used,
+        (SELECT COALESCE(SUM(CAST(json_extract(detail_json, '$.amount') AS INTEGER)), 0) FROM audit_log WHERE target_id = ? AND action = 'admin.quota_granted' AND outcome = 'success' AND at >= ?) AS bonus
+    `, user.id, since, user.id, since).first();
+    const used = Number(quota?.used ?? 0);
+    const allowed = DAILY_ATTEMPT_LIMIT + Math.max(0, Number(quota?.bonus ?? 0));
+    return { used, allowed, remaining: Math.max(0, allowed - used), windowHours: 24 };
+  }
+
   return {
+    quota: quotaFor,
     catalog,
     async active(userId, traceId) {
       const { row, stamp } = await freshRead(activeAttempt, [userId], traceId);
@@ -120,14 +134,7 @@ export function openEdgeAttempts(db, { now = Date.now } = {}) {
       if (row?.status === 'active') return project(row, stamp);
 
       if (user.role !== 'admin') {
-        const since = stamp - DAY_MS;
-        const quota = await prepare(`
-          SELECT
-            (SELECT COUNT(*) FROM attempts WHERE user_id = ? AND CAST(json_extract(state_json, '$.startedAt') AS INTEGER) >= ?) AS used,
-            (SELECT COALESCE(SUM(CAST(json_extract(detail_json, '$.amount') AS INTEGER)), 0) FROM audit_log WHERE target_id = ? AND action = 'admin.quota_granted' AND outcome = 'success' AND at >= ?) AS bonus
-        `, user.id, since, user.id, since).first();
-        const used = Number(quota?.used ?? 0);
-        const allowed = DAILY_ATTEMPT_LIMIT + Math.max(0, Number(quota?.bonus ?? 0));
+        const { used, allowed } = await quotaFor(user, stamp);
         if (used >= allowed) {
           throw Object.assign(
             new Error(`Daily limit of ${allowed} exam attempts reached. Request additional attempts from an administrator.`),

@@ -1,3 +1,5 @@
+import { incorrectPassword, passwordChange, profileConflict, profileExpired, profileLookup, profileName, profileView,
+  revokeOtherSessions, updateProfileName, updateProfilePassword } from '../server/profile-domain.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
 import {
   accountError, createPasswordSecurity, isAcceptablePassword, normalizeEmail, publicUser,
@@ -91,6 +93,32 @@ export function openEdgeAccounts(db, { now = Date.now, sessionTtlMs = SESSION_TT
       if (!digest) return null;
       const row = await db.prepare(lookupSession).bind(digest, now()).first();
       return row ? publicUser(row) : null;
+    },
+    async profile(rawId) {
+      const at = now();
+      return profileView(await db.prepare(profileLookup).bind(at, sessionDigest(rawId), at).first());
+    },
+    async updateProfile(rawId, input) {
+      const result = await db.prepare(updateProfileName).bind(profileName(input), sessionDigest(rawId), now()).run();
+      if (!result.meta.changes) throw profileExpired();
+      return this.profile(rawId);
+    },
+    async changePassword(rawId, input, signal) {
+      const digest = sessionDigest(rawId);
+      const at = now();
+      const row = await db.prepare(profileLookup).bind(at, digest, at).first();
+      if (!row) throw profileExpired();
+      await security.rateLimit(`password-change:${row.id}`, 5);
+      const { currentPassword, newPassword } = passwordChange(input);
+      if (!await passwords.verifyPassword(currentPassword, row.password_hash, signal)) throw incorrectPassword();
+      const hash = await passwords.encodePassword(newPassword, signal);
+      signal?.throwIfAborted();
+      const [changed] = await db.batch([
+        db.prepare(updateProfilePassword).bind(hash, row.id, row.password_hash, digest, now()),
+        db.prepare(revokeOtherSessions).bind(row.id, digest),
+      ]);
+      if (!changed.meta.changes) throw profileConflict();
+      return this.profile(rawId);
     },
     async logout(rawId, traceId) {
       const digest = sessionDigest(rawId);

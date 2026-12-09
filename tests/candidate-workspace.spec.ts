@@ -39,3 +39,18 @@ test('profile exposes progress and preferences in a narrow dark viewport', async
   await expect(page.getByRole('combobox', { name: 'Language' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('candidate edits the account name and changes password from profile', async ({ page }) => {
+  await page.goto('/profile');
+  await expect(page.getByText('Active sessions', { exact: true }).locator('..').locator('dd')).toHaveText('1');
+  await page.getByRole('textbox', { name: 'Display name' }).fill('Updated Practice Candidate');
+  await page.getByRole('button', { name: 'Save name' }).click();
+  await expect(page.getByRole('link', { name: 'Updated Practice Candidate' })).toBeVisible();
+  await page.getByLabel('Current password', { exact: true }).fill('browser-fixture-passphrase');
+  await page.getByLabel('New password', { exact: true }).fill('new-browser-fixture-password');
+  await page.getByLabel('Confirm new password', { exact: true }).fill('new-browser-fixture-password');
+  await page.getByRole('button', { name: 'Change password', exact: true }).click();
+  await expect(page.getByText('Password changed. Other sessions were signed out.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Updated Practice Candidate' })).toBeVisible();
+});

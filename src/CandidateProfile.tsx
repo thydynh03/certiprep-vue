@@ -5,6 +5,7 @@ import { weakestDomains } from './history';
 import { useI18n } from './i18n';
 import { useTheme, type ThemeChoice } from './theme';
 import type { Delivery, ExamMode } from './exam';
+import ProfileAccount from './ProfileAccount';
 import PracticeSettingsPanel from './PracticeSettings';
 
 export default function CandidateProfile({ user, delivery, mode, onDelivery, onMode }: { user: AccountUser; delivery: Delivery; mode: ExamMode; onDelivery: (value: Delivery) => void; onMode: (value: ExamMode) => void }) {
@@ -47,6 +48,7 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
         </div> : <p>{t('history.empty')}</p>}
       </>}
     </section>
+    <ProfileAccount />
     <section className="profile-section">
       <h2>{vi ? 'Tuỳ chọn' : 'Preferences'}</h2>
       <label className="exam-picker">{vi ? 'Ngôn ngữ' : 'Language'}<select value={locale} onChange={event => setLocale(event.target.value === 'vi' ? 'vi' : 'en')}><option value="en">English</option><option value="vi">Tiếng Việt</option></select></label>

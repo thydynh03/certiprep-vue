@@ -1,5 +1,11 @@
 # Progress
 
+## Candidate account management
+
+- Added self-service display name and password changes. A successful password change preserves the current session and revokes other sessions atomically.
+- Profile now shows membership, session timing and active session count. Cloudflare returns the same rolling quota used to admit attempts, with a quota request action when exhausted.
+- Covered names, quota, rejected old credentials and session revocation in local Cloudflare HTTP integration tests.
+
 ## Admin navigation and profile progress
 
 - Kept desktop admin navigation visible on scroll and paginated the presence list. Preserved the existing server cursor for account and exam lists.
