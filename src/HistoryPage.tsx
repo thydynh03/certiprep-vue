@@ -56,7 +56,7 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
     } catch { setNotice('Could not import this browser history.'); }
     finally { setImporting(false); }
   }
-  return <div className="report-page min-h-dvh">
+  return <div className="report-page workspace-page">
     <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('history.header')}</span></header>
     <main className="report-content">
       <h1>{t('history.header')}</h1>
@@ -66,7 +66,7 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
       {loading ? <p role="status">{t('history.loading')}</p> : error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { void load(); }}>{t('history.retry')}</button></> : !entries.length ? <p>{t('history.empty')}</p> : <>
         <section className="report-section"><h2>{t('history.trendTitle')}</h2><Sparkline entries={[...verified].reverse()} /></section>
         <section className="report-section"><h2>{t('history.weakTitle')}</h2>{weak.length ? <table className="domain-table"><thead><tr><th>{t('report.colDomain')}</th><th>{t('history.colExamShort')}</th><th>{t('report.colCorrect')}</th><th>{t('report.colAccuracy')}</th></tr></thead><tbody>{weak.map(d => <tr key={d.domain}><td>{d.domain}</td><td>{d.exams}</td><td>{d.correct} / {d.total}</td><td>{d.accuracy}%</td></tr>)}</tbody></table> : <p>{t('report.noDomains')}</p>}</section>
-        <section className="report-section"><h2>{t('history.attemptsTitle')}</h2><div className="table-scroll"><table className="domain-table history-table"><thead><tr><th>{t('history.colDate')}</th><th>{t('history.colExamShort')}</th><th>{t('history.colDelivery')}</th><th>{t('history.colScore')}</th><th>{t('history.colResult')}</th><th>{t('history.colTimeUsed')}</th><th>{t('history.colCheckin')}</th><th>{t('history.colIncidents')}</th><th>{t('history.colSource')}</th></tr></thead>
+        <section className="report-section"><h2>{t('history.attemptsTitle')}</h2><div className="table-scroll" role="region" aria-label={t('history.attemptsTitle')} tabIndex={0}><table className="domain-table history-table"><thead><tr><th>{t('history.colDate')}</th><th>{t('history.colExamShort')}</th><th>{t('history.colDelivery')}</th><th>{t('history.colScore')}</th><th>{t('history.colResult')}</th><th>{t('history.colTimeUsed')}</th><th>{t('history.colCheckin')}</th><th>{t('history.colIncidents')}</th><th>{t('history.colSource')}</th></tr></thead>
           <tbody>{entries.slice((Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) - 1) * HISTORY_PAGE_SIZE, Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) * HISTORY_PAGE_SIZE).map(e => <tr key={`${e.source}:${e.id}`}><td><time dateTime={new Date(e.date).toISOString()}>{new Date(e.date).toLocaleString()}</time></td><td>{e.source === 'server' ? <button className="text-link" aria-label={`View ${e.examCode} score report`} onClick={() => onReport(e.id)}>{e.examCode}</button> : e.examCode}</td><td>{e.delivery === 'center' ? t('dash.deliveryCenter') : t('dash.deliveryOnvue')}</td><td>{e.score} ({e.percent}%)</td><td className={e.passed ? 'pass' : 'fail'}>{e.status === 'revoked' ? t('common.revoked') : e.passed ? t('common.passShort') : t('common.failShort')}</td><td>{minutes(e.timeUsedMs)}</td><td>{e.checkinMs ? minutes(e.checkinMs) : '—'}</td><td>{e.incidents}</td><td>{e.source === 'server' ? t('history.sourceServer') : t('history.sourceLegacy')}</td></tr>)}</tbody></table></div>
           {entries.length > HISTORY_PAGE_SIZE && (
             <nav className="pagination-bar" aria-label="Practice history pagination">
@@ -79,5 +79,6 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
       </>}
       <button className="primary" onClick={onDashboard}>{t('common.returnToDashboard')}</button>
     </main>
+    <footer className="portal-footer">{t('app.disclaimer')}</footer>
   </div>;
 }

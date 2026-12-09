@@ -43,6 +43,7 @@ export default function OfflinePage({
           </div>
         </section>
       </main>
+      <footer className="portal-footer">{t('app.disclaimer')}</footer>
     </div>
   );
 }

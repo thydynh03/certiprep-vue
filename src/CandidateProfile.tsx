@@ -35,7 +35,7 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
     <h1>{t('dash.profileTitle')}</h1>
     <section className="profile-identity">
       <span className="profile-monogram" aria-hidden="true">{user.displayName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toLocaleUpperCase()}</span>
-      <div><h2>{user.displayName}</h2><p>{user.email}</p><p>{user.role === 'admin' ? t('auth.adminDashboard') : t('dash.candidate')}</p></div>
+      <div><h2>{user.displayName}</h2><p>{user.email}</p><p>{user.role === 'admin' ? t('auth.adminDashboard') : t('dash.candidate')} <span className="profile-account-status">{vi ? 'Hoạt động' : 'Active'}</span></p></div>
     </section>
     <section className="profile-section">
       <div className="profile-section-heading"><h2>{vi ? 'Tiến độ luyện thi' : 'Practice progress'}</h2><a className="text-link" href="/history">{t('dash.history')}</a></div>

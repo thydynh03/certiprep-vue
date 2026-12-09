@@ -343,7 +343,7 @@ export default function AdminDashboard({ onDashboard }: { onDashboard: () => voi
     applyFilters('Audit log', { trace });
   }
 
-  return <div className="admin-dashboard min-h-dvh">
+  return <div className="admin-dashboard">
     <div className="admin-layout">
       <aside className="admin-sidebar">
         <div className="admin-brand"><img src="/icon.svg" alt="" width="34" height="34" /><strong>CertiPrep</strong></div>

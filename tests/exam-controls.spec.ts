@@ -17,7 +17,7 @@ test('skip system test, local camera, text highlights, zoom, and movable chat', 
 
   const navigation = page.getByRole('navigation', { name: 'Exam navigation' });
   await expect(navigation.getByRole('button', { name: 'Previous' })).toBeDisabled();
-  await expect(navigation.getByRole('button', { name: 'Review', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'End Exam', exact: true })).toHaveCount(0);
   const footer = await page.locator('.exam-bottom').boundingBox();
   const next = navigation.getByRole('button', { name: 'Next' });
   const nextBox = await next.boundingBox();
@@ -91,7 +91,8 @@ test('skip system test, local camera, text highlights, zoom, and movable chat', 
   await page.getByRole('button', { name: /close whiteboard/i }).click();
   await expect(chat).toBeVisible();
 
-  await page.getByRole('button', { name: 'End Exam', exact: true }).click();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await page.getByRole('button', { name: 'End Review', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to Submit' }).click();
   await page.getByRole('button', { name: 'Submit Exam', exact: true }).click();
   await expect(preview).toHaveCount(0);

@@ -30,7 +30,7 @@ test('the tutorial is untimed and creates no exam attempt until the agreement is
   const begin = page.getByRole('button', { name: 'Accept and Begin Exam' });
   await expect(begin).toBeDisabled();
   await page.getByRole('button', { name: 'Open exam tutorial' }).click();
-  await expect(page.getByRole('heading', { name: 'Exam tutorial', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Exam interface tutorial', exact: true })).toBeVisible();
   expect(await readActiveAttempt(context.request, new URL(page.url()).origin)).toBeNull();
   await page.getByRole('button', { name: 'Back to agreement' }).click();
   await expect(page.getByRole('heading', { name: 'Non-Disclosure Agreement' })).toBeVisible();
@@ -75,11 +75,12 @@ test('another browser resumes saved answers for the same account and other accou
     const privateAttempt = await other.request.get(`${origin}/api/attempts/${initial!.id}`);
     expect(privateAttempt.status()).toBe(404);
 
-    await resumed.getByRole('button', { name: 'End Exam', exact: true }).click();
+    await resumed.getByRole('button', { name: 'Review', exact: true }).click();
+    await resumed.getByRole('button', { name: 'End Review', exact: true }).click();
     await resumed.getByRole('button', { name: 'Continue to Submit' }).click();
     await resumed.getByRole('button', { name: 'Submit Exam', exact: true }).click();
     await resumed.getByRole('button', { name: 'Return to Dashboard' }).click();
-    await resumed.getByRole('button', { name: 'Practice history' }).click();
+    await resumed.getByRole('button', { name: 'History', exact: true }).click();
     await expect(resumed.locator('.history-table tbody tr')).toHaveCount(1);
     await expect(resumed.locator('.history-table tbody tr')).toContainText('Verified practice attempt');
     const peerHistory = await other.request.get(`${origin}/api/attempts/history`);
@@ -112,7 +113,7 @@ test('browser history is imported only after confirmation and keeps its original
   const source = JSON.stringify({ version: 1, entries: [history] });
   await page.goto('/exam-details');
   await page.evaluate(({ key, source }) => localStorage.setItem(key, source), { key: HISTORY_KEY, source });
-  await page.getByRole('button', { name: 'Practice history' }).click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
   const origin = new URL(page.url()).origin;
   const endpoint = `${origin}/api/attempts/history`;
   const entries = async () => {

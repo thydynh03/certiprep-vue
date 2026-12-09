@@ -38,7 +38,7 @@ import { readLastSystemTest } from './systemtest-helpers';
 
 // Fetch the lazily split screens in the background once the dashboard is up, so navigation stays instant.
 export function preloadScreens() { void Promise.all([loadCheckIn(), loadSystemTest(), loadTestCenter(), loadHistoryPage()]).catch(() => { /* Loaded on demand instead. */ }); }
-const screenFallback = <main className="report-content" role="status"><h1>Loading…</h1></main>;
+
 
 
 type IconName = 'home' | 'user' | 'flag' | 'clock' | 'arrow' | 'grid' | 'help' | 'chevron';
@@ -195,6 +195,7 @@ function caseLocked(snapshot: ExamSnapshot) {
 
 export default function App({ user, turnstileSiteKey }: { user: AccountUser; turnstileSiteKey?: string }) {
   const { t } = useI18n();
+  const screenFallback = <div className="workspace-page"><main className="report-content" role="status">{t('history.loading')}</main><footer className="portal-footer">{t('app.disclaimer')}</footer></div>;
   const { local, session } = usePracticeStorage();
   const [bankSizes, setBankSizes] = useState<Record<string, number>>();
   const [snapshot, setSnapshot] = useState<ExamSnapshot | null>(null);
@@ -224,7 +225,6 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const [practice, setPractice] = useState(() => readSettings(local));
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
   const [zoom, setZoom] = useState(100);
-  const [reviewUnlocked, setReviewUnlocked] = useState<string>();
   const [highlights, setHighlights] = useState<Record<string, ContextType<typeof HighlightContext>>>({});
   const questionRoot = useRef<HTMLElement>(null);
   const checkinMs = useRef<number | undefined>(undefined);
@@ -423,9 +423,6 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     return () => window.removeEventListener('keydown', keydown);
   }, [takingExam]);
   useEffect(() => {
-    if (snapshot?.status === 'active' && (screen === 'review' || (screen === 'exam' && next < 0))) setReviewUnlocked(snapshot.id);
-  }, [snapshot?.id, snapshot?.status, screen, next]);
-  useEffect(() => {
     const interval = warningInterval(practice.frequency);
     if (!interval || atCenter || !takingExam || !active) return;
     const timer = window.setInterval(() => recordIncident({ at: Date.now(), kind: 'reminder', message: '' }), interval);
@@ -538,7 +535,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={beginCheckin} /></Suspense>;
   if (screen === 'revoked') return <main className="revoked"><h1>{t('exam.revokedTitle')}</h1><p>{t('exam.revokedMsg')}</p><button className="primary" onClick={() => navigate('report')}>{t('dash.viewScoreReport')}</button><button className="primary" onClick={returnFromReport}>{t('common.returnToDashboard')}</button></main>;
   if (screen === 'report' && snapshot && snapshot.status !== 'active') return <>{warning}<ScoreReport questions={snapshot.questions} attempt={snapshot.attempt} config={snapshot.config} score={snapshot.score} onDashboard={returnFromReport} /></>;
-  if (screen === 'tutorial') return <ExamTutorial onReturn={() => navigate('nda')} />;
+  if (screen === 'tutorial') return <div className="workspace-page"><ExamTutorial onReturn={() => navigate('nda')} /><footer className="portal-footer">{t('app.disclaimer')}</footer></div>;
 
   let previous = (attempt?.current ?? 0) - 1;
   while (previous >= 0 && locked(questions[previous])) previous--;
@@ -589,10 +586,9 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
       {agreement ? <><button onClick={() => navigate('dashboard')}>{t('exam.declineReturn')}</button><button disabled={busy || !accepted || (!!turnstileSiteKey && !examTurnstileToken)} onClick={beginExam}>{t('exam.acceptBegin')} <Icon name="arrow" /></button></> : screen === 'review' ? <><button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endReview')}</button><button disabled={busy || locked(question)} onClick={() => navigate('exam')}>{t('exam.returnToQuestion')} <Icon name="arrow" /></button></> : null}
       {screen === 'review' && snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
       {!agreement && screen !== 'review' && <>
-        <button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endExam')}</button>
         {snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
         <nav className="exam-navigation" aria-label={t('exam.navigation')}>
-          {next >= 0 && snapshot && reviewUnlocked === snapshot.id && <button disabled={busy} onClick={openReview}><Icon name="grid" /> {t('exam.reviewBtn')}</button>}
+          {next >= 0 && <button disabled={busy} onClick={openReview}><Icon name="grid" /> {t('exam.reviewBtn')}</button>}
           <button disabled={busy || previous < 0} onClick={() => go(previous)}><span className="reverse"><Icon name="arrow" /></span> {t('common.previous')}</button>
           {next >= 0
             ? <button disabled={busy} onClick={() => go(next)}>{t('common.next')} <Icon name="arrow" /></button>

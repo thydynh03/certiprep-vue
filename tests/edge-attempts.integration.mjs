@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { Miniflare } from 'miniflare';
+import { createLocalMiniflare } from '../scripts/miniflare-local.mjs';
 import { openEdgeAttempts } from '../edge/attempts.mjs';
 
 const schemaUrl = new URL('../edge/migrations/0001_schema.sql', import.meta.url);
 const traceId = '12345678901234567890123456789012';
 
 test('D1 preserves attempt ownership, revisions, atomic audit and terminal results', async t => {
-  const runtime = new Miniflare({
+  const runtime = createLocalMiniflare({
     modules: true,
     script: 'export default { fetch() { return new Response(null, { status: 204 }); } };',
     d1Databases: ['DB'],

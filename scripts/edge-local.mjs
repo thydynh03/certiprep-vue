@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
-import { Miniflare } from 'miniflare';
+import { createLocalMiniflare } from './miniflare-local.mjs';
 
 const workerName = 'certiprep-api';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -61,12 +61,9 @@ export async function openEdgeLocal({ port = 0, statePath, synthetic = false, as
       ...(turnstile?.secretKey && { TURNSTILE_SECRET_KEY: turnstile.secretKey }),
     },
   };
-  const runtime = new Miniflare({
+  const runtime = createLocalMiniflare({
     host: '127.0.0.1', port, workers: front ? [front, api] : [api],
-    d1Persist: statePath && resolve(statePath, 'd1'),
-    r2Persist: statePath && resolve(statePath, 'r2'),
-    durableObjectsPersist: statePath && resolve(statePath, 'objects'),
-  });
+  }, statePath);
   try {
     const db = await runtime.getD1Database('DB', workerName);
     await applyEdgeMigrations(db);

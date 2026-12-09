@@ -59,7 +59,7 @@ export default function TestCenter({ onDashboard, onLaunch }: { onDashboard: () 
   useEffect(() => { heading.current?.focus(); document.title = 'Test Center Check-in | CertiPrep VUE'; }, [step]);
   useEffect(() => { if (palm !== 'scanning') return; const timer = setTimeout(() => setPalm('done'), 900); return () => clearTimeout(timer); }, [palm]);
   const titles = [t('tc.step1'), t('tc.step2'), t('tc.step3'), t('tc.step4')];
-  return <div className="testcenter min-h-dvh flex flex-col">
+  return <div className="testcenter workspace-page">
     <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('tc.header')}</span></header>
     <main className="report-content tc-main">
       <ol className="tc-steps" aria-label={t('tc.progressAria')}>{titles.map((title, i) => <li key={i} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : i === step ? 'current' : ''}>{title}</li>)}</ol>
@@ -93,5 +93,6 @@ export default function TestCenter({ onDashboard, onLaunch }: { onDashboard: () 
         <div className="dialog-actions"><button className="primary" onClick={() => onLaunch(Date.now() - startedAt)}>{t('tc.sitStart')}</button></div>
       </section>}
     </main>
+    <footer className="portal-footer">{t('app.disclaimer')}</footer>
   </div>;
 }

@@ -155,5 +155,6 @@
 }
 @container operations (max-width: 570px) {
   .ops-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ops-kpis > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .ops-plot { height: 122px; }
 }

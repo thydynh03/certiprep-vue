@@ -1,5 +1,11 @@
 # Progress
 
+## Dark workspace and remaining UI issues
+
+- Verified contrast and narrow layouts from signed-out account screens through check-in, exam, review, report and history. Improved offline styling, added missing footers and made appointment details reflow without horizontal scrolling.
+- The exam can only be submitted from Review. The narrow NDA retains its reading area and server notices stay inside the exam workspace. Admin presence tables reflow into cards and KPI cards fill the narrow grid.
+- Updated the local Edge simulator and Workbox glob dependency. D1 and R2 use the same local subdirectories, and Miniflare 5 stores local Durable Objects under do/ instead of objects/. Production storage is unaffected.
+
 ## Browser navigation and exam tools
 
 - Added routes for authentication, course sets, workspace screens, score reports, and admin sections. Browser Back/Forward restores views, and in-progress exams remain active during attempts to navigate away.

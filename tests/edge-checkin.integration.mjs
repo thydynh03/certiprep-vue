@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { Miniflare } from 'miniflare';
+import { createLocalMiniflare } from '../scripts/miniflare-local.mjs';
 import { WebSocket } from 'ws';
 
 let runtime;
@@ -24,7 +24,7 @@ before(async () => {
     },
     bundle: true, write: false, platform: 'node', format: 'esm', external: ['cloudflare:workers'],
   });
-  runtime = new Miniflare({
+  runtime = createLocalMiniflare({
     modules: true, script: output.outputFiles[0].text,
     host: '127.0.0.1', port: 0, compatibilityDate: '2026-08-06', compatibilityFlags: ['nodejs_compat'],
     durableObjects: { CHECK_IN: { className: 'CheckIn', useSQLite: true } },

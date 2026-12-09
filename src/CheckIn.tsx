@@ -40,14 +40,14 @@ function WorkspaceDiagram({ direction }: { direction: keyof typeof directionKeys
   const { t } = useI18n();
   const rotation = { front: 0, right: 90, back: 180, left: 270 }[direction];
   return <svg viewBox="0 0 240 180" className="workspace-diagram" role="img" aria-label={t('checkin.roomDiagramAria', { direction })}>
-    <rect x="15" y="10" width="210" height="160" fill="#d7ece7" stroke="#92b9b6" />
-    <path d="M120 108L55 18H185Z" fill="#8acac9" transform={`rotate(${rotation} 120 108)`} />
-    <rect x="80" y="65" width="80" height="32" fill="white" stroke="#4e707e" /><rect x="102" y="69" width="36" height="20" fill="#16536a" />
+    <rect x="15" y="10" width="210" height="160" fill="var(--diagram-ground, #d7ece7)" stroke="#92b9b6" />
+    <path d="M120 108L55 18H185Z" fill="var(--diagram-beam, #8acac9)" transform={`rotate(${rotation} 120 108)`} />
+    <rect x="80" y="65" width="80" height="32" fill="var(--diagram-desk, white)" stroke="#4e707e" /><rect x="102" y="69" width="36" height="20" fill="#16536a" />
     <circle cx="120" cy="112" r="10" fill="#1684a0" /><path d="M120 125v18m-20-4h40" stroke="#1684a0" strokeWidth="8" />
-    <text x="120" y="32" textAnchor="middle" fontSize="12" fill="#28515d">FRONT</text>
-    <text x="40" y="105" textAnchor="middle" fontSize="11" fill="#28515d">LEFT</text>
-    <text x="199" y="105" textAnchor="middle" fontSize="11" fill="#28515d">RIGHT</text>
-    <text x="120" y="163" textAnchor="middle" fontSize="12" fill="#28515d">BACK</text>
+    <text x="120" y="32" textAnchor="middle" fontSize="12" fill="var(--diagram-label, #28515d)">FRONT</text>
+    <text x="40" y="105" textAnchor="middle" fontSize="11" fill="var(--diagram-label, #28515d)">LEFT</text>
+    <text x="199" y="105" textAnchor="middle" fontSize="11" fill="var(--diagram-label, #28515d)">RIGHT</text>
+    <text x="120" y="163" textAnchor="middle" fontSize="12" fill="var(--diagram-label, #28515d)">BACK</text>
   </svg>;
 }
 export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => void; onLaunch: () => void }) {

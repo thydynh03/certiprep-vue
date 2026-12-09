@@ -80,7 +80,7 @@ test('multi-select limit, partial answers, incorrect report and server-owned dea
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expectExamQuestion(page, 2);
   await chooseAnswer(page.locator(`input[value="${multi.answer[0]}"]`));
-  await expect(page.getByRole('button', { name: 'Review', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'End Exam', exact: true })).toHaveCount(0);
   for (let question = 2; question < demo.length; question++) {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     if (question === 9) await page.getByRole('button', { name: 'Leave section', exact: true }).click();
@@ -99,7 +99,8 @@ test('multi-select limit, partial answers, incorrect report and server-owned dea
   const active = await readActiveAttempt(context.request, new URL(page.url()).origin);
   expect(active?.status).toBe('active');
   expect(active?.attempt.deadline).toBeGreaterThan(active?.serverNow ?? 0);
-  await page.getByRole('button', { name: 'End Exam', exact: true }).click();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await page.getByRole('button', { name: 'End Review', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to Submit' }).click();
   await page.getByRole('button', { name: 'Submit Exam', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Exam result: FAIL' })).toBeVisible();
