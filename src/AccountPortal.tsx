@@ -254,7 +254,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     {locked && <PracticeLockDialog pending={pendingLock === candidateId} />}
     <NetworkBanner onRetry={() => { void refresh(false); }} />
     <div className="account-session-bar" aria-label="Account actions" role="region">
-      <span>{session.user.displayName}</span>
+      <a className="account-profile-link" href="/profile">{session.user.displayName}</a>
       <GlobalControls />
       {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => setShowAdmin(true)}>{t('auth.adminDashboard')}</button>}
       <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>

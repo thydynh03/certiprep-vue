@@ -553,3 +553,22 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
 .reset-confirm p { margin: 0 0 10px; }
 .reset-confirm button { padding: 6px 14px; border: 1px solid #767676; border-radius: 3px; background: white; }
 .reset-confirm button.primary { background: #b3261e; border-color: #b3261e; color: white; }
+
+.account-profile-link { color: inherit; overflow-wrap: anywhere; }
+.account-session-bar { flex-wrap: wrap; padding-block: 4px; }
+.candidate-profile { width: min(100% - 32px, 900px); margin-inline: auto; padding-block: 32px; }
+.candidate-profile h1 { margin-block: 20px; font-size: clamp(1.6rem, 5vw, 2.25rem); }
+.profile-identity { display: flex; align-items: center; gap: 16px; border-block: 1px solid currentColor; padding-block: 20px; overflow-wrap: anywhere; }
+.profile-identity h2 { margin: 0; font-size: 1.25rem; }
+.profile-identity p { margin: 5px 0 0; }
+.profile-monogram { display: grid; place-items: center; flex: 0 0 48px; height: 48px; border-radius: 50%; background: #16504d; color: white; font-weight: 700; }
+.profile-links { margin-block: 24px; }
+.sidebar { align-self: flex-start; }
+.sidebar a { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 62px; color: inherit; border-bottom: 1px solid #8885; }
+.sidebar.expanded a { justify-content: flex-start; padding: 16px; }
+@media (max-width: 680px) {
+  .portal-layout { flex-direction: column; }
+  .sidebar, .sidebar.expanded { display: flex; width: 100%; flex-wrap: wrap; }
+  .sidebar button, .sidebar.expanded button, .sidebar a, .sidebar.expanded a { width: auto; min-height: 44px; padding: 8px 12px; }
+  .details-table { min-width: 0; table-layout: fixed; overflow-wrap: anywhere; }
+}
