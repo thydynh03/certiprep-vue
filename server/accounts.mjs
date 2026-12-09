@@ -59,7 +59,7 @@ export function createAccountSecurity(now) {
   let nextRateSweep = 0;
   const authQueue = createAuthQueue();
 
-  function rateLimit(key, limit) {
+  function rateLimit(key, limit, windowMs = AUTH_RATE_WINDOW_MS) {
     const time = now();
     if (time >= nextRateSweep) {
       for (const [storedKey, entry] of rateEntries) {
@@ -73,7 +73,7 @@ export function createAccountSecurity(now) {
       entry.attempts += 1;
     } else {
       if (!entry && rateEntries.size >= maxRateEntries) throw accountError(429, 'Too many attempts. Try again later.', 'rate_limit');
-      rateEntries.set(key, { attempts: 1, expiresAt: time + AUTH_RATE_WINDOW_MS });
+      rateEntries.set(key, { attempts: 1, expiresAt: time + windowMs });
     }
   }
 
@@ -128,6 +128,7 @@ export function openAccounts(databasePath, { now = Date.now, sessionTtlMs = SESS
   return {
     db,
     authQueueSnapshot,
+    rateLimit,
     async register(input, requestKey = 'unknown', previousSessionId, signal) {
       signal?.throwIfAborted();
       rateLimit(`register:${requestKey}`, registrationLimit);

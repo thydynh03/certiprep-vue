@@ -12,6 +12,7 @@ import { createAdminMetrics } from './admin-metrics.mjs';
 import { createPostgresPool, parsePostgresUrl } from './postgres-db.mjs';
 import { createTelemetry } from './telemetry.mjs';
 import { createRelay } from './relay.mjs';
+import { EXAM_LOCK_MS, examLockError, shortcutAction } from './exam-lock.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const publicFiles = resolve(root, 'dist');
@@ -166,9 +167,12 @@ export async function createApi(options = {}) {
       const forwarded = peer === trustedProxy && req.headers['x-forwarded-for']?.split(',').at(-1)?.trim();
       const requester = forwarded && isIP(forwarded) ? forwarded : peer;
       switch (route) {
-        case 'GET /api/auth/session':
-          json(res, 200, { user: await storage('session.read', () => accounts.getSession(rawId)) });
+        case 'GET /api/auth/session': {
+          const user = await storage('session.read', () => accounts.getSession(rawId));
+          const examLockMs = user?.role === 'candidate' ? await administration.examLock(user.id) : 0;
+          json(res, 200, { user, ...(examLockMs && { examLockMs }) });
           break;
+        }
         case 'POST /api/auth/register':
         case 'POST /api/auth/login': {
           const register = pathname.endsWith('/register');
@@ -193,6 +197,15 @@ export async function createApi(options = {}) {
           }
           setSessionCookie(req, res, publicOrigin, '', 0);
           res.writeHead(204).end();
+          break;
+        }
+        case 'POST /api/auth/devtools-shortcut': {
+          const user = await requireUser(req);
+          if (user.role === 'candidate') {
+            accounts.rateLimit(`devtools-shortcut:${user.id}`, 1, EXAM_LOCK_MS);
+            await audit(shortcutAction, user.id, undefined, 'denied');
+          }
+          json(res, 200, { examLockMs: user.role === 'candidate' ? EXAM_LOCK_MS : 0 });
           break;
         }
         case 'POST /api/telemetry/browser': {
@@ -274,6 +287,7 @@ export async function createApi(options = {}) {
   async function handleExam(req, res, pathname) {
     if (!/^\/api\/(?:exams$|attempts(?:\/|$))/.test(pathname)) throw fail(404, 'Endpoint not found.');
     const user = await requireUser(req);
+    if (user.role === 'candidate' && await administration.examLock(user.id)) throw examLockError();
     switch (`${req.method} ${pathname}`) {
       case 'GET /api/exams': return json(res, 200, { banks: attempts.catalog() });
       case 'GET /api/attempts/active': return json(res, 200, { attempt: await storage('attempt.active', () => attempts.active(user.id)) });

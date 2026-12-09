@@ -52,6 +52,7 @@ export function openPostgresAccounts(pool, { now = Date.now, sessionTtlMs = SESS
   return {
     db: pool,
     authQueueSnapshot: security.authQueueSnapshot,
+    rateLimit: security.rateLimit,
     async register(input, requestKey = 'unknown', previousSessionId, signal) {
       signal?.throwIfAborted();
       security.rateLimit(`register:${requestKey}`, registrationLimit);

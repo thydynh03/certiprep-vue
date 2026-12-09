@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { AccountRequestError, getAccountSession, loginAccount, logoutAccount, registerAccount, SESSION_INVALID_EVENT } from './account-client';
+import { AccountRequestError, EXAM_LOCK_EVENT, getAccountSession, loginAccount, logoutAccount, registerAccount, reportDevToolsShortcut, SESSION_INVALID_EVENT } from './account-client';
 import type { AccountUser } from './account-client';
 import { createPracticeStorage } from './account-storage';
 import TurnstileChallenge from './TurnstileChallenge';
@@ -10,6 +10,19 @@ import { clearAttemptClientCaches } from './attempt-client';
 import './accounts.css';
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'));
+
+function PracticeLockDialog({ pending }: { pending: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+  return <dialog className="practice-lock" ref={dialog} aria-labelledby="practice-lock-title" onCancel={event => event.preventDefault()}>
+    <h2 id="practice-lock-title">Practice temporarily locked</h2>
+    <p>{pending ? 'Reporting the browser shortcut…' : 'Close developer tools if they are open. Practice will become available automatically after the temporary lock ends.'}</p>
+  </dialog>;
+}
 
 type SessionView = { status: 'checking' | 'unavailable' } | { status: 'ready'; user: AccountUser | null };
 
@@ -89,18 +102,23 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   const [showAdmin, setShowAdmin] = useState(initialAdmin);
+  const [lockUntil, setLockUntil] = useState(0);
+  const [pendingLock, setPendingLock] = useState<string>();
+  const [workspaceUserId, setWorkspaceUserId] = useState<string>();
   const request = useRef<AbortController | undefined>(undefined);
   const channel = useRef<BroadcastChannel | undefined>(undefined);
   const currentAccount = useRef<AccountUser | null>(null);
 
-  const showSession = useCallback((user: AccountUser | null) => {
+  const showSession = useCallback((user: AccountUser | null, examLockMs = 0) => {
     const prior = currentAccount.current;
     if (prior && prior.id !== user?.id) {
       clearAttemptClientCaches();
       try { createPracticeStorage(prior.id).session.clear(); } catch { /* Account scopes remain separate. */ }
     }
+    if (prior?.id !== user?.id) setWorkspaceUserId(undefined);
     if (prior?.id !== user?.id || user?.role !== 'admin') setShowAdmin(initialAdmin && user?.role === 'admin');
     currentAccount.current = user;
+    setLockUntil(examLockMs > 0 ? performance.now() + examLockMs : 0);
     setSession({ status: 'ready', user });
   }, [initialAdmin]);
 
@@ -111,10 +129,10 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     request.current = controller;
     if (hideWorkspace) setSession({ status: 'checking' });
     try {
-      const { user, turnstileSiteKey } = await getAccountSession(controller.signal);
+      const { user, turnstileSiteKey, examLockMs } = await getAccountSession(controller.signal);
       if (!controller.signal.aborted) {
         setTurnstileSiteKey(turnstileSiteKey);
-        showSession(user);
+        showSession(user, examLockMs);
       }
     } catch {
       if (!controller.signal.aborted && hideWorkspace) setSession({ status: 'unavailable' });
@@ -128,13 +146,18 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     const onFocus = () => { void refresh(false); };
     const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) void refresh(); };
     const onSessionInvalid = () => { void refresh(); };
+    const onExamLocked = () => { void refresh(false); };
     window.addEventListener('focus', onFocus);
     window.addEventListener('pageshow', onPageShow);
     window.addEventListener(SESSION_INVALID_EVENT, onSessionInvalid);
+    window.addEventListener(EXAM_LOCK_EVENT, onExamLocked);
     if ('BroadcastChannel' in window) {
       const broadcaster = new BroadcastChannel('certiprep-account');
       channel.current = broadcaster;
-      broadcaster.onmessage = event => { if (event.data === 'session-changed') void refresh(); };
+      broadcaster.onmessage = event => {
+        if (event.data === 'session-changed') void refresh();
+        if (event.data === 'exam-locked') void refresh(false);
+      };
     }
     return () => {
       request.current?.abort();
@@ -143,12 +166,15 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('pageshow', onPageShow);
       window.removeEventListener(SESSION_INVALID_EVENT, onSessionInvalid);
+      window.removeEventListener(EXAM_LOCK_EVENT, onExamLocked);
     };
   }, [refresh]);
 
   function changeSession(user: AccountUser | null) {
     request.current?.abort();
+    request.current = undefined;
     showSession(user);
+    if (user?.role === 'candidate') void refresh(false);
     channel.current?.postMessage('session-changed');
   }
 
@@ -166,16 +192,41 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     }
   }
 
+  const candidateId = session.status === 'ready' && session.user?.role === 'candidate' ? session.user.id : undefined;
+  const locked = Boolean(candidateId && (pendingLock === candidateId || lockUntil));
   useEffect(() => {
-    if (session.status !== 'ready' || !session.user || session.user.role === 'admin') return;
+    if (candidateId && !locked) setWorkspaceUserId(candidateId);
+  }, [candidateId, locked]);
+
+  useEffect(() => {
+    if (!lockUntil) return;
+    const timer = window.setTimeout(() => setLockUntil(0), Math.max(0, lockUntil - performance.now()));
+    return () => window.clearTimeout(timer);
+  }, [lockUntil]);
+
+  useEffect(() => {
+    if (!candidateId) return;
+    let lastReport = -Infinity;
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toUpperCase();
       const mod = event.ctrlKey || event.metaKey;
       const devtoolsShortcut =
-        event.key === 'F12'
-        || (mod && event.shiftKey && ['I', 'J', 'C', 'K'].includes(key))
-        || (mod && key === 'U');
-      if (devtoolsShortcut) event.preventDefault();
+        key === 'F12' || ((mod && event.shiftKey || event.metaKey && event.altKey) && ['I', 'J', 'C', 'K'].includes(key));
+      if (!devtoolsShortcut && !(mod && key === 'U')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const now = performance.now();
+      if (devtoolsShortcut && event.isTrusted && !event.repeat && now - lastReport >= 30_000) {
+        lastReport = now;
+        setPendingLock(candidateId);
+        void reportDevToolsShortcut().then(({ examLockMs }) => {
+          if (currentAccount.current?.id !== candidateId) return;
+          setLockUntil(performance.now() + examLockMs);
+          channel.current?.postMessage('exam-locked');
+        }).catch(() => refresh(false)).finally(() => {
+          setPendingLock(pending => pending === candidateId ? undefined : pending);
+        });
+      }
     };
     const onContextMenu = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
@@ -188,12 +239,13 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('contextmenu', onContextMenu, true);
     };
-  }, [session]);
+  }, [candidateId, refresh]);
 
   if (session.status === 'checking') return <AccountFrame><p role="status">Checking your session…</p></AccountFrame>;
   if (session.status === 'unavailable') return <OfflinePage onRetry={() => { void refresh(); }} />;
 
   if (session.status === 'ready' && session.user) return <div className="account-workspace" key={session.user.id}>
+    {locked && <PracticeLockDialog pending={pendingLock === candidateId} />}
     <NetworkBanner onRetry={() => { void refresh(false); }} />
     <div className="account-session-bar" aria-label="Account actions" role="region">
       <span>{session.user.displayName}</span>
@@ -212,7 +264,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
         </main>
       : showAdmin && session.user.role === 'admin'
         ? <Suspense fallback={<main className="report-content" role="status">Loading admin dashboard…</main>}><AdminDashboard onDashboard={() => { setShowAdmin(false); if (/^\/admin-cert\/?$/.test(location.pathname)) history.replaceState(null, '', '/'); void refresh(false); }} /></Suspense>
-        : children(session.user, turnstileSiteKey)}
+        : (!candidateId || workspaceUserId === candidateId) && children(session.user, turnstileSiteKey)}
   </div>;
   return <CredentialsForm key={turnstileSiteKey ?? 'unconfigured'} onAuthenticated={changeSession} turnstileSiteKey={turnstileSiteKey} />;
 }

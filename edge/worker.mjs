@@ -1,6 +1,7 @@
 import { isIP } from 'node:net';
 import { SESSION_TTL_MS } from '../server/account-domain.mjs';
 import { apiRoute } from '../server/telemetry.mjs';
+import { EXAM_LOCK_MS, examLockError, shortcutAction } from '../server/exam-lock.mjs';
 import { openEdgeAccounts } from './accounts.mjs';
 import { openEdgeAdministration, readEdgeAdminMetrics } from './admin.mjs';
 import { openEdgeAttempts } from './attempts.mjs';
@@ -152,7 +153,9 @@ async function dispatch(request, env, url, traceId, operations) {
       const siteKey = turnstileSiteKey(env);
       const headers = new Headers();
       if (device.needsCookie) headers.append('Set-Cookie', device.setCookie());
-      return Response.json({ user: await userFor(), ...(siteKey && { turnstileSiteKey: siteKey }) }, { headers });
+      const user = await userFor();
+      const examLockMs = user?.role === 'candidate' ? await administration.examLock(user.id) : 0;
+      return Response.json({ user, ...(siteKey && { turnstileSiteKey: siteKey }), ...(examLockMs && { examLockMs }) }, { headers });
     }
     case 'POST /api/auth/register':
     case 'POST /api/auth/login': {
@@ -187,6 +190,14 @@ async function dispatch(request, env, url, traceId, operations) {
       await accounts.logout(cookie.rawId, traceId);
       if (user) await cancelCheckInForUser(env, user.id);
       return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie.set() } });
+    }
+    case 'POST /api/auth/devtools-shortcut': {
+      const user = await requireUser();
+      if (user.role === 'candidate') {
+        await edgeSecurity(operations).rateLimit(`devtools-shortcut:${user.id}`, 1, EXAM_LOCK_MS);
+        await audit(shortcutAction, user.id, undefined, 'denied');
+      }
+      return Response.json({ examLockMs: user.role === 'candidate' ? EXAM_LOCK_MS : 0 });
     }
     case 'POST /api/telemetry/browser':
       await readJson(request, 512);
@@ -266,6 +277,7 @@ async function dispatch(request, env, url, traceId, operations) {
 
   if (!/^\/api\/(?:exams$|attempts(?:\/|$))/.test(pathname)) throw fail(404, 'Endpoint not found.');
   const user = await requireUser();
+  if (user.role === 'candidate' && await administration.examLock(user.id)) throw examLockError();
   switch (route) {
     case 'GET /api/exams': return Response.json({ banks: attempts.catalog() });
     case 'GET /api/attempts/active': return Response.json({ attempt: await attempts.active(user.id, traceId) });

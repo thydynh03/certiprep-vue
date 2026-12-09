@@ -1,3 +1,5 @@
+import { EXAM_LOCK_MS, examLockRemaining, shortcutAction } from './exam-lock.mjs';
+
 const roles = new Set(['admin', 'candidate']);
 const statuses = new Set(['active', 'disabled']);
 const outcomes = new Set(['success', 'denied']);
@@ -65,6 +67,12 @@ export function openAdministration(db, { now = Date.now } = {}) {
   const revokeSessions = db.prepare('DELETE FROM sessions WHERE user_id = ?');
   const otherAdmin = db.prepare("SELECT 1 FROM users WHERE role = 'admin' AND status = 'active' AND id <> ? LIMIT 1");
   const writeAudit = db.prepare('INSERT INTO audit_log (at, actor_id, action, target_id, outcome, trace_id, detail_json) VALUES (?, ?, ?, ?, ?, ?, ?)');
+  const latestShortcut = db.prepare('SELECT MAX(at) AS at FROM audit_log WHERE at > ? AND actor_id = ? AND action = ?');
+
+  function examLock(userId) {
+    const time = now();
+    return examLockRemaining(latestShortcut.get(time - EXAM_LOCK_MS, userId, shortcutAction).at, time);
+  }
 
   function record({ actorId, action, targetId, outcome, traceId, detail }) {
     if (typeof action !== 'string' || action.length > 64 || !eventName.test(action) || !outcomes.has(outcome)) {
@@ -149,5 +157,5 @@ export function openAdministration(db, { now = Date.now } = {}) {
     };
   }
 
-  return { overview, promoteLocal, record, update };
+  return { overview, promoteLocal, record, update, examLock };
 }

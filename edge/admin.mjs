@@ -1,4 +1,5 @@
 import { prepareAudit } from './audit.mjs';
+import { EXAM_LOCK_MS, examLockRemaining, shortcutAction } from '../server/exam-lock.mjs';
 
 const roles = new Set(['admin', 'candidate']);
 const statuses = new Set(['active', 'disabled']);
@@ -268,7 +269,14 @@ export function openEdgeAdministration(db, { now = Date.now } = {}) {
     return { userId: targetId, granted: cleanAmount };
   }
 
-  return { overview, promoteLocal, record, update, grantQuota, listAttempts, getAttempt };
+  async function examLock(userId) {
+    const time = now();
+    const latest = await db.prepare('SELECT MAX(at) AS at FROM audit_log WHERE at > ? AND actor_id = ? AND action = ?')
+      .bind(time - EXAM_LOCK_MS, userId, shortcutAction).first();
+    return examLockRemaining(latest.at, time);
+  }
+
+  return { overview, promoteLocal, record, update, grantQuota, listAttempts, getAttempt, examLock };
 }
 
 export async function readEdgeAdminMetrics(db, now = Date.now) {

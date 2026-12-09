@@ -14,7 +14,7 @@ function readContext(value) {
 }
 
 export function apiRoute(pathname) {
-  if (/^\/api\/auth\/(?:session|register|login|logout)$/.test(pathname)) return pathname;
+  if (/^\/api\/auth\/(?:session|register|login|logout|devtools-shortcut)$/.test(pathname)) return pathname;
   if (/^\/api\/admin\/(?:access|overview|metrics|attempts)$/.test(pathname)) return pathname;
   if (/^\/api\/admin\/attempts\/[\w-]+$/.test(pathname)) return '/api/admin/attempts/:id';
   if (/^\/api\/admin\/users\/[a-zA-Z0-9-]+$/.test(pathname)) return '/api/admin/users/:id';

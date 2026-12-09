@@ -6,6 +6,7 @@ export interface AccountUser {
 }
 
 export const SESSION_INVALID_EVENT = 'certiprep-session-invalid';
+export const EXAM_LOCK_EVENT = 'certiprep-exam-locked';
 
 export class AccountRequestError extends Error {
   constructor(message: string, public readonly status: number, public readonly code?: string) {
@@ -77,6 +78,7 @@ export async function accountRequest<T>(path: string, options: { body?: object; 
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     if (response.status === 401 && !path.startsWith('/api/auth/')) window.dispatchEvent(new Event(SESSION_INVALID_EVENT));
+    if (response.status === 423 && data?.code === 'exam_locked') window.dispatchEvent(new Event(EXAM_LOCK_EVENT));
     const message = typeof data?.error === 'string' ? data.error : 'The account service is unavailable. Please try again.';
     throw new AccountRequestError(message, response.status, data?.code);
   }
@@ -84,7 +86,8 @@ export async function accountRequest<T>(path: string, options: { body?: object; 
   return data as T;
 }
 
-export const getAccountSession = (signal?: AbortSignal) => accountRequest<{ user: AccountUser | null; turnstileSiteKey?: string }>('/api/auth/session', { signal });
+export const getAccountSession = (signal?: AbortSignal) => accountRequest<{ user: AccountUser | null; turnstileSiteKey?: string; examLockMs?: number }>('/api/auth/session', { signal });
 export const loginAccount = (email: string, password: string, turnstileToken?: string) => accountRequest<{ user: AccountUser }>('/api/auth/login', { body: { email, password, turnstileToken } });
 export const registerAccount = (email: string, password: string, displayName: string, turnstileToken?: string) => accountRequest<{ user: AccountUser }>('/api/auth/register', { body: { email, password, displayName, turnstileToken } });
 export const logoutAccount = () => accountRequest<void>('/api/auth/logout', { body: {} });
+export const reportDevToolsShortcut = () => accountRequest<{ examLockMs: number }>('/api/auth/devtools-shortcut', { body: {} });

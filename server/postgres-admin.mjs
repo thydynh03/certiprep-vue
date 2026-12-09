@@ -1,5 +1,6 @@
 import { createAdminMonitor } from './admin-metrics.mjs';
 import { withPostgresTransaction } from './postgres-db.mjs';
+import { EXAM_LOCK_MS, examLockRemaining, shortcutAction } from './exam-lock.mjs';
 
 const roles = new Set(['admin', 'candidate']);
 const statuses = new Set(['active', 'disabled']);
@@ -139,7 +140,14 @@ export function openPostgresAdministration(pool, { now = Date.now } = {}) {
     };
   }
 
-  return { overview, promoteLocal, record, update };
+  async function examLock(userId) {
+    const time = now();
+    const { rows: [latest] } = await pool.query('SELECT MAX(at) AS at FROM audit_log WHERE at > $1 AND actor_id = $2 AND action = $3',
+      [time - EXAM_LOCK_MS, userId, shortcutAction]);
+    return examLockRemaining(latest.at, time);
+  }
+
+  return { overview, promoteLocal, record, update, examLock };
 }
 
 export function createPostgresAdminMetrics(pool, now = Date.now) {

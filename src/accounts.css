@@ -135,3 +135,16 @@
 .account-session-bar span { overflow-wrap: anywhere; }
 .account-session-bar button { min-height: 36px; text-decoration: underline; white-space: nowrap; }
 .account-workspace .exam-shell { height: calc(100dvh - 42px); }
+.practice-lock {
+  width: min(32rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid #d7e4e0;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #153b36;
+}
+
+.practice-lock::backdrop { background: rgb(8 24 22 / 80%); }
+.practice-lock h2 { margin: 0 0 0.75rem; font-size: 1.35rem; font-weight: 700; }
+.practice-lock p { margin: 0; }

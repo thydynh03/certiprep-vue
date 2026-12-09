@@ -37,6 +37,30 @@ async function authenticate(runtime, path, body) {
   return { cookie: response.headers.get('set-cookie').split(';')[0], user: (await response.json()).user };
 }
 
+test('a reported browser shortcut locks an existing attempt without changing its progress or deadline', async () => {
+  let now = Date.now();
+  const runtime = await app({ accountOptions: { now: () => now } });
+  try {
+    const { cookie } = await authenticate(runtime, '/api/auth/register', candidateProfile);
+    const started = await runtime.request('/api/attempts', { cookie, body: { examId: 'demo', delivery: 'center', agreement: true } });
+    assert.equal(started.status, 201);
+    const snapshot = await started.json();
+    const attemptPath = `/api/attempts/${snapshot.id}`;
+    assert.equal((await runtime.request('/api/auth/devtools-shortcut', { cookie, body: {} })).status, 200);
+    assert.equal((await runtime.request(attemptPath, { cookie })).status, 423);
+    assert.equal((await runtime.request(attemptPath + '/submit', { cookie, body: { revision: snapshot.revision } })).status, 423);
+    now += 30_000;
+    const resumed = await runtime.request(attemptPath, { cookie });
+    assert.equal(resumed.status, 200);
+    const result = await resumed.json();
+    assert.equal(result.revision, snapshot.revision);
+    assert.equal(result.attempt.deadline, snapshot.attempt.deadline);
+  } finally {
+    await close(runtime.server);
+    await runtime.closed;
+  }
+});
+
 test('admin management guards last admin, revokes sessions and records linked lifecycle audit entries', async () => {
   const runtime = await app();
   try {
