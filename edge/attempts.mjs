@@ -1,4 +1,11 @@
 import saa from '../src/data/exams/saa-c03.json' with { type: 'json' };
+import dva1 from '../src/data/exams/dva-c02.json' with { type: 'json' };
+import dva2 from '../src/data/exams/dva-c02-2.json' with { type: 'json' };
+import dva3 from '../src/data/exams/dva-c02-3.json' with { type: 'json' };
+import dva4 from '../src/data/exams/dva-c02-4.json' with { type: 'json' };
+import dva5 from '../src/data/exams/dva-c02-5.json' with { type: 'json' };
+import dva6 from '../src/data/exams/dva-c02-6.json' with { type: 'json' };
+import dvaNds1 from '../src/data/exams/dva-c02-nds-1.json' with { type: 'json' };
 import demo from '../src/data/exams/demo-advanced.json' with { type: 'json' };
 import aif from '../src/data/exams/aif-c01.json' with { type: 'json' };
 import clf from '../src/data/exams/clf-c02.json' with { type: 'json' };
@@ -11,7 +18,10 @@ import { createAttemptDomain } from '../server/attempt-domain.mjs';
 import { prepareAudit } from './audit.mjs';
 
 const banks = {
-  'saa-c03': saa, 'demo-advanced': demo, 'aif-c01': aif, 'clf-c02': clf,
+  'saa-c03': saa,
+  'dva-c02': dva1, 'dva-c02-2': dva2, 'dva-c02-3': dva3,
+  'dva-c02-4': dva4, 'dva-c02-5': dva5, 'dva-c02-6': dva6, 'dva-c02-nds-1': dvaNds1,
+  'demo-advanced': demo, 'aif-c01': aif, 'clf-c02': clf,
   'az-900': az900, 'ai-900': ai900, 'ai-102': ai102, 'gcp-cdl': google,
 };
 const {
