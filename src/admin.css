@@ -125,3 +125,40 @@ body:has(.admin-dashboard) { min-width: 0; }
   .admin-users-table td:last-child { align-self: end; }
   .admin-users-table td:last-child button { min-height: 36px; }
 }
+
+@media (min-width: 721px) {
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}
+.admin-table :is(td, th) { overflow-wrap: anywhere; }
+
+:root[data-theme="dark"] .admin-dashboard {
+  --admin-ink: var(--dark-ink);
+  --admin-muted: var(--dark-muted);
+  --admin-border: var(--dark-line);
+}
+:root[data-theme="dark"] .admin-dashboard :is(.ops-queue, .ops-presence-bar-wrap, .admin-nav button[aria-pressed="true"]) {
+  background: var(--dark-panel-raised);
+  color: var(--dark-ink);
+  border-color: var(--dark-line);
+}
+:root[data-theme="dark"] .admin-dashboard :is(.ops-presence-bar, .ops-region-track),
+:root[data-theme="dark"] .ops-queue meter::-webkit-meter-bar { background: #3c5069; }
+:root[data-theme="dark"] .ops-presence-online { background: #65d49c; }
+:root[data-theme="dark"] .admin-dashboard :is(.admin-table th, .admin-table td) { border-color: var(--dark-line); }
+:root[data-theme="dark"] .admin-dashboard .presence-badge.online { background: #163b32; color: #9cebc1; }
+:root[data-theme="dark"] .admin-dashboard .presence-badge.offline { background: #324258; color: #e0e9f6; }
+:root[data-theme="dark"] .admin-dashboard .primary:disabled { background: #304058; color: #c0cede; opacity: 1; }
+
+:root[data-theme="dark"] .ops-overview .ops-actions button.primary:not(:disabled) {
+  background: #82e2cd;
+  border-color: #82e2cd;
+  color: #112d28;
+}
+:root[data-theme="dark"] .ops-overview .ops-actions button.primary:hover:not(:disabled) { background: #a3eddd; }
+:root[data-theme="dark"] .ops-overview .ops-actions button.secondary:hover:not(:disabled) { background: var(--dark-panel-raised); }

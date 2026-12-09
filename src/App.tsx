@@ -22,6 +22,7 @@ import type { AccountUser } from './account-client';
 import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, requestExamQuota, startExam, submitAttempt } from './attempt-client';
 import type { ExamAction, ExamSnapshot } from './attempt-client';
 import type { Delivery, ExamMode } from './exam';
+import CandidateProfile from './CandidateProfile';
 import PracticeSettingsPanel from './PracticeSettings';
 import ChatPanel from './ChatPanel';
 import { readSettings, warningInterval } from './scenarios';
@@ -449,16 +450,9 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     run(async current => (await getActiveAttempt()).attempt ?? current, 'dashboard');
   }
 
-  if (/^\/profile\/?$/.test(location.pathname)) return <main className="candidate-profile">
-    <a className="text-link" href="/">{t('common.returnToDashboard')}</a>
-    <h1>{t('dash.profileTitle')}</h1>
-    <section className="profile-identity">
-      <span className="profile-monogram" aria-hidden="true">{user.displayName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toLocaleUpperCase()}</span>
-      <div><h2>{user.displayName}</h2><p>{user.email}</p><p>{user.role === 'admin' ? t('auth.adminDashboard') : t('dash.candidate')}</p></div>
-    </section>
-    <div className="profile-links"><a href="/history" className="secondary">{t('dash.history')}</a></div>
-    <PracticeSettingsPanel />
-  </main>;
+  const saveDelivery: (value: Delivery) => void = value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } };
+  const saveMode: (value: ExamMode) => void = value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } };
+  if (/^\/profile\/?$/.test(location.pathname)) return <CandidateProfile user={user} delivery={delivery} mode={mode} onDelivery={saveDelivery} onMode={saveMode} />;
   if (loadError) return <OfflinePage title={t('dash.unableToLoadTitle')} message={t('dash.unableToLoadMsg')} onRetry={() => { setLoadError(false); setRetry(value => value + 1); }} />;
   if (!bankSizes) return screenFallback;
 
@@ -482,7 +476,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
       </button>
     )}
   </div>;
-  if (screen === 'dashboard') return <>{warning}<Dashboard config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} mode={active ? (attempt?.mode ?? mode) : mode} onMode={value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={() => beginCheckin()} /></>;
+  if (screen === 'dashboard') return <>{warning}<Dashboard config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={saveDelivery} mode={active ? (attempt?.mode ?? mode) : mode} onMode={saveMode} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={() => beginCheckin()} /></>;
   if (screen === 'checkin') return <Suspense fallback={screenFallback}><CheckIn onDashboard={() => navigate('dashboard')} onLaunch={() => {
     checkinMs.current = checkinStart.current ? Date.now() - checkinStart.current : undefined;
     try { session.removeItem(CHECKIN_KEY); } catch { /* Closing the account also clears temporary media. */ }

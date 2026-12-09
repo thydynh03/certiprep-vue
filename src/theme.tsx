@@ -29,12 +29,14 @@ function applyMetaScheme(choice: ThemeChoice) {
 interface ThemeContextValue {
   choice: ThemeChoice;
   resolved: 'light' | 'dark';
+  selectTheme: (choice: ThemeChoice) => void;
   toggleTheme: (event?: MouseEvent<HTMLButtonElement>) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
   choice: 'system',
   resolved: 'light',
+  selectTheme: () => {},
   toggleTheme: () => {},
 });
 
@@ -66,19 +68,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', onStorage);
   }, []);
 
+  const selectTheme = useCallback((nextChoice: ThemeChoice) => {
+    try {
+      if (nextChoice === 'system') localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, nextChoice);
+    } catch { /* Keep in-memory theme if storage is blocked. */ }
+    setChoice(nextChoice);
+  }, []);
+
   const toggleTheme = useCallback((event?: MouseEvent<HTMLButtonElement>) => {
     const target: 'light' | 'dark' = resolved === 'dark' ? 'light' : 'dark';
     const matchesSystem = (target === 'dark') === getSystemDark();
     const nextChoice: ThemeChoice = matchesSystem ? 'system' : target;
 
     const commit = () => {
-      try {
-        if (nextChoice === 'system') localStorage.removeItem(THEME_KEY);
-        else localStorage.setItem(THEME_KEY, nextChoice);
-      } catch { /* Keep in-memory theme if storage is blocked. */ }
-      flushSync(() => {
-        setChoice(nextChoice);
-      });
+      flushSync(() => selectTheme(nextChoice));
       applyMetaScheme(nextChoice);
     };
 
@@ -100,9 +104,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     rootStyle.setProperty('--vt-r', `${Math.ceil(radius)}px`);
 
     doc.startViewTransition(commit);
-  }, [resolved]);
+  }, [resolved, selectTheme]);
 
-  return <ThemeContext.Provider value={{ choice, resolved, toggleTheme }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ choice, resolved, selectTheme, toggleTheme }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

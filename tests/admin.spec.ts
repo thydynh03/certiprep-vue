@@ -142,3 +142,30 @@ test('Edge console filters users, examines an attempt and investigates a trace',
   await expect(page.getByRole('dialog', { name: 'Event details' })).toContainText(trace!);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test('admin sidebar remains visible and presence table paginates in dark mode', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('color-scheme', 'dark'));
+  await page.route('**/api/admin/metrics', async route => {
+    const response = await route.fetch();
+    if (!response.ok()) return route.fulfill({ response });
+    const users = Array.from({ length: 10 }, (_, i) => ({
+      userId: String(i), displayName: `Presence Candidate ${i + 1}`, email: `p${i}@example.test`,
+      role: 'candidate', online: i === 0, lastSeen: Date.now(),
+    }));
+    await route.fulfill({ response, json: { ...await response.json(), presence: { users, onlineCount: 1, offlineCount: 9, regions: [] } } });
+  });
+  await page.goto('/admin-cert');
+  await page.getByLabel('Email').fill('admin-browser@example.test');
+  await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const panel = page.locator('.ops-presence');
+  const rows = panel.locator('tbody tr');
+  await expect(rows).toHaveCount(8);
+  await expect(panel.locator('.ops-presence-bar-wrap')).toHaveCSS('background-color', 'rgb(38, 54, 75)');
+  await panel.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(rows).toHaveCount(2);
+  await panel.getByRole('button', { name: 'Online (1)', exact: true }).click();
+  await expect(rows).toHaveCount(1);
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await expect.poll(async () => Math.abs(Math.round((await page.locator('.admin-sidebar').boundingBox())!.y))).toBe(0);
+});
