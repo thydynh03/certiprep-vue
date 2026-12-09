@@ -124,12 +124,6 @@ export default function AccountPortal({ initialAdmin = false, children }: {
 
   const showSession = useCallback((user: AccountUser | null, examLockMs = 0) => {
     const prior = currentAccount.current;
-    if (user?.role === 'admin' && /^\/(?:index\.html)?$/.test(location.pathname)) {
-      let practice = false;
-      try { practice = sessionStorage.getItem('certiprep.admin-practice') === user.id; } catch { /* Open the admin workspace by default. */ }
-      if (!practice && new URLSearchParams(location.search).get('practice') !== '1') { location.replace('/admin-cert'); return; }
-    }
-
     if (prior && prior.id !== user?.id) {
       clearAttemptClientCaches();
       try { createPracticeStorage(prior.id).session.clear(); } catch { /* Account scopes remain separate. */ }
@@ -194,6 +188,11 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   function changeSession(user: AccountUser | null) {
     request.current?.abort();
     request.current = undefined;
+    if (user?.role === 'admin' && /^\/(?:index\.html)?$/.test(location.pathname)) {
+      channel.current?.postMessage('session-changed');
+      location.replace('/admin-cert');
+      return;
+    }
     showSession(user);
     if (user?.role === 'candidate') void refresh(false);
     channel.current?.postMessage('session-changed');
@@ -273,10 +272,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       <div className="workspace-actions">
         <a className="account-profile-link" href="/profile">{session.user.displayName}</a>
         <GlobalControls />
-        {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => {
-        try { sessionStorage.removeItem('certiprep.admin-practice'); } catch { /* Admin remains available by URL. */ }
-        location.assign('/admin-cert');
-      }}>{t('auth.adminDashboard')}</button>}
+        {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => location.assign('/admin-cert')}>{t('auth.adminDashboard')}</button>}
         <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>
       </div>
     </header>
@@ -291,10 +287,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
           </section>
         </main>
       : showAdmin && session.user.role === 'admin'
-        ? <Suspense fallback={<main className="report-content" role="status">{t('auth.loadingAdmin')}</main>}><AdminDashboard onDashboard={() => {
-          try { sessionStorage.setItem('certiprep.admin-practice', session.user!.id); } catch { /* Query still opens candidate practice. */ }
-          location.assign('/?practice=1');
-        }} /></Suspense>
+        ? <Suspense fallback={<main className="report-content" role="status">{t('auth.loadingAdmin')}</main>}><AdminDashboard onDashboard={() => location.assign('/')} /></Suspense>
         : (!candidateId || workspaceUserId === candidateId) && children(session.user, turnstileSiteKey)}
   </div>;
   return <CredentialsForm key={turnstileSiteKey ?? 'unconfigured'} onAuthenticated={changeSession} turnstileSiteKey={turnstileSiteKey} />;
