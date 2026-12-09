@@ -166,6 +166,30 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     }
   }
 
+  useEffect(() => {
+    if (session.status !== 'ready' || !session.user || session.user.role === 'admin') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const key = event.key.toUpperCase();
+      const mod = event.ctrlKey || event.metaKey;
+      const devtoolsShortcut =
+        event.key === 'F12'
+        || (mod && event.shiftKey && ['I', 'J', 'C', 'K'].includes(key))
+        || (mod && key === 'U');
+      if (devtoolsShortcut) event.preventDefault();
+    };
+    const onContextMenu = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+      event.preventDefault();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('contextmenu', onContextMenu, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('contextmenu', onContextMenu, true);
+    };
+  }, [session]);
+
   if (session.status === 'checking') return <AccountFrame><p role="status">Checking your session…</p></AccountFrame>;
   if (session.status === 'unavailable') return <OfflinePage onRetry={() => { void refresh(); }} />;
 
