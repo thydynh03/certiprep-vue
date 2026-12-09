@@ -290,13 +290,13 @@ async function dispatch(request, env, url, traceId, operations) {
       if (current.role !== 'admin' && !isolated) {
         const security = edgeSecurity(operations);
         const address = request.headers.get('CF-Connecting-IP');
-        await security.rateLimit(`attempt:start:${current.id}`, 10);
-        await security.rateLimit(`attempt:daily:device:${device.id}`, 10, DAY_WINDOW_MS);
+        await security.rateLimit(`attempt:start:${current.id}`, 5);
+        await security.rateLimit(`attempt:daily:device:${device.id}`, 5, DAY_WINDOW_MS);
         if (device.headerId && device.headerId !== device.id) {
-          await security.rateLimit(`attempt:daily:device:${device.headerId}`, 10, DAY_WINDOW_MS);
+          await security.rateLimit(`attempt:daily:device:${device.headerId}`, 5, DAY_WINDOW_MS);
         }
         if (address && isIP(address)) {
-          await security.rateLimit(`attempt:daily:ip:${address}`, 15, DAY_WINDOW_MS);
+          await security.rateLimit(`attempt:daily:ip:${address}`, 8, DAY_WINDOW_MS);
         }
       }
       return Response.json(await attempts.start(current, input, traceId), { status: 201 });

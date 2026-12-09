@@ -33,7 +33,7 @@ const activeAttempt = "SELECT * FROM attempts WHERE user_id = ? AND status = 'ac
 const ownedAttempt = 'SELECT * FROM attempts WHERE user_id = ? AND id = ?';
 const activeOwner = "EXISTS (SELECT 1 FROM users WHERE id = ? AND status = 'active')";
 const signIn = () => Object.assign(new Error('Sign in to continue.'), { status: 401 });
-export const DAILY_ATTEMPT_LIMIT = 10;
+export const DAILY_ATTEMPT_LIMIT = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function openEdgeAttempts(db, { now = Date.now } = {}) {
