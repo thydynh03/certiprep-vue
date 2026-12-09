@@ -84,6 +84,9 @@ strong { font-weight: 600; }
 .practice-feedback.pass-box { border-color: #86efac; background: #f0fdf4; }
 .practice-feedback.fail-box { border-color: #fca5a5; background: #fef2f2; }
 .practice-explanation { white-space: pre-wrap; margin-top: 8px; }
+.cert-detail-header { display: grid; gap: 14px; margin-bottom: 18px; justify-items: start; }
+.cert-detail-title { display: flex; align-items: center; gap: 14px; }
+.cert-detail-title p { margin: 4px 0 0; }
 .system-banner { background: white; border: 1px solid #eea24d; border-left: 6px solid #e88100; padding: 13px 15px; font-size: 14px; line-height: 1.55; margin-bottom: 26px; color: #4b5155; }
 .text-link { color: #005a6e; text-decoration: underline; text-underline-offset: 2px; }
 .text-link:hover { color: #00465a; }

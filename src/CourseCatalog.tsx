@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { examConfigs, examPlan } from './data/exams';
+import type { ExamConfig } from './data/exams';
 
 type ProviderId = 'aws' | 'anthropic' | 'gcp' | 'azure' | 'devops' | 'comptia' | 'isc2' | 'cisco' | 'pmi' | 'tutorial';
 type FilterId = 'all' | ProviderId;
@@ -16,6 +17,8 @@ interface CertMeta {
   provider: ProviderId;
   tier: CertTier;
   badge?: string;
+  baseTitle: string;
+  setLabel?: string;
 }
 
 interface PlannedCert {
@@ -25,6 +28,15 @@ interface PlannedCert {
   provider: ProviderId;
   tier: CertTier;
   badge?: string;
+}
+
+interface CertGroup {
+  code: string;
+  title: string;
+  provider: ProviderId;
+  tier: CertTier;
+  badge: string;
+  sets: { config: ExamConfig; setLabel: string; count: number; minutes: number }[];
 }
 
 const PLANNED_PAGE_SIZE = 12;
@@ -43,22 +55,22 @@ const PROVIDERS: Record<ProviderId, ProviderMeta> = {
 };
 
 const ACTIVE_META: Record<string, CertMeta> = {
-  'saa-c03': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/saa-c03.png' },
-  'saa-c03-2': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/saa-c03.png' },
-  'dva-c02': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
-  'dva-c02-2': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
-  'dva-c02-3': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
-  'dva-c02-4': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
-  'dva-c02-5': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
-  'dva-c02-6': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
-  'dva-c02-nds-1': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png' },
-  'aif-c01': { provider: 'aws', tier: 'Foundational', badge: '/logos/badges/aif-c01.png' },
-  'clf-c02': { provider: 'aws', tier: 'Foundational', badge: '/logos/badges/clf-c02.png' },
-  'az-900': { provider: 'azure', tier: 'Foundational', badge: '/logos/badges/az-900.png' },
-  'ai-900': { provider: 'azure', tier: 'Foundational', badge: '/logos/badges/ai-900.png' },
-  'ai-102': { provider: 'azure', tier: 'Associate', badge: '/logos/badges/ai-102.png' },
-  'gcp-cdl': { provider: 'gcp', tier: 'Foundational', badge: '/logos/badges/gcp-cdl.png' },
-  demo: { provider: 'tutorial', tier: 'Tutorial', badge: '/logos/tutorial.svg' },
+  'saa-c03': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/saa-c03.png', baseTitle: 'AWS Certified Solutions Architect - Associate', setLabel: 'Practice Set 1 (Core)' },
+  'saa-c03-2': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/saa-c03.png', baseTitle: 'AWS Certified Solutions Architect - Associate', setLabel: 'Practice Set 2 (Passleader)' },
+  'dva-c02': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png', baseTitle: 'AWS Certified Developer - Associate', setLabel: 'SPM — Practice Set 1' },
+  'dva-c02-2': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png', baseTitle: 'AWS Certified Developer - Associate', setLabel: 'SPM — Practice Set 2' },
+  'dva-c02-3': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png', baseTitle: 'AWS Certified Developer - Associate', setLabel: 'SPM — Practice Set 3' },
+  'dva-c02-4': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png', baseTitle: 'AWS Certified Developer - Associate', setLabel: 'SPM — Practice Set 4' },
+  'dva-c02-5': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png', baseTitle: 'AWS Certified Developer - Associate', setLabel: 'SPM — Practice Set 5' },
+  'dva-c02-6': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png', baseTitle: 'AWS Certified Developer - Associate', setLabel: 'SPM — Practice Set 6' },
+  'dva-c02-nds-1': { provider: 'aws', tier: 'Associate', badge: '/logos/badges/dva-c02.png', baseTitle: 'AWS Certified Developer - Associate', setLabel: 'NDS — Practice Set 1' },
+  'aif-c01': { provider: 'aws', tier: 'Foundational', badge: '/logos/badges/aif-c01.png', baseTitle: 'AWS Certified AI Practitioner', setLabel: 'Practice Set 1' },
+  'clf-c02': { provider: 'aws', tier: 'Foundational', badge: '/logos/badges/clf-c02.png', baseTitle: 'AWS Certified Cloud Practitioner', setLabel: 'Practice Set 1' },
+  'az-900': { provider: 'azure', tier: 'Foundational', badge: '/logos/badges/az-900.png', baseTitle: 'Microsoft Azure Fundamentals', setLabel: 'Practice Set 1' },
+  'ai-900': { provider: 'azure', tier: 'Foundational', badge: '/logos/badges/ai-900.png', baseTitle: 'Microsoft Azure AI Fundamentals', setLabel: 'Practice Set 1' },
+  'ai-102': { provider: 'azure', tier: 'Associate', badge: '/logos/badges/ai-102.png', baseTitle: 'Microsoft Azure AI Engineer Associate (legacy practice)', setLabel: 'Practice Set 1' },
+  'gcp-cdl': { provider: 'gcp', tier: 'Foundational', badge: '/logos/badges/gcp-cdl.png', baseTitle: 'Google Cloud Digital Leader', setLabel: 'Practice Set 1' },
+  demo: { provider: 'tutorial', tier: 'Tutorial', badge: '/logos/tutorial.svg', baseTitle: 'Advanced question types demo', setLabel: 'Interactive Demo' },
 };
 
 const PLANNED_CERTS: PlannedCert[] = [
@@ -150,9 +162,38 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
   const [tier, setTier] = useState<TierFilter>('all');
   const [query, setQuery] = useState('');
   const [plannedPage, setPlannedPage] = useState(1);
+  const [openCertCode, setOpenCertCode] = useState<string | null>(null);
 
-  const activeCourses = useMemo(() => examConfigs.filter(course => banks[course.id] > 0), [banks]);
-  const activeIds = useMemo(() => new Set(activeCourses.map(c => c.id)), [activeCourses]);
+  const certGroups = useMemo(() => {
+    const map = new Map<string, CertGroup>();
+    for (const course of examConfigs) {
+      if (!(banks[course.id] > 0)) continue;
+      const meta = ACTIVE_META[course.id];
+      const provider = meta?.provider ?? 'aws';
+      const plan = examPlan(course, banks[course.id]);
+      let group = map.get(course.code);
+      if (!group) {
+        group = {
+          code: course.code,
+          title: meta?.baseTitle ?? course.title,
+          provider,
+          tier: meta?.tier ?? 'Associate',
+          badge: meta?.badge ?? PROVIDERS[provider].logo,
+          sets: [],
+        };
+        map.set(course.code, group);
+      }
+      group.sets.push({
+        config: course,
+        setLabel: meta?.setLabel ?? course.title,
+        count: plan.count,
+        minutes: plan.minutes,
+      });
+    }
+    return [...map.values()];
+  }, [banks]);
+
+  const activeCodes = useMemo(() => new Set(certGroups.map(g => g.code)), [certGroups]);
   const normalizedQuery = query.trim().toLowerCase();
 
   const matchesSearch = (code: string, title: string, providerLabel: string) =>
@@ -161,21 +202,20 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
     || title.toLowerCase().includes(normalizedQuery)
     || providerLabel.toLowerCase().includes(normalizedQuery);
 
-  const visibleActive = useMemo(() => activeCourses.filter(c => {
-    const meta = ACTIVE_META[c.id];
-    const providerLabel = meta ? PROVIDERS[meta.provider].label : '';
-    return (filter === 'all' || meta?.provider === filter)
-      && (tier === 'all' || meta?.tier === tier)
-      && matchesSearch(c.code, c.title, providerLabel);
-  }), [activeCourses, filter, tier, normalizedQuery]);
+  const visibleGroups = useMemo(() => certGroups.filter(g => {
+    const providerLabel = PROVIDERS[g.provider].label;
+    return (filter === 'all' || g.provider === filter)
+      && (tier === 'all' || g.tier === tier)
+      && matchesSearch(g.code, g.title, providerLabel);
+  }), [certGroups, filter, tier, normalizedQuery]);
 
   const visiblePlanned = useMemo(() => PLANNED_CERTS.filter(c => {
-    if (activeIds.has(c.id)) return false;
+    if (activeCodes.has(c.code)) return false;
     const providerLabel = PROVIDERS[c.provider].label;
     return (filter === 'all' || c.provider === filter)
       && (tier === 'all' || c.tier === tier)
       && matchesSearch(c.code, c.title, providerLabel);
-  }), [activeIds, filter, tier, normalizedQuery]);
+  }), [activeCodes, filter, tier, normalizedQuery]);
 
   const totalPlannedPages = Math.max(1, Math.ceil(visiblePlanned.length / PLANNED_PAGE_SIZE));
   const currentPlannedPage = Math.min(plannedPage, totalPlannedPages);
@@ -184,8 +224,62 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
     currentPlannedPage * PLANNED_PAGE_SIZE,
   );
 
+  const openGroup = openCertCode ? certGroups.find(g => g.code === openCertCode) : undefined;
+
+  if (openGroup) {
+    const totalQuestions = openGroup.sets.reduce((sum, s) => sum + s.count, 0);
+    return (
+      <section aria-labelledby="course-catalog-title" className="course-catalog">
+        <div className="cert-detail-header">
+          <button type="button" className="secondary" onClick={() => setOpenCertCode(null)}>
+            ← All certifications
+          </button>
+          <div className="cert-detail-title">
+            <img className="course-badge-img" src={openGroup.badge} alt="" width={48} height={48} decoding="async" />
+            <div>
+              <h1 id="course-catalog-title">{openGroup.code} — {openGroup.title}</h1>
+              <p className="course-details">
+                {PROVIDERS[openGroup.provider].label} · {openGroup.tier} · {openGroup.sets.length} practice sets · {totalQuestions} questions
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {active && <p>Finish the current attempt to switch courses.</p>}
+
+        <ul className="course-grid">
+          {openGroup.sets.map(set => {
+            const isSelected = set.config.id === selected;
+            return (
+              <li className={isSelected ? 'course-selected' : undefined} key={set.config.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(set.config.id)}
+                  disabled={active && !isSelected}
+                >
+                  <span className="course-card-top">
+                    <img className="course-badge-img" src={openGroup.badge} alt="" width={36} height={36} decoding="async" />
+                    <span className="course-meta-tags">
+                      <span className="course-code">{openGroup.code}</span>
+                      <span className={`course-tier tier-${openGroup.tier.toLowerCase()}`}>{openGroup.tier}</span>
+                    </span>
+                  </span>
+                  <strong>{set.setLabel}</strong>
+                  <span className="course-details">{set.count} questions · {set.minutes} min</span>
+                  <span className="course-link">
+                    {active && isSelected ? 'View current attempt' : isSelected ? 'Selected — View details' : 'Select practice set'} <span aria-hidden="true">→</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  }
+
   const visibleActiveProviders = filter === 'all'
-    ? (Object.keys(PROVIDERS) as ProviderId[]).filter(pid => visibleActive.some(c => ACTIVE_META[c.id]?.provider === pid))
+    ? (Object.keys(PROVIDERS) as ProviderId[]).filter(pid => visibleGroups.some(g => g.provider === pid))
     : [filter];
 
   return <section aria-labelledby="course-catalog-title" className="course-catalog">
@@ -233,39 +327,56 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
 
     {active && <p>Finish the current attempt to switch courses.</p>}
 
-    {visibleActive.length === 0 && visiblePlanned.length === 0 && (
+    {visibleGroups.length === 0 && visiblePlanned.length === 0 && (
       <p className="empty-state" role="status">No certifications match your current filter.</p>
     )}
 
     {visibleActiveProviders.map(pid => {
       const meta = PROVIDERS[pid];
-      const groupActive = visibleActive.filter(c => ACTIVE_META[c.id]?.provider === pid);
-      if (groupActive.length === 0) return null;
+      const groupList = visibleGroups.filter(g => g.provider === pid);
+      if (groupList.length === 0) return null;
 
       return <div key={pid} className="provider-section">
         <h2 className="provider-heading">
           <img src={meta.logo} alt="" width={22} height={22} decoding="async" />
           <span>{meta.label}</span>
-          <span className="provider-count">{groupActive.length} ready</span>
+          <span className="provider-count">{groupList.length} certification{groupList.length === 1 ? '' : 's'}</span>
         </h2>
 
         <ul className="course-grid">
-          {groupActive.map(course => {
-            const plan = examPlan(course, banks[course.id]);
-            const cert = ACTIVE_META[course.id];
-            const badgeSrc = cert?.badge ?? meta.logo;
-            return <li className={course.id === selected ? 'course-selected' : undefined} key={course.id}>
-              <button type="button" onClick={() => onSelect(course.id)} disabled={active && selected !== course.id}>
+          {groupList.map(group => {
+            const isSelected = group.sets.some(s => s.config.id === selected);
+            const totalQuestions = group.sets.reduce((sum, s) => sum + s.count, 0);
+            const hasMultiple = group.sets.length > 1;
+            return <li className={isSelected ? 'course-selected' : undefined} key={group.code}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (hasMultiple) setOpenCertCode(group.code);
+                  else onSelect(group.sets[0].config.id);
+                }}
+                disabled={active && !isSelected}
+              >
                 <span className="course-card-top">
-                  <img className="course-badge-img" src={badgeSrc} alt="" width={44} height={44} loading="lazy" decoding="async" />
+                  <img className="course-badge-img" src={group.badge} alt="" width={44} height={44} loading="lazy" decoding="async" />
                   <span className="course-meta-tags">
-                    <span className="course-code">{course.code}</span>
-                    {cert && <span className={`course-tier tier-${cert.tier.toLowerCase()}`}>{cert.tier}</span>}
+                    <span className="course-code">{group.code}</span>
+                    <span className={`course-tier tier-${group.tier.toLowerCase()}`}>{group.tier}</span>
                   </span>
                 </span>
-                <strong>{course.title}</strong>
-                <span className="course-details">{plan.count} questions · {plan.minutes} min</span>
-                <span className="course-link">{active && course.id === selected ? 'View current attempt' : 'View practice details'} <span aria-hidden="true">→</span></span>
+                <strong>{group.title}</strong>
+                <span className="course-details">
+                  {hasMultiple
+                    ? `${group.sets.length} practice sets · ${totalQuestions} questions`
+                    : `${group.sets[0].count} questions · ${group.sets[0].minutes} min`}
+                </span>
+                <span className="course-link">
+                  {active && isSelected
+                    ? 'View current attempt'
+                    : hasMultiple
+                      ? `Choose practice set (${group.sets.length})`
+                      : 'View practice details'} <span aria-hidden="true">→</span>
+                </span>
               </button>
             </li>;
           })}
