@@ -76,22 +76,45 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
   const { local } = usePracticeStorage();
   const lastTest = readLastSystemTest(local);
   const [expanded, setExpanded] = useState(false);
+  const [details, setDetails] = useState(() => /^\/exam-details\/?$/.test(location.pathname));
   const detailsHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    function sync() { setDetails(/^\/exam-details\/?$/.test(location.pathname)); }
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  useEffect(() => {
+    if (details) { window.scrollTo(0, 0); detailsHeading.current?.focus({ preventScroll: true }); }
+  }, [details]);
+  function openDetails(id: string) {
+    if (!active) onSelect(id);
+    if (!details) history.pushState(null, '', '/exam-details');
+    setDetails(true);
+  }
+  function openCatalog() {
+    if (!details) return;
+    history.pushState(null, '', '/');
+    setDetails(false);
+    window.scrollTo(0, 0);
+  }
   const active = snapshot?.status === 'active';
   return <div className="dashboard min-h-dvh flex flex-col">
-    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span className="brand-caption">{t('app.portal')}</span></header>
-    <div className="portal-bar" />
     <div className="portal-layout flex flex-1">
       <nav className={`sidebar ${expanded ? 'expanded' : ''}`} aria-label="Portal navigation">
         <button aria-label={t('dash.nav')} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>
         <a href="/profile" aria-label={t('dash.candidate')}><Icon name="user" />{expanded && <span>{t('dash.candidate')}</span>}</a>
-        <button className="selected" aria-current="page" aria-label={t('dash.examDetails')} onClick={() => setInfo(false)}><Icon name="grid" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
+        <button className={details ? undefined : "selected"} aria-current={details ? undefined : "page"} aria-label={t('common.backToCourses')} onClick={openCatalog}><Icon name="grid" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
         <button onClick={onHistory} aria-label={t('dash.history')}><Icon name="clock" />{expanded && <span>{t('dash.history')}</span>}</button>
         <button onClick={() => setInfo(true)} aria-label={t('dash.help')}><Icon name="help" />{expanded && <span>{t('dash.help')}</span>}</button>
       </nav>
       <main className="portal-main flex-1 min-w-0">
         <div className="portal-content">
-          <CourseCatalog banks={banks} selected={config.id} active={active} onSelect={id => { if (!active) onSelect(id); detailsHeading.current?.focus(); detailsHeading.current?.scrollIntoView({ block: 'start' }); }} />
+          <div hidden={details}>
+            {active && <button className="primary" onClick={onBegin}>{t('dash.resumeExam')}</button>}
+            <CourseCatalog banks={banks} selected={config.id} active={active} onSelect={openDetails} />
+          </div>
+          {details && <div className="exam-details-page">
+          <button className="text-link" onClick={openCatalog}>{t('common.backToCourses')}</button>
           <h2 className="course-exam-heading" ref={detailsHeading} tabIndex={-1}>{t('dash.onlineExamDetails')}</h2>
           <div className="system-banner">{t('dash.systemBannerBefore')}<button className="text-link" onClick={onSystemTest}>{t('dash.systemBannerLink')}</button>{t('dash.systemBannerAfter')}</div>
           {lastTest && <p className={`dashboard-system-result ${lastTest.passed ? 'pass' : 'fail'}`}>{t('dash.systemTestResult', { status: lastTest.passed ? t('dash.systemPassed') : t('dash.systemFailed') })} <time dateTime={lastTest.date}>{new Date(lastTest.date).toLocaleString()}</time></p>}
@@ -113,6 +136,7 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
             </div>
           </section>
           <PracticeSettingsPanel /><section className="policies-panel"><h2>{t('dash.policiesTitle')}</h2><p>{t('dash.policiesP1', { count: plan.count, minutes: plan.minutes })}</p><p>{t('dash.policiesP2')}</p><details><summary>{t('dash.aboutTitle')}</summary><p>{t('dash.aboutText')}</p></details></section>
+          </div>}
         </div>
       </main>
     </div>

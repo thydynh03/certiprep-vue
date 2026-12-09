@@ -7,7 +7,7 @@ test.use({ baseURL: 'http://127.0.0.1:4174' });
 test.beforeEach(async ({ page }) => { await mockCloudflare(page); });
 
 async function openTest(page: Page) {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByRole('button', { name: 'run the system test', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Test your system' })).toBeVisible();
 }

@@ -3,7 +3,7 @@ import { chooseAnswer, expect, test } from './browser-fixtures';
 test('test center check-in → exam with noteboard → report → history', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByLabel('Exam', { exact: true }).selectOption('clf-c02');
   await expect(page.getByRole('note')).toContainText('time is scaled proportionally');
   await page.getByLabel('Delivery', { exact: true }).selectOption('center');

@@ -11,26 +11,26 @@ async function expectNoSeriousViolations(page: Page, name: string) {
 
 test('dashboard has no serious accessibility violations', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Practice courses' })).toBeVisible();
   await expectNoSeriousViolations(page, 'dashboard');
 });
 
 test('system test has no serious accessibility violations', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByRole('button', { name: 'run the system test', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Test your system' })).toBeVisible();
   await expectNoSeriousViolations(page, 'system test');
 });
 
 test('check-in step 1 has no serious accessibility violations', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Admission and privacy policies' })).toBeVisible();
   await expectNoSeriousViolations(page, 'check-in step 1');
 });
 
 test('exam question, review and report have no serious accessibility violations', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByLabel('Exam', { exact: true }).selectOption('demo');
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept').check();
@@ -53,7 +53,7 @@ test('exam question, review and report have no serious accessibility violations'
 });
 
 test('settings reset asks for confirmation and clears saved data', async ({ page, candidate }) => {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
   const key = candidate.storageKey('certiprep.delivery');
   await page.evaluate(key => localStorage.setItem(key, 'center'), key);

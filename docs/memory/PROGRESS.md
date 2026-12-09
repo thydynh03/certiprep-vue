@@ -1,5 +1,10 @@
 # Progress
 
+## Candidate workspace layout
+
+- Combined the account controls and brand into one header, kept the navigation visible on scroll, and adjusted dark mode contrast for catalog cards, filters and links.
+- Moved exam setup to /exam-details and added browser coverage for direct navigation, returning to the catalog and 320px layout.
+
 ## Cloudflare issue audit (2026-12-09)
 
 - Confirmed the public Pages health endpoint reports D1. Assigned GitHub issues #2 through #20 to the repository account.

@@ -5,7 +5,7 @@ import type { Question } from '../src/exam';
 const questions=demo as Question[];
 test('advanced demo, keyboard move, tools, case lock and score report',async({page,candidate})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByLabel('Exam',{exact:true}).selectOption('demo');
   await expect(page.getByText('Exam Length: 30 minutes',{exact:false})).toBeVisible();
   await page.getByRole('button',{name:'Begin Exam',exact:true}).click();

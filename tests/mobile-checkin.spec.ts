@@ -9,7 +9,7 @@ for (const { idType, runtime, baseURL } of [
   test.use({ baseURL: appURL });
 
   test(`mobile ${idType} photos reach desktop Final Steps`, async ({ page, browser, candidate }) => {
-    await page.goto('/');
+    await page.goto('/exam-details');
     await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
     await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({ version: 1, step: 4, code: '123-456-789', idType: 'passport', photos: {} })), candidate.storageKey(CHECKIN_KEY));
     await page.reload();
@@ -46,7 +46,7 @@ for (const { idType, runtime, baseURL } of [
   });
 });
 test('file fallback downsizes portrait photos without camera access', async ({ page, browser, candidate }) => {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
   await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({ version: 1, step: 4, code: '123-456-789', idType: 'passport', photos: {} })), candidate.storageKey(CHECKIN_KEY));
   await page.reload();

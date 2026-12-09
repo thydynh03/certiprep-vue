@@ -1,7 +1,7 @@
 import { expect, expectExamQuestion, test } from './browser-fixtures';
 
 test('skip system test, local camera, text highlights, zoom, and movable chat', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByRole('button', { name: 'run the system test', exact: true }).click();
   await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
   const begin = page.getByRole('button', { name: 'Accept and Begin Exam' });

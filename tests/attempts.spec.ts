@@ -4,7 +4,7 @@ import type { HistoryEntry } from '../src/history';
 import { candidatePassword, chooseAnswer, expect, expectExamQuestion, openPracticeAgreement, readActiveAttempt, registerCandidate, test } from './browser-fixtures';
 
 async function startDemo(page: Page) {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByLabel('Exam', { exact: true }).selectOption('demo');
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept').check();
@@ -25,7 +25,7 @@ const flag = (page: Page) => page.getByRole('button', { name: 'Flag for Review',
 const answer = (page: Page) => page.getByRole('radio').first();
 
 test('the tutorial is untimed and creates no exam attempt until the agreement is accepted', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await openPracticeAgreement(page);
   const begin = page.getByRole('button', { name: 'Accept and Begin Exam' });
   await expect(begin).toBeDisabled();
@@ -110,7 +110,7 @@ test('browser history is imported only after confirmation and keeps its original
     domains: { 'Cloud Concepts': { total: 5, correct: 3 } },
   };
   const source = JSON.stringify({ version: 1, entries: [history] });
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.evaluate(({ key, source }) => localStorage.setItem(key, source), { key: HISTORY_KEY, source });
   await page.getByRole('button', { name: 'Practice history' }).click();
   const origin = new URL(page.url()).origin;
