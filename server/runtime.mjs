@@ -378,7 +378,7 @@ export async function createRuntime(options = {}) {
         json(res, 200, { status: 'ok' });
         return;
       }
-      const spa = pathname === '/' || /^\/m\/[a-zA-Z0-9-]{16,80}\/?$/.test(pathname);
+      const spa = pathname === '/' || /^\/(profile|history|exam-details)\/?$/.test(pathname) || /^\/m\/[a-zA-Z0-9-]{16,80}\/?$/.test(pathname);
       const key = spa ? '/index.html' : decodeURIComponent(pathname);
       const file = resolve(dist, `.${key}`);
       if (!file.startsWith(`${dist}${sep}`) || !types[extname(file)]) { res.writeHead(404).end(); return; }

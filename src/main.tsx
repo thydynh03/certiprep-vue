@@ -51,7 +51,7 @@ root.render(<React.StrictMode>
     <ThemeProvider>
       {mobile
         ? <ErrorBoundary><Suspense fallback={loading}><MobileCheckIn session={mobile[1]} /></Suspense></ErrorBoundary>
-        : isHome || isAdmin || /^\/(profile|history)\/?$/.test(location.pathname)
+        : isHome || isAdmin || /^\/(profile|history|exam-details)\/?$/.test(location.pathname)
           ? <AccountPortal initialAdmin={isAdmin}>{(user, turnstileSiteKey) => <SignedInPractice key={user.id} user={user} turnstileSiteKey={turnstileSiteKey} />}</AccountPortal>
           : <ErrorBoundary><Suspense fallback={loading}><NotFoundPage path={location.pathname} /></Suspense></ErrorBoundary>}
     </ThemeProvider>

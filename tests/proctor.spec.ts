@@ -6,7 +6,7 @@ test.use({ baseURL: 'http://127.0.0.1:4174' });
 test.beforeEach(async ({ page }) => { await installMediaFixture(page); });
 
 async function queue(page: Page, scenario: string, key: string) {
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByLabel('Greeter scenario').selectOption(scenario);
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
   await page.evaluate(key => { const photos = Object.fromEntries(['headshot', 'id-front', 'front', 'back', 'left', 'right'].map(k => [k, 'data:image/jpeg;base64,AA=='])); sessionStorage.setItem(key, JSON.stringify({ version: 1, step: 11, code: '123-456-789', idType: 'passport', photos, queueEnd: Date.now() + 60000 })); }, key);
@@ -39,7 +39,7 @@ test('room scan gates approval on checklist and countdown', async ({ page, candi
 });
 for (const strict of [false, true]) test(`exam warnings strict=${strict}`, async ({ page }) => {
   await isolateProctorSignals(page);
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByLabel('Proctor message frequency').selectOption('normal');
   if (strict) await page.getByLabel('Proctoring monitor').selectOption('strict');
   await openPracticeAgreement(page);

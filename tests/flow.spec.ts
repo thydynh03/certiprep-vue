@@ -9,7 +9,7 @@ test('dashboard → NDA → all 65 questions → review → double confirmation 
   test.setTimeout(60_000);
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/exam-details');
   await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
   await page.screenshot({ path: 'test-results/dashboard.png', fullPage: true });
   await openPracticeAgreement(page);
@@ -71,7 +71,7 @@ test('dashboard → NDA → all 65 questions → review → double confirmation 
 
 test('multi-select limit, partial answers, incorrect report and server-owned deadline', async ({ page, context }) => {
   const multi = demo[1];
-  await page.goto('/');
+  await page.goto('/exam-details');
   await page.getByLabel('Exam', { exact: true }).selectOption('demo');
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept').check();
@@ -109,7 +109,7 @@ test('multi-select limit, partial answers, incorrect report and server-owned dea
 
 test('narrow viewport stays within the screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/exam-details');
   await expect(page.getByRole('button', { name: 'Begin Exam', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/dashboard-mobile.png', fullPage: true });

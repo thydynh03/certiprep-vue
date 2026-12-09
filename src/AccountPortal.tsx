@@ -253,12 +253,15 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   if (session.status === 'ready' && session.user) return <div className="account-workspace" key={session.user.id}>
     {locked && <PracticeLockDialog pending={pendingLock === candidateId} />}
     <NetworkBanner onRetry={() => { void refresh(false); }} />
-    <div className="account-session-bar" aria-label="Account actions" role="region">
-      <a className="account-profile-link" href="/profile">{session.user.displayName}</a>
-      <GlobalControls />
-      {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => setShowAdmin(true)}>{t('auth.adminDashboard')}</button>}
-      <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>
-    </div>
+    <header className="account-session-bar" aria-label="Account actions">
+      <a className="workspace-brand" href="/">{t('app.brand')}</a>
+      <div className="workspace-actions">
+        <a className="account-profile-link" href="/profile">{session.user.displayName}</a>
+        <GlobalControls />
+        {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => setShowAdmin(true)}>{t('auth.adminDashboard')}</button>}
+        <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>
+      </div>
+    </header>
     {signOutError && <p role="alert" className="account-session-error">{signOutError}</p>}
     {initialAdmin && session.user.role !== 'admin'
       ? <main className="account-main">

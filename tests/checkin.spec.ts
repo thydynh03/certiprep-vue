@@ -15,7 +15,7 @@ async function stopped(page: Page) {
   await expect.poll(() => page.evaluate(() => (window as unknown as { capturedTracks: MediaStreamTrack[] }).capturedTracks.every(t => t.readyState === 'ended'))).toBe(true);
 }
 async function begin(page: Page, recentPassKey?: string) {
-  await page.goto('/');
+  await page.goto('/exam-details');
   if (recentPassKey) await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ passed: true, date: new Date().toISOString(), checks: {} })), recentPassKey);
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Admission and privacy policies' })).toBeVisible();
