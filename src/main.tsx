@@ -4,7 +4,7 @@ import AccountPortal from './AccountPortal';
 import ErrorBoundary from './ErrorBoundary';
 import { createPracticeStorage, PracticeStorageContext } from './account-storage';
 import type { AccountUser } from './account-client';
-import { I18nProvider } from './i18n';
+import { I18nProvider, useI18n } from './i18n';
 import { ThemeProvider } from './theme';
 import './styles.css';
 
@@ -12,7 +12,11 @@ const MobileCheckIn = lazy(() => import('./MobileCheckIn'));
 const NotFoundPage = lazy(() => import('./NotFoundPage'));
 const App = lazy(() => import('./App'));
 const root = ReactDOM.createRoot(document.getElementById('root')!);
-const loading = <main className="report-content" role="status"><h1>Loading practice exam…</h1></main>;
+function LoadingWorkspace() {
+  const { t } = useI18n();
+  return <div className="workspace-page"><main className="report-content" role="status">{t('history.loading')}</main><footer className="portal-footer">{t('app.disclaimer')}</footer></div>;
+}
+const loading = <LoadingWorkspace />;
 function SignedInPractice({ user, turnstileSiteKey }: { user: AccountUser; turnstileSiteKey?: string }) {
   const storage = useMemo(() => createPracticeStorage(user.id), [user.id]);
 

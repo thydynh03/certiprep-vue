@@ -390,7 +390,8 @@ export async function createRuntime(options = {}) {
         return;
       }
       const spa = pathname === '/' || /^\/(login|register|courses\/[A-Z0-9-]{1,24}|profile|history|exam-details|checkin|test-center|system-test|exam(?:\/(?:agreement|tutorial|review|revoked))?|report\/[a-zA-Z0-9-]{1,80}|admin-cert(?:\/(?:exams|users|activity|audit))?)\/?$/.test(pathname) || /^\/m\/[a-zA-Z0-9-]{16,80}\/?$/.test(pathname);
-      const key = spa ? '/index.html' : decodeURIComponent(pathname);
+      const unknownPage = !spa && !extname(pathname) && req.headers.accept?.includes('text/html');
+      const key = spa || unknownPage ? '/index.html' : decodeURIComponent(pathname);
       const file = resolve(dist, `.${key}`);
       if (!file.startsWith(`${dist}${sep}`) || !types[extname(file)]) { res.writeHead(404).end(); return; }
       const info = await stat(file).catch(error => {
@@ -398,7 +399,7 @@ export async function createRuntime(options = {}) {
         throw error;
       });
       if (!info?.isFile()) { res.writeHead(404).end(); return; }
-      res.writeHead(200, {
+      res.writeHead(unknownPage ? 404 : 200, {
         'Content-Type': types[extname(file)], 'Content-Length': info.size,
         'Cache-Control': pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
       });

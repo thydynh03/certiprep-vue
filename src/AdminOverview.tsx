@@ -181,7 +181,7 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
 
       {filteredUsers.length > 0 && (
         <div className="admin-table-scroll" style={{ marginTop: '14px' }}>
-          <table className="admin-table">
+          <table className="admin-table admin-presence-table" role="table">
             <caption className="sr-only">Tracked user activity, IP addresses, and regions</caption>
             <thead>
               <tr>
@@ -201,16 +201,16 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
                     <strong>{u.displayName || u.email}</strong>
                     <div className="admin-subtext">{u.email} · {u.role}</div>
                   </th>
-                  <td>
+                  <td data-label={t('admin.colStatus')}>
                     <span className={`presence-badge ${u.online ? 'online' : 'offline'}`}>
                       {u.online ? t('admin.statusOnline') : t('admin.statusOffline')}
                     </span>
                   </td>
-                  <td><code>{u.ip || '—'}</code></td>
-                  <td>{[u.city, u.region, u.country].filter(Boolean).join(', ') || '—'}</td>
-                  <td><code>{u.deviceId ? u.deviceId.slice(0, 8) : '—'}</code></td>
-                  <td><code>{u.lastAction || '—'}</code></td>
-                  <td>{u.lastSeen ? new Date(u.lastSeen).toLocaleString([], { timeStyle: 'short', dateStyle: 'short' }) : '—'}</td>
+                  <td data-label={t('admin.colIp')}><code>{u.ip || '—'}</code></td>
+                  <td data-label={t('admin.colRegion')}>{[u.city, u.region, u.country].filter(Boolean).join(', ') || '—'}</td>
+                  <td data-label={t('admin.colDevice')}><code>{u.deviceId ? u.deviceId.slice(0, 8) : '—'}</code></td>
+                  <td data-label={t('admin.colLastAction')}><code>{u.lastAction || '—'}</code></td>
+                  <td data-label={t('admin.colLastSeen')}>{u.lastSeen ? new Date(u.lastSeen).toLocaleString([], { timeStyle: 'short', dateStyle: 'short' }) : '—'}</td>
                 </tr>
               ))}
             </tbody>

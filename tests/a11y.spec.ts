@@ -64,7 +64,7 @@ test('settings reset asks for confirmation and clears saved data', async ({ page
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: 'Reset all practice data' }).click();
   await dialog.getByRole('button', { name: 'Yes, reset everything' }).click();
-  await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Practice courses' })).toBeVisible();
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBeNull();
 });
 

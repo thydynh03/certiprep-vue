@@ -48,7 +48,8 @@ test('test center check-in → exam with noteboard → report → history', asyn
   await page.getByRole('button', { name: 'Close noteboard' }).click();
   await chooseAnswer(page.locator('input[type="radio"], input[type="checkbox"]').first());
 
-  await page.getByRole('button', { name: 'End Exam' }).click();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await page.getByRole('button', { name: 'End Review' }).click();
   await page.getByRole('button', { name: 'Continue to Submit' }).click();
   await page.getByRole('button', { name: 'Submit Exam' }).click();
   await expect(page.getByRole('heading', { name: 'Performance by domain' })).toBeVisible();

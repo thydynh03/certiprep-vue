@@ -28,6 +28,7 @@ export default function NotFoundPage({ path }: { path: string }) {
           </a>
         </section>
       </main>
+      <footer className="portal-footer">{t('app.disclaimer')}</footer>
     </div>
   );
 }

@@ -177,4 +177,11 @@ test('admin sidebar remains visible and presence table paginates in dark mode', 
   await expect(rows).toHaveCount(1);
   await page.evaluate(() => window.scrollTo(0, 500));
   await expect.poll(async () => Math.abs(Math.round((await page.locator('.admin-sidebar').boundingBox())!.y))).toBe(0);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(rows.first()).toHaveCSS('display', 'grid');
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const kpis = page.locator('.ops-kpis > div');
+  await expect(kpis).toHaveCount(5);
+  expect((await kpis.last().boundingBox())!.width).toBeGreaterThan((await kpis.first().boundingBox())!.width);
+
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Miniflare } from 'miniflare';
+import { createLocalMiniflare } from '../scripts/miniflare-local.mjs';
 import { openEdgeAccounts } from '../edge/accounts.mjs';
 import { openEdgeAdministration, readEdgeAdminMetrics } from '../edge/admin.mjs';
 import { openAccounts } from '../server/accounts.mjs';
@@ -11,7 +11,7 @@ const profile = (email, displayName) => ({ email, displayName, password: fixture
 const fixtureSecurity = { rateLimit: async () => {}, runHash: work => work() };
 
 test('D1 accounts preserve existing passwords and atomically revoke sessions with administrator changes', async t => {
-  const runtime = new Miniflare({
+  const runtime = createLocalMiniflare({
     modules: true, script: 'export default { fetch() { return new Response(null); } }',
     d1Databases: { DB: 'certiprep-edge-accounts-fixture' },
   });

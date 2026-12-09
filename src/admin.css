@@ -102,8 +102,8 @@ body:has(.admin-dashboard) { min-width: 0; }
   .admin-sidebar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 10px 12px; }
   .admin-brand { padding: 0 2px; font-size: 1rem; }
   .admin-brand img { width: 27px; height: 27px; }
-  .admin-nav { grid-column: 1 / -1; grid-row: 2; grid-auto-flow: column; grid-auto-columns: 1fr; }
-  .admin-nav button { text-align: center; padding: 7px 2px; font-size: .77rem; }
+  .admin-nav { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 4px; }
+  .admin-nav button { flex: 1 0 auto; text-align: center; padding: 7px 8px; font-size: .77rem; }
   .admin-return { margin-top: 0; padding: 6px; font-size: .75rem; }
   .admin-table-scroll { padding-bottom: 5px; }
   .admin-table td, .admin-table th { padding: 9px; overflow-wrap: anywhere; }
@@ -115,13 +115,13 @@ body:has(.admin-dashboard) { min-width: 0; }
   .admin-metrics > div { padding: 11px; }
   .admin-bars { height: 106px; }
   .admin-runtime > div { flex-wrap: wrap; }
-  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table) { display: block; }
-  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table) tbody { display: grid; gap: 8px; }
-  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table) tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 12px; border: 1px solid #d4e1dc; border-radius: 9px; }
-  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table) tbody :is(td, th) { min-width: 0; padding: 0; border: 0; }
-  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table) td[data-label]::before { display: block; content: attr(data-label); color: #49616b; font-size: .75rem; font-weight: 600; }
-  :is(.admin-users-table, .admin-attempts-table) th[scope='row'], .admin-audit-table td:is([data-label='Trace ID'], [data-label='Event']) { grid-column: 1 / -1; }
+  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) { display: block; }
+  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) tbody { display: grid; gap: 8px; }
+  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 12px; border: 1px solid var(--admin-border); border-radius: 9px; }
+  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) tbody :is(td, th) { min-width: 0; padding: 0; border: 0; }
+  :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) td[data-label]::before { display: block; content: attr(data-label); color: var(--admin-muted); font-size: .75rem; font-weight: 600; }
+  :is(.admin-users-table, .admin-attempts-table, .admin-presence-table) th[scope='row'], .admin-audit-table td:is([data-label='Trace ID'], [data-label='Event']) { grid-column: 1 / -1; }
   .admin-users-table td:last-child { align-self: end; }
   .admin-users-table td:last-child button { min-height: 36px; }
 }
@@ -162,3 +162,10 @@ body:has(.admin-dashboard) { min-width: 0; }
 }
 :root[data-theme="dark"] .ops-overview .ops-actions button.primary:hover:not(:disabled) { background: #a3eddd; }
 :root[data-theme="dark"] .ops-overview .ops-actions button.secondary:hover:not(:disabled) { background: var(--dark-panel-raised); }
+
+.account-workspace > .admin-dashboard { flex: 1; display: flex; flex-direction: column; }
+.admin-dashboard > .admin-layout { flex: 1; min-height: 0; }
+:root[data-theme="dark"] .admin-dashboard .ops-kpis > div[data-tone="warning"] { background: #392b19; border-color: #ae8245; }
+:root[data-theme="dark"] .admin-dashboard .ops-kpis > div[data-tone="warning"] > dd:first-of-type { color: #ffdb99; }
+:root[data-theme="dark"] .admin-dashboard .ops-kpis > div[data-tone="error"] { background: #41252c; border-color: #a76170; }
+:root[data-theme="dark"] .admin-dashboard .ops-kpis > div[data-tone="error"] > dd:first-of-type { color: #ffb9b9; }

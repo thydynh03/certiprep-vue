@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { Miniflare } from 'miniflare';
+import { createLocalMiniflare } from '../scripts/miniflare-local.mjs';
 import { openEdgeAdministration } from '../edge/admin.mjs';
 import { applyEdgeMigrations, openEdgeLocal } from '../scripts/edge-local.mjs';
 import { sessionDigest } from '../server/account-domain.mjs';
@@ -10,7 +10,7 @@ const insertUser = `INSERT INTO users(id,email,display_name,password_hash,role,s
   VALUES (?, ?, ?, 'fixture', ?, ?, ?)`;
 
 test('D1 admin migration indexes existing and new names and keeps filtered cursors stable', async t => {
-  const runtime = new Miniflare({ modules: true, script: 'export default { fetch() { return new Response(null); } }',
+  const runtime = createLocalMiniflare({ modules: true, script: 'export default { fetch() { return new Response(null); } }',
     d1Databases: { DB: 'edge-admin-migration-fixture' } });
   t.after(() => runtime.dispose());
   const db = await runtime.getD1Database('DB');
