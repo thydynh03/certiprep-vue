@@ -67,6 +67,8 @@ export async function importHistory(entries: HistoryEntry[]) {
   return result;
 }
 
+export const requestExamQuota = (note?: string) => accountRequest<{ requested: boolean }>('/api/attempts/quota-request', { body: { note } });
+
 export const startExam = (body: { examId: string; delivery: Delivery; agreement: boolean; strict: boolean; checkinMs?: number }) => accountRequest<ExamSnapshot>('/api/attempts', { body });
 const pathFor = (id: string) => `/api/attempts/${encodeURIComponent(id)}`;
 export const getAttempt = (id: string, signal?: AbortSignal) => accountRequest<ExamSnapshot>(pathFor(id), { signal });

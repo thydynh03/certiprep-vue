@@ -249,7 +249,26 @@ export function openEdgeAdministration(db, { now = Date.now } = {}) {
     return attemptView(row, now());
   }
 
-  return { overview, promoteLocal, record, update, listAttempts, getAttempt };
+  async function grantQuota(actorId, targetId, amount = 10, traceId) {
+    const cleanAmount = Number(amount);
+    if (!Number.isInteger(cleanAmount) || cleanAmount < 1 || cleanAmount > 50) {
+      throw adminError(400, 'Provide an attempt grant between 1 and 50.', 'invalid_quota_grant');
+    }
+    const [actorRows, targetRows] = await db.batch([readUser(actorId), readUser(targetId)]);
+    if (!isActiveAdmin(actorRows.results[0])) {
+      await record({ actorId, targetId, traceId, action: 'admin.quota_granted', outcome: 'denied' });
+      throw adminError(403, 'Administrator access required.', 'admin_required');
+    }
+    const target = targetRows.results[0];
+    if (!target) throw adminError(404, 'Account not found.', 'account_not_found');
+    await record({
+      actorId, targetId, traceId, action: 'admin.quota_granted', outcome: 'success',
+      detail: { amount: cleanAmount },
+    });
+    return { userId: targetId, granted: cleanAmount };
+  }
+
+  return { overview, promoteLocal, record, update, grantQuota, listAttempts, getAttempt };
 }
 
 export async function readEdgeAdminMetrics(db, now = Date.now) {

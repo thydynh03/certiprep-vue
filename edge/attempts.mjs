@@ -33,6 +33,8 @@ const activeAttempt = "SELECT * FROM attempts WHERE user_id = ? AND status = 'ac
 const ownedAttempt = 'SELECT * FROM attempts WHERE user_id = ? AND id = ?';
 const activeOwner = "EXISTS (SELECT 1 FROM users WHERE id = ? AND status = 'active')";
 const signIn = () => Object.assign(new Error('Sign in to continue.'), { status: 401 });
+export const DAILY_ATTEMPT_LIMIT = 10;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function openEdgeAttempts(db, { now = Date.now } = {}) {
   const prepare = (sql, ...params) => db.prepare(sql).bind(...params);
@@ -105,6 +107,23 @@ export function openEdgeAttempts(db, { now = Date.now } = {}) {
       const { row, stamp } = await freshRead(activeAttempt, [user.id], traceId);
       if (row?.status === 'active') return project(row, stamp);
 
+      if (user.role !== 'admin') {
+        const since = stamp - DAY_MS;
+        const quota = await prepare(`
+          SELECT
+            (SELECT COUNT(*) FROM attempts WHERE user_id = ? AND CAST(json_extract(state_json, '$.startedAt') AS INTEGER) >= ?) AS used,
+            (SELECT COALESCE(SUM(CAST(json_extract(detail_json, '$.amount') AS INTEGER)), 0) FROM audit_log WHERE target_id = ? AND action = 'admin.quota_granted' AND outcome = 'success' AND at >= ?) AS bonus
+        `, user.id, since, user.id, since).first();
+        const used = Number(quota?.used ?? 0);
+        const allowed = DAILY_ATTEMPT_LIMIT + Math.max(0, Number(quota?.bonus ?? 0));
+        if (used >= allowed) {
+          throw Object.assign(
+            new Error(`Daily limit of ${allowed} exam attempts reached. Request additional attempts from an administrator.`),
+            { status: 429, code: 'daily_limit_reached' },
+          );
+        }
+      }
+
       const attempt = newAttempt(user, bank, stamp, input);
       const id = crypto.randomUUID();
       const strict = attempt.delivery === 'onvue' && input.strict === true ? 1 : 0;
@@ -153,6 +172,20 @@ export function openEdgeAttempts(db, { now = Date.now } = {}) {
       ]);
       if (!owner.results.length) throw signIn();
       return { imported: imported.meta.changes };
+    },
+    async requestQuota(userId, note = '', traceId) {
+      await requireActiveOwner(userId);
+      const cleanNote = typeof note === 'string' ? note.trim().slice(0, 200) : '';
+      await prepareAudit(db, {
+        actorId: userId,
+        targetId: userId,
+        at: now(),
+        action: 'attempt.quota_requested',
+        outcome: 'success',
+        traceId,
+        ...(cleanNote ? { detail: { note: cleanNote } } : {}),
+      }).run();
+      return { requested: true };
     },
   };
 }

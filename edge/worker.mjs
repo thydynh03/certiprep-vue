@@ -73,10 +73,26 @@ function traceFrom(request) {
   return parent && !/^0+$/.test(parent[1]) && !/^0+$/.test(parent[2]) ? parent[1] : crypto.randomUUID().replaceAll('-', '');
 }
 
+const botAgent = /\b(?:curl|wget|python-requests|httpx|aiohttp|scrapy|go-http-client|java\/|node-fetch|axios|undici|headlesschrome|phantomjs|slimerjs|postmanruntime|insomnia)\b/i;
+
+function guardApiBots(request, pathname, isolated) {
+  if (isolated || !pathname.startsWith('/api/')) return;
+  const ua = request.headers.get('User-Agent') ?? '';
+  if (!ua.trim() || botAgent.test(ua)) {
+    throw fail(403, 'Automated crawler or bot requests are not allowed.');
+  }
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+  if (request.method !== 'GET' && fetchSite && fetchSite !== 'same-origin') {
+    throw fail(403, 'Cross-site API requests are not allowed.');
+  }
+}
+
 async function dispatch(request, env, url, traceId, operations) {
   const { pathname, searchParams, origin } = url;
   const method = request.method;
   const route = `${method} ${pathname}`;
+  const isolated = env.SYNTHETIC_FIXTURE === '1' && url.hostname === '127.0.0.1';
+  guardApiBots(request, pathname, isolated);
   const requestOrigin = request.headers.get('Origin');
   if (!['GET', 'HEAD'].includes(method) && requestOrigin !== origin && !(route === 'POST /__upload' && !requestOrigin)) {
     throw fail(403, 'Request origin is not allowed.');
@@ -92,7 +108,6 @@ async function dispatch(request, env, url, traceId, operations) {
     return Response.json({ bytes: await readStream(request, 10 * 1024 * 1024) });
   }
   const cookie = cookieFor(request, url.protocol === 'https:');
-  const isolated = env.SYNTHETIC_FIXTURE === '1' && url.hostname === '127.0.0.1';
   const accounts = openEdgeAccounts(env.DB, { security: edgeSecurity(operations), ...(isolated && { registrationLimit: 250 }) });
   const administration = openEdgeAdministration(env.DB);
   const attempts = openEdgeAttempts(env.DB);
@@ -202,6 +217,11 @@ async function dispatch(request, env, url, traceId, operations) {
       if (!object) throw fail(404, 'Report was not found.');
       return new Response(object.body, { headers: { 'Content-Type': 'application/json', 'Content-Disposition': 'attachment; filename="certiprep-operations.json"' } });
     }
+    const quotaTarget = /^\/api\/admin\/users\/([a-zA-Z0-9-]{1,80})\/quota$/.exec(pathname)?.[1];
+    if (method === 'POST' && quotaTarget) {
+      const input = await readJson(request);
+      return Response.json(await administration.grantQuota(actor.id, quotaTarget, input.amount ?? 10, traceId));
+    }
     const target = /^\/api\/admin\/users\/([a-zA-Z0-9-]{1,80})$/.exec(pathname)?.[1];
     if (method === 'POST' && target) {
       const input = await readJson(request);
@@ -223,6 +243,12 @@ async function dispatch(request, env, url, traceId, operations) {
       const result = await attempts.importLegacy((await requireUser()).id, entries);
       if (result.imported) await audit('attempt.history_imported', user.id);
       return Response.json(result);
+    }
+    case 'POST /api/attempts/quota-request': {
+      const current = await requireUser();
+      if (!isolated) await edgeSecurity(operations).rateLimit(`attempt:quota-req:${current.id}`, 3);
+      const input = await readJson(request);
+      return Response.json(await attempts.requestQuota(current.id, input.note, traceId), { status: 201 });
     }
     case 'POST /api/attempts': {
       const current = await requireUser();

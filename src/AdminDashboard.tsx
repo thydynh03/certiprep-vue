@@ -346,7 +346,12 @@ export default function AdminDashboard({ onDashboard }: { onDashboard: () => voi
                 <td role="cell" data-label="Role">{user.role === 'admin' ? 'Administrator' : 'Candidate'}</td>
                 <td role="cell" data-label="Status"><span className={`admin-badge ${user.status === 'disabled' ? 'admin-badge-muted' : ''}`}>{user.status === 'active' ? 'Active' : 'Disabled'}</span></td>
                 <td role="cell" data-label="Created">{timeLabel(user.createdAt)}</td>
-                <td role="cell"><button className="text-link" onClick={() => { setNotice(''); setAccount(user); }}>Edit account</button></td>
+                <td role="cell"><button className="text-link" onClick={() => { setNotice(''); setAccount(user); }}>Edit account</button>{edgeConsole && user.role !== 'admin' && <> · <button className="text-link" onClick={() => {
+                  setNotice('');
+                  void accountRequest<{ granted: number }>(`/api/admin/users/${encodeURIComponent(user.id)}/quota`, { body: { amount: 10 } })
+                    .then(() => { setNotice(`Granted +10 daily attempts to ${user.displayName}.`); setReload(current => current + 1); })
+                    .catch(reason => setNotice(errorMessage(reason)));
+                }}>+10 attempts</button></>}</td>
               </tr>)}</tbody>
             </table></div>}
             {visibleAttempts.length > 0 && <ExamAttempts attempts={visibleAttempts} onView={setAttempt} />}

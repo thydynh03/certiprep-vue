@@ -15,7 +15,7 @@ const loadHistoryPage = () => import('./HistoryPage');
 const HistoryPage = lazy(loadHistoryPage);
 import { AccountRequestError } from './account-client';
 import type { AccountUser } from './account-client';
-import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, startExam, submitAttempt } from './attempt-client';
+import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, requestExamQuota, startExam, submitAttempt } from './attempt-client';
 import type { ExamAction, ExamSnapshot } from './attempt-client';
 import type { Delivery } from './exam';
 import PracticeSettingsPanel from './PracticeSettings';
@@ -159,6 +159,8 @@ export default function App({ user }: { user: AccountUser }) {
   const [selected, setSelected] = useState(() => { try { return local.getItem('certiprep.exam') ?? 'saa-c03'; } catch { return 'saa-c03'; } });
   const [delivery, setDelivery] = useState<Delivery>(() => { try { return local.getItem('certiprep.delivery') === 'center' ? 'center' : 'onvue'; } catch { return 'onvue'; } });
   const [notice, setNotice] = useState('');
+  const [quotaBlocked, setQuotaBlocked] = useState(false);
+  const [requestingQuota, setRequestingQuota] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -209,6 +211,7 @@ export default function App({ user }: { user: AccountUser }) {
     queueDepth.current += 1;
     setBusy(true);
     setNotice('');
+    setQuotaBlocked(false);
     pending.current = pending.current.then(async () => {
       const current = latest.current;
       try {
@@ -237,6 +240,7 @@ export default function App({ user }: { user: AccountUser }) {
           offlineActions.current.push({ change: offlineChange, view });
           setNotice(`Connection lost: queued ${offlineActions.current.length} change(s) to sync automatically when reconnected.`);
         } else {
+          setQuotaBlocked(error instanceof AccountRequestError && error.code === 'daily_limit_reached');
           setNotice(error instanceof AccountRequestError ? error.message : 'The server could not save your change. Try again.');
         }
       } finally {
@@ -368,7 +372,26 @@ export default function App({ user }: { user: AccountUser }) {
   if (loadError) return <OfflinePage title="Unable to load practice exams" message="Check your connection to CertiPrep and try again." onRetry={() => { setLoadError(false); setRetry(value => value + 1); }} />;
   if (!bankSizes) return screenFallback;
 
-  const warning = notice && <div role="alert" className="storage-warning">{notice}</div>;
+  const warning = notice && <div role="alert" className="storage-warning">
+    <span>{notice}</span>
+    {quotaBlocked && (
+      <button
+        type="button"
+        className="secondary"
+        style={{ marginLeft: '12px' }}
+        disabled={requestingQuota}
+        onClick={() => {
+          setRequestingQuota(true);
+          void requestExamQuota('Requesting additional daily exam attempts')
+            .then(() => { setQuotaBlocked(false); setNotice('Request sent to administrator. You can start more exams once approved.'); })
+            .catch(err => setNotice(err instanceof AccountRequestError ? err.message : 'Could not send request. Try again.'))
+            .finally(() => setRequestingQuota(false));
+        }}
+      >
+        {requestingQuota ? 'Sending…' : 'Request more attempts'}
+      </button>
+    )}
+  </div>;
   if (screen === 'dashboard') return <>{warning}<Dashboard user={user} config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={beginCheckin} /></>;
   if (screen === 'checkin') return <Suspense fallback={screenFallback}><CheckIn onDashboard={() => navigate('dashboard')} onLaunch={() => {
     checkinMs.current = checkinStart.current ? Date.now() - checkinStart.current : undefined;
