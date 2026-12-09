@@ -29,3 +29,13 @@ test('candidate workspace keeps navigation visible and opens exam setup separate
   await expect(details).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('profile exposes progress and preferences in a narrow dark viewport', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('color-scheme', 'dark'));
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/profile');
+  await expect(page.getByRole('heading', { name: 'Practice progress' })).toBeVisible();
+  await expect(page.getByText('Submitted exams')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Language' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

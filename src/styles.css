@@ -602,3 +602,46 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
 :root[data-theme="dark"] .dashboard .course-tier.tier-specialty { color: #e0cffd; }
 :root[data-theme="dark"] .dashboard .course-tier.tier-expert { color: #ffdc91; }
 :root[data-theme="dark"] .dashboard :focus-visible { outline: 2px solid var(--workspace-accent); outline-offset: 2px; }
+
+.profile-section { margin-block: 28px; }
+.profile-section h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.profile-section-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
+.profile-stats, .profile-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr)); gap: 16px; margin-block: 16px; }
+.profile-stats > div, .profile-progress > section { border: 1px solid #8192a577; border-radius: 8px; padding: 16px; }
+.profile-stats dd { font-size: 1.75rem; font-weight: 700; }
+.profile-progress h3 { font-weight: 700; margin-bottom: 8px; }
+.profile-progress li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 8px; border-bottom: 1px solid #8192a550; }
+
+:root[data-theme="dark"] {
+  --dark-panel: #1e293b;
+  --dark-panel-raised: #26364b;
+  --dark-line: #4a5c73;
+  --dark-ink: #e6eef8;
+  --dark-muted: #b8c8db;
+  --dark-link: #86e8d8;
+}
+
+:root[data-theme="dark"] :is(.account-portal, .account-main, .checkin-window, .system-intro, .score-summary, .domain-table, .wrong-answer, .case-scenario, .chat-camera, .chat-log p, .practice-lock, .tc-steps li) {
+  background: var(--dark-panel);
+  color: var(--dark-ink);
+  border-color: var(--dark-line);
+}
+:root[data-theme="dark"] :is(.exam-toolbar, .section-bar, .review-summary, .exam-disclaimer, .domain-table th, .tc-steps li.current) {
+  background: var(--dark-panel-raised);
+  color: var(--dark-ink);
+  border-color: var(--dark-line);
+}
+:root[data-theme="dark"] :is(.checkin-title h1, .system-heading h1, .check-heading h2, .account-title, .account-copy, .account-eyebrow, .checkin-lead, .checkin-title > p, .checkin-note, .app-checklist legend, .system-eyebrow, .system-progress-label, .check-status, .check-tip, .check-note, .chat-log time, .system-bottom span) {
+  color: var(--dark-muted);
+}
+:root[data-theme="dark"] .text-link { color: var(--dark-link); }
+:root[data-theme="dark"] :is(.review-question:hover:not(:disabled), .review-filters button[aria-pressed="true"]) { background: #164a52; color: var(--dark-ink); }
+:root[data-theme="dark"] :is(.pass, .complete, .recent-pass, .status-pass .check-status) { color: #a1edba; }
+:root[data-theme="dark"] :is(.fail, .status-fail .check-status) { color: #ffb9b9; }
+:root[data-theme="dark"] :is(.incomplete, .status-warn .check-status) { color: #ffdb99; }
+:root[data-theme="dark"] :is(.storage-warning, .proctor-warning, .checkin-window, .reset-confirm) { background: #392b19; border-color: #ae8245; color: #ffe0aa; }
+:root[data-theme="dark"] :is(.summary-pass, .tc-steps li.done) { background: #163a33; color: #a1edba; }
+:root[data-theme="dark"] .summary-fail { background: #41252c; color: #ffb9b9; }
+:root[data-theme="dark"] .reset-confirm button { background: var(--dark-panel); color: var(--dark-ink); }
+:root[data-theme="dark"] :is(.checkin-progress, .system-progress) { background: var(--dark-panel-raised); border-color: var(--dark-line); }
+:root[data-theme="dark"] :is(.checkin-progress, .system-progress)::-webkit-progress-bar { background: var(--dark-panel-raised); }

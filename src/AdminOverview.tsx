@@ -112,12 +112,17 @@ function RuntimePanel({ metrics, monitorMs }: { metrics: Metrics; monitorMs: num
 function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
   const { t } = useI18n();
   const [statusFilter, setStatusFilter] = useState<'all' | 'online' | 'offline'>('all');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
   const totalTracked = Math.max(1, presence.onlineCount + presence.offlineCount);
   const onlinePct = Math.round((presence.onlineCount / totalTracked) * 100);
   const maxRegion = Math.max(1, ...presence.regions.map(r => r.count));
   const filteredUsers = presence.users.filter(u =>
     statusFilter === 'all' ? true : statusFilter === 'online' ? u.online : !u.online,
   );
+
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
 
   return (
     <section className="ops-panel ops-presence" aria-labelledby="presence-geo-title">
@@ -132,7 +137,8 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
               key={f}
               type="button"
               className={statusFilter === f ? 'secondary active-pill' : 'secondary'}
-              onClick={() => setStatusFilter(f)}
+              aria-pressed={statusFilter === f}
+              onClick={() => { setStatusFilter(f); setPage(1); }}
             >
               {f === 'all' ? `${t('common.all')} (${presence.users.length})` : f === 'online' ? `${t('admin.statusOnline')} (${presence.onlineCount})` : `${t('admin.statusOffline')} (${presence.users.filter(u => !u.online).length})`}
             </button>
@@ -189,7 +195,7 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
               </tr>
             </thead>
             <tbody>
-              {filteredUsers.map(u => (
+              {filteredUsers.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(u => (
                 <tr key={u.userId}>
                   <th scope="row">
                     <strong>{u.displayName || u.email}</strong>
@@ -211,6 +217,11 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
           </table>
         </div>
       )}
+      {totalPages > 1 && <nav className="admin-pagination" aria-label={t('admin.presenceTitle')}>
+        <button type="button" className="secondary" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>{t('common.previous')}</button>
+        <span role="status">{t('common.pageOf', { page: currentPage, total: totalPages })}</span>
+        <button type="button" className="secondary" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>{t('common.next')}</button>
+      </nav>}
     </section>
   );
 }

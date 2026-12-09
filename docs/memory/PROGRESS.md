@@ -1,5 +1,10 @@
 # Progress
 
+## Admin navigation and profile progress
+
+- Kept desktop admin navigation visible on scroll and paginated the presence list. Preserved the existing server cursor for account and exam lists.
+- Improved dark mode contrast in admin, check-in, system test, exam, history and candidate profile. Added profile practice progress and language, theme, delivery and mode controls. Profile account editing and password management remain open.
+
 ## Candidate workspace layout
 
 - Combined the account controls and brand into one header, kept the navigation visible on scroll, and adjusted dark mode contrast for catalog cards, filters and links.
