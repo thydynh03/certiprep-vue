@@ -4,6 +4,8 @@ import { AccountRequestError, getAccountSession, loginAccount, logoutAccount, re
 import type { AccountUser } from './account-client';
 import { createPracticeStorage } from './account-storage';
 import TurnstileChallenge from './TurnstileChallenge';
+import OfflinePage from './OfflinePage';
+import { NetworkBanner } from './network-status';
 import './accounts.css';
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'));
@@ -163,12 +165,10 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   }
 
   if (session.status === 'checking') return <AccountFrame><p role="status">Checking your session…</p></AccountFrame>;
-  if (session.status === 'unavailable') return <AccountFrame><section className="account-card">
-    <h1>Unable to connect</h1><p role="alert">The account service is unavailable. Check your connection and try again.</p>
-    <button className="account-submit" onClick={() => { void refresh(); }}>Try again</button>
-  </section></AccountFrame>;
+  if (session.status === 'unavailable') return <OfflinePage onRetry={() => { void refresh(); }} />;
 
   if (session.status === 'ready' && session.user) return <div className="account-workspace" key={session.user.id}>
+    <NetworkBanner onRetry={() => { void refresh(false); }} />
     <div className="account-session-bar" aria-label="Account actions" role="region">
       <span>{session.user.displayName}</span>
       {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => setShowAdmin(true)}>Admin dashboard</button>}

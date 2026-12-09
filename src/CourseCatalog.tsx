@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { examConfigs, examPlan } from './data/exams';
 
 type ProviderId = 'aws' | 'anthropic' | 'gcp' | 'azure' | 'devops' | 'comptia' | 'isc2' | 'cisco' | 'pmi' | 'tutorial';
 type FilterId = 'all' | ProviderId;
 type CertTier = 'Foundational' | 'Associate' | 'Professional' | 'Specialty' | 'Expert' | 'Tutorial';
+type TierFilter = 'all' | CertTier;
 
 interface ProviderMeta {
   id: ProviderId;
@@ -25,6 +26,8 @@ interface PlannedCert {
   tier: CertTier;
   badge?: string;
 }
+
+const PLANNED_PAGE_SIZE = 12;
 
 const PROVIDERS: Record<ProviderId, ProviderMeta> = {
   aws: { id: 'aws', label: 'AWS', logo: '/logos/aws.svg' },
@@ -143,18 +146,45 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
   banks: Record<string, number>; selected: string; active: boolean; onSelect: (id: string) => void;
 }) {
   const [filter, setFilter] = useState<FilterId>('all');
+  const [tier, setTier] = useState<TierFilter>('all');
+  const [query, setQuery] = useState('');
+  const [plannedPage, setPlannedPage] = useState(1);
 
-  const activeCourses = examConfigs.filter(course => banks[course.id] > 0);
-  const activeIds = new Set(activeCourses.map(c => c.id));
-  const planned = PLANNED_CERTS.filter(c => !activeIds.has(c.id));
+  const activeCourses = useMemo(() => examConfigs.filter(course => banks[course.id] > 0), [banks]);
+  const activeIds = useMemo(() => new Set(activeCourses.map(c => c.id)), [activeCourses]);
+  const normalizedQuery = query.trim().toLowerCase();
 
-  const visibleActive = activeCourses.filter(c => filter === 'all' || ACTIVE_META[c.id]?.provider === filter);
-  const visiblePlanned = planned.filter(c => filter === 'all' || c.provider === filter);
+  const matchesSearch = (code: string, title: string, providerLabel: string) =>
+    !normalizedQuery
+    || code.toLowerCase().includes(normalizedQuery)
+    || title.toLowerCase().includes(normalizedQuery)
+    || providerLabel.toLowerCase().includes(normalizedQuery);
 
-  const visibleProviders = filter === 'all'
-    ? (Object.keys(PROVIDERS) as ProviderId[]).filter(
-        pid => visibleActive.some(c => ACTIVE_META[c.id]?.provider === pid) || visiblePlanned.some(c => c.provider === pid),
-      )
+  const visibleActive = useMemo(() => activeCourses.filter(c => {
+    const meta = ACTIVE_META[c.id];
+    const providerLabel = meta ? PROVIDERS[meta.provider].label : '';
+    return (filter === 'all' || meta?.provider === filter)
+      && (tier === 'all' || meta?.tier === tier)
+      && matchesSearch(c.code, c.title, providerLabel);
+  }), [activeCourses, filter, tier, normalizedQuery]);
+
+  const visiblePlanned = useMemo(() => PLANNED_CERTS.filter(c => {
+    if (activeIds.has(c.id)) return false;
+    const providerLabel = PROVIDERS[c.provider].label;
+    return (filter === 'all' || c.provider === filter)
+      && (tier === 'all' || c.tier === tier)
+      && matchesSearch(c.code, c.title, providerLabel);
+  }), [activeIds, filter, tier, normalizedQuery]);
+
+  const totalPlannedPages = Math.max(1, Math.ceil(visiblePlanned.length / PLANNED_PAGE_SIZE));
+  const currentPlannedPage = Math.min(plannedPage, totalPlannedPages);
+  const pagedPlanned = visiblePlanned.slice(
+    (currentPlannedPage - 1) * PLANNED_PAGE_SIZE,
+    currentPlannedPage * PLANNED_PAGE_SIZE,
+  );
+
+  const visibleActiveProviders = filter === 'all'
+    ? (Object.keys(PROVIDERS) as ProviderId[]).filter(pid => visibleActive.some(c => ACTIVE_META[c.id]?.provider === pid))
     : [filter];
 
   return <section aria-labelledby="course-catalog-title" className="course-catalog">
@@ -168,7 +198,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
             role="tab"
             aria-selected={filter === tab.id}
             className="provider-tab"
-            onClick={() => setFilter(tab.id)}
+            onClick={() => { setFilter(tab.id); setPlannedPage(1); }}
           >
             {tab.logo && <img src={tab.logo} alt="" width={16} height={16} decoding="async" />}
             <span>{tab.label}</span>
@@ -177,19 +207,45 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
       </div>
     </div>
 
+    <div className="catalog-controls">
+      <label className="catalog-search">
+        <span className="sr-only">Search certifications</span>
+        <input
+          type="search"
+          value={query}
+          onChange={e => { setQuery(e.target.value); setPlannedPage(1); }}
+          placeholder="Search certifications (e.g. DVA-C02, Azure, Security)…"
+        />
+      </label>
+      <label className="catalog-tier-filter">
+        <span>Level</span>
+        <select value={tier} onChange={e => { setTier(e.target.value as TierFilter); setPlannedPage(1); }}>
+          <option value="all">All levels</option>
+          <option value="Foundational">Foundational</option>
+          <option value="Associate">Associate</option>
+          <option value="Professional">Professional</option>
+          <option value="Specialty">Specialty</option>
+          <option value="Expert">Expert</option>
+        </select>
+      </label>
+    </div>
+
     {active && <p>Finish the current attempt to switch courses.</p>}
 
-    {visibleProviders.map(pid => {
+    {visibleActive.length === 0 && visiblePlanned.length === 0 && (
+      <p className="empty-state" role="status">No certifications match your current filter.</p>
+    )}
+
+    {visibleActiveProviders.map(pid => {
       const meta = PROVIDERS[pid];
       const groupActive = visibleActive.filter(c => ACTIVE_META[c.id]?.provider === pid);
-      const groupPlanned = visiblePlanned.filter(c => c.provider === pid);
-      if (groupActive.length === 0 && groupPlanned.length === 0) return null;
+      if (groupActive.length === 0) return null;
 
       return <div key={pid} className="provider-section">
         <h2 className="provider-heading">
           <img src={meta.logo} alt="" width={22} height={22} decoding="async" />
           <span>{meta.label}</span>
-          <span className="provider-count">{groupActive.length} ready{groupPlanned.length > 0 ? ` · ${groupPlanned.length} planned` : ''}</span>
+          <span className="provider-count">{groupActive.length} ready</span>
         </h2>
 
         <ul className="course-grid">
@@ -200,7 +256,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
             return <li className={course.id === selected ? 'course-selected' : undefined} key={course.id}>
               <button type="button" onClick={() => onSelect(course.id)} disabled={active && selected !== course.id}>
                 <span className="course-card-top">
-                  <img className="course-badge-img" src={badgeSrc} alt="" width={44} height={44} decoding="async" />
+                  <img className="course-badge-img" src={badgeSrc} alt="" width={44} height={44} loading="lazy" decoding="async" />
                   <span className="course-meta-tags">
                     <span className="course-code">{course.code}</span>
                     {cert && <span className={`course-tier tier-${cert.tier.toLowerCase()}`}>{cert.tier}</span>}
@@ -212,25 +268,75 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
               </button>
             </li>;
           })}
-
-          {groupPlanned.map(cert => (
-            <li key={cert.id} className="course-planned">
-              <button type="button" disabled>
-                <span className="course-card-top">
-                  <img className="course-badge-img" src={cert.badge ?? meta.logo} alt="" width={44} height={44} decoding="async" />
-                  <span className="course-meta-tags">
-                    <span className="course-code">{cert.code}</span>
-                    <span className={`course-tier tier-${cert.tier.toLowerCase()}`}>{cert.tier}</span>
-                  </span>
-                </span>
-                <strong>{cert.title}</strong>
-                <span className="course-details">Question bank not added yet</span>
-                <span className="course-badge">Coming soon</span>
-              </button>
-            </li>
-          ))}
         </ul>
       </div>;
     })}
+
+    {visiblePlanned.length > 0 && (
+      <div className="provider-section">
+        <h2 className="provider-heading">
+          <span>Upcoming certifications</span>
+          <span className="provider-count">
+            Showing {(currentPlannedPage - 1) * PLANNED_PAGE_SIZE + 1}–{Math.min(currentPlannedPage * PLANNED_PAGE_SIZE, visiblePlanned.length)} of {visiblePlanned.length}
+          </span>
+        </h2>
+
+        <ul className="course-grid">
+          {pagedPlanned.map(cert => {
+            const meta = PROVIDERS[cert.provider];
+            return (
+              <li key={cert.id} className="course-planned">
+                <button type="button" disabled>
+                  <span className="course-card-top">
+                    <img className="course-badge-img" src={cert.badge ?? meta.logo} alt="" width={44} height={44} loading="lazy" decoding="async" />
+                    <span className="course-meta-tags">
+                      <span className="course-code">{cert.code}</span>
+                      <span className={`course-tier tier-${cert.tier.toLowerCase()}`}>{cert.tier}</span>
+                    </span>
+                  </span>
+                  <strong>{cert.title}</strong>
+                  <span className="course-details">{meta.label} · Question bank coming soon</span>
+                  <span className="course-badge">Coming soon</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        {totalPlannedPages > 1 && (
+          <nav className="pagination-bar" aria-label="Upcoming certifications pagination">
+            <button
+              type="button"
+              className="secondary"
+              disabled={currentPlannedPage <= 1}
+              onClick={() => setPlannedPage(p => Math.max(1, p - 1))}
+            >
+              Previous
+            </button>
+            <div className="pagination-pages">
+              {Array.from({ length: totalPlannedPages }, (_, i) => i + 1).map(pageNum => (
+                <button
+                  key={pageNum}
+                  type="button"
+                  className={pageNum === currentPlannedPage ? 'page-btn active' : 'page-btn'}
+                  aria-current={pageNum === currentPlannedPage ? 'page' : undefined}
+                  onClick={() => setPlannedPage(pageNum)}
+                >
+                  {pageNum}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="secondary"
+              disabled={currentPlannedPage >= totalPlannedPages}
+              onClick={() => setPlannedPage(p => Math.min(totalPlannedPages, p + 1))}
+            >
+              Next
+            </button>
+          </nav>
+        )}
+      </div>
+    )}
   </section>;
 }

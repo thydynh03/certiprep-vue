@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin-cert
+Disallow: /api/
+Disallow: /m/
+Disallow: /__

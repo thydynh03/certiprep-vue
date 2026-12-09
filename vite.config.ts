@@ -11,7 +11,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), mobileRelay(), VitePWA({
     injectRegister: false,
     registerType: 'autoUpdate',
-    includeAssets: ['icon.svg'],
+    includeAssets: ['icon.svg', 'offline.html'],
     manifest: {
       name: 'CertiPrep VUE practice simulator', short_name: 'CertiPrep', description: 'Practice simulator - not affiliated with Pearson VUE',
       start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], background_color: '#ffffff', theme_color: '#164f4a',
@@ -24,7 +24,7 @@ export default defineConfig({
       globIgnores: ['**/speedtest*'],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigateFallback: '/index.html',
-      navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/m\//, /^\/__/, /^\/speedtest/, /^\/relay/],
+      navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/m\//, /^\/__/, /^\/speedtest/, /^\/relay/, /^\/offline\.html$/],
     },
   }), ...(process.env.HTTPS === '1' ? [basicSsl()] : []), {
     name: 'certiprep-api',

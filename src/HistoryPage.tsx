@@ -18,9 +18,12 @@ export function Sparkline({ entries }: { entries: HistoryEntry[] }) {
   </svg>;
 }
 
+const HISTORY_PAGE_SIZE = 10;
+
 export default function HistoryPage({ onDashboard, onReport }: { onDashboard: () => void; onReport: (id: string) => void }) {
   const { local } = usePracticeStorage();
   const [entries, setEntries] = useState<SavedHistory[]>([]);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -61,7 +64,15 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
         <section className="report-section"><h2>Trend (% correct)</h2><Sparkline entries={[...verified].reverse()} /></section>
         <section className="report-section"><h2>Weakest domains</h2>{weak.length ? <table className="domain-table"><thead><tr><th>Domain</th><th>Exam</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody>{weak.map(d => <tr key={d.domain}><td>{d.domain}</td><td>{d.exams}</td><td>{d.correct} / {d.total}</td><td>{d.accuracy}%</td></tr>)}</tbody></table> : <p>No domain data yet.</p>}</section>
         <section className="report-section"><h2>Attempts</h2><div className="table-scroll"><table className="domain-table history-table"><thead><tr><th>Date</th><th>Exam</th><th>Delivery</th><th>Score</th><th>Result</th><th>Time used</th><th>Check-in</th><th>Incidents</th><th>Source</th></tr></thead>
-          <tbody>{entries.map(e => <tr key={`${e.source}:${e.id}`}><td><time dateTime={new Date(e.date).toISOString()}>{new Date(e.date).toLocaleString()}</time></td><td>{e.source === 'server' ? <button className="text-link" aria-label={`View ${e.examCode} score report`} onClick={() => onReport(e.id)}>{e.examCode}</button> : e.examCode}</td><td>{e.delivery === 'center' ? 'Test center' : 'OnVUE online'}</td><td>{e.score} ({e.percent}%)</td><td className={e.passed ? 'pass' : 'fail'}>{e.status === 'revoked' ? 'Revoked' : e.passed ? 'Pass' : 'Fail'}</td><td>{minutes(e.timeUsedMs)}</td><td>{e.checkinMs ? minutes(e.checkinMs) : '—'}</td><td>{e.incidents}</td><td>{e.source === 'server' ? 'Verified practice attempt' : 'Imported browser history'}</td></tr>)}</tbody></table></div></section>
+          <tbody>{entries.slice((Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) - 1) * HISTORY_PAGE_SIZE, Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) * HISTORY_PAGE_SIZE).map(e => <tr key={`${e.source}:${e.id}`}><td><time dateTime={new Date(e.date).toISOString()}>{new Date(e.date).toLocaleString()}</time></td><td>{e.source === 'server' ? <button className="text-link" aria-label={`View ${e.examCode} score report`} onClick={() => onReport(e.id)}>{e.examCode}</button> : e.examCode}</td><td>{e.delivery === 'center' ? 'Test center' : 'OnVUE online'}</td><td>{e.score} ({e.percent}%)</td><td className={e.passed ? 'pass' : 'fail'}>{e.status === 'revoked' ? 'Revoked' : e.passed ? 'Pass' : 'Fail'}</td><td>{minutes(e.timeUsedMs)}</td><td>{e.checkinMs ? minutes(e.checkinMs) : '—'}</td><td>{e.incidents}</td><td>{e.source === 'server' ? 'Verified practice attempt' : 'Imported browser history'}</td></tr>)}</tbody></table></div>
+          {entries.length > HISTORY_PAGE_SIZE && (
+            <nav className="pagination-bar" aria-label="Practice history pagination">
+              <button type="button" className="secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button>
+              <span className="pagination-status">Page {Math.min(page, Math.ceil(entries.length / HISTORY_PAGE_SIZE))} of {Math.ceil(entries.length / HISTORY_PAGE_SIZE)}</span>
+              <button type="button" className="secondary" disabled={page >= Math.ceil(entries.length / HISTORY_PAGE_SIZE)} onClick={() => setPage(p => Math.min(Math.ceil(entries.length / HISTORY_PAGE_SIZE), p + 1))}>Next</button>
+            </nav>
+          )}
+        </section>
       </>}
       <button className="primary" onClick={onDashboard}>Return to Dashboard</button>
     </main>

@@ -18,16 +18,33 @@ export async function accountRequest<T>(path: string, options: { body?: object; 
   const hex = (size: number) => Array.from(crypto.getRandomValues(new Uint8Array(size)), byte => byte.toString(16).padStart(2, '0')).join('');
   const traceparent = `00-${hex(16)}-${hex(8)}-01`;
   const start = performance.now();
-  const response = await fetch(path, {
-    credentials: 'same-origin',
-    cache: 'no-store',
-    signal: options.signal,
-    headers: { traceparent, ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
-    ...(options.body === undefined ? {} : {
-      method: 'POST',
-      body: JSON.stringify(options.body),
-    }),
-  });
+  const timeoutSignal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(15000) : undefined;
+  const signal = options.signal && timeoutSignal && 'any' in AbortSignal
+    ? AbortSignal.any([options.signal, timeoutSignal])
+    : options.signal ?? timeoutSignal;
+
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      signal,
+      headers: { traceparent, ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      ...(options.body === undefined ? {} : {
+        method: 'POST',
+        body: JSON.stringify(options.body),
+      }),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError' && options.signal?.aborted) throw error;
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new AccountRequestError('The request timed out. Check your connection and try again.', 0, 'request_timeout');
+    }
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      throw new AccountRequestError('You appear to be offline. Reconnect and try again.', 0, 'network_offline');
+    }
+    throw new AccountRequestError('Network error: could not reach the server. Please try again.', 0, 'network_error');
+  }
 
   if (response.headers.get('X-Certiprep-Report-Browser-Trace') === '1') {
     void fetch('/api/telemetry/browser', {

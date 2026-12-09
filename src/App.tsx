@@ -6,6 +6,7 @@ import AdvancedQuestion from './AdvancedQuestion';
 import ExamTools from './ExamTools';
 import ExamTutorial from './ExamTutorial';
 import CourseCatalog from './CourseCatalog';
+import OfflinePage from './OfflinePage';
 import { examConfigs, examPlan } from './data/exams';
 import type { ExamConfig } from './data/exams';
 const loadTestCenter = () => import('./TestCenter');
@@ -343,7 +344,7 @@ export default function App({ user }: { user: AccountUser }) {
     run(async current => (await getActiveAttempt()).attempt ?? current, 'dashboard');
   }
 
-  if (loadError) return <main className="report-content"><h1>Unable to load practice exams</h1><p role="alert">Check your connection to CertiPrep.</p><button className="primary" onClick={() => { setLoadError(false); setRetry(value => value + 1); }}>Try again</button></main>;
+  if (loadError) return <OfflinePage title="Unable to load practice exams" message="Check your connection to CertiPrep and try again." onRetry={() => { setLoadError(false); setRetry(value => value + 1); }} />;
   if (!bankSizes) return screenFallback;
 
   const warning = notice && <div role="alert" className="storage-warning">{notice}</div>;
