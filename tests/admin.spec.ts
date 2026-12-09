@@ -20,6 +20,15 @@ test('admin dashboard manages accounts and shows trace-linked audit history', as
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/admin-cert$/);
   await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
+  await page.getByRole('banner', { name: 'Account actions' }).getByRole('link', { name: 'CertiPrep' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'Practice courses' })).toBeVisible();
+  await page.getByRole('button', { name: 'Admin dashboard', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin-cert$/);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Practice courses' })).toBeVisible();
+  await page.goBack();
+
   await expect(page.getByRole('heading', { name: 'API and runtime' })).toBeVisible();
   await page.getByRole('button', { name: 'Return to Dashboard', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Practice courses' })).toBeVisible();
