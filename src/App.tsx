@@ -19,7 +19,7 @@ const loadHistoryPage = () => import('./HistoryPage');
 const HistoryPage = lazy(loadHistoryPage);
 import { AccountRequestError } from './account-client';
 import type { AccountUser } from './account-client';
-import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, requestExamQuota, startExam, submitAttempt } from './attempt-client';
+import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, getExamHistory, requestExamQuota, startExam, submitAttempt } from './attempt-client';
 import type { ExamAction, ExamSnapshot } from './attempt-client';
 import type { Delivery, ExamMode } from './exam';
 import CandidateProfile from './CandidateProfile';
@@ -41,7 +41,7 @@ export function preloadScreens() { void Promise.all([loadCheckIn(), loadSystemTe
 
 
 
-type IconName = 'home' | 'user' | 'flag' | 'clock' | 'arrow' | 'grid' | 'help' | 'chevron';
+type IconName = 'home' | 'user' | 'flag' | 'clock' | 'arrow' | 'grid' | 'help' | 'chevron' | 'sliders' | 'monitor' | 'chart' | 'document';
 function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
   const paths: Record<IconName, ReactNode> = {
     home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z" /></>,
@@ -51,6 +51,10 @@ function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
     arrow: <><path d="M3 12h18m-7-7 7 7-7 7" /></>,
     grid: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9 9a3 3 0 1 1 4 3c-1 0-1 1-1 2m0 3h.01" /></>,
+    sliders: <><path d="M5 3v4m0 4v10m7-18v10m0 4v4m7-18v4m0 4v10M2 7h6m1 10h6m1-10h6" /></>,
+    monitor: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4m-5 0h10" /></>,
+    chart: <><path d="M4 3v17h17M8 16v-4m5 4V8m5 8V5" /></>,
+    document: <><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h8" /></>,
     chevron: <><path d="m5 5 7 7-7 7m7-14 7 7-7 7" /></>,
   };
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">{paths[name]}</svg>;
@@ -74,9 +78,16 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
   const { t } = useI18n();
   const plan = examPlan(config, bankCount);
   const [info, setInfo] = useState(false);
-  const { local } = usePracticeStorage();
+  const { local, session } = usePracticeStorage();
   const lastTest = readLastSystemTest(local);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => {
+    try { return local.getItem('certiprep.sidebar-expanded') === 'true'; } catch { return false; }
+  });
+  function toggleSidebar() {
+    const next = !expanded;
+    setExpanded(next);
+    try { local.setItem('certiprep.sidebar-expanded', String(next)); } catch { /* Navigation remains usable. */ }
+  }
   const [details, setDetails] = useState(() => /^\/exam-details\/?$/.test(location.pathname));
   const detailsHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -99,19 +110,36 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
     window.scrollTo(0, 0);
   }
   const active = snapshot?.status === 'active';
+  const [latestResultId, setLatestResultId] = useState<string>();
+  useEffect(() => {
+    let mounted = true;
+    if (!active) void getExamHistory().then(({ entries }) => {
+      const latest = entries.filter(entry => entry.source === 'server').sort((a, b) => b.date - a.date)[0];
+      if (mounted) setLatestResultId(latest?.id);
+    }).catch(() => { /* The rest of the catalog remains usable. */ });
+    return () => { mounted = false; };
+  }, [active, snapshot?.id]);
+  const resultId = latestResultId ?? (snapshot && !active ? snapshot.id : undefined);
   return <div className="dashboard min-h-dvh flex flex-col">
     <div className="portal-layout flex flex-1">
-      <nav className={`sidebar ${expanded ? 'expanded' : ''}`} aria-label="Portal navigation">
-        <button aria-label={t('dash.nav')} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>
-        <a href="/profile" aria-label={t('dash.candidate')}><Icon name="user" />{expanded && <span>{t('dash.candidate')}</span>}</a>
-        <button className={details ? undefined : "selected"} aria-current={details ? undefined : "page"} aria-label={t('common.backToCourses')} onClick={openCatalog}><Icon name="grid" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
-        <button onClick={onHistory} aria-label={t('dash.history')}><Icon name="clock" />{expanded && <span>{t('dash.history')}</span>}</button>
-        <button onClick={() => setInfo(true)} aria-label={t('dash.help')}><Icon name="help" />{expanded && <span>{t('dash.help')}</span>}</button>
+      <nav className={`sidebar candidate-sidebar ${expanded ? 'expanded' : ''}`} aria-label={t('dash.nav')}>
+        <button type="button" className="sidebar-toggle" aria-label={t('dash.nav')} title={t('dash.nav')} aria-expanded={expanded} onClick={toggleSidebar}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>
+        {!details && active && <button type="button" className="sidebar-resume" aria-label={t('dash.resumeExam')} title={t('dash.resumeExam')} onClick={onBegin}><Icon name="arrow" />{expanded && <span>{t('dash.resumeExam')}</span>}</button>}
+        <a href="/" onClick={() => {
+          try { session.setItem(PRACTICE_VIEW_KEY, 'dashboard'); } catch { /* The catalog remains reachable. */ }
+        }} className={!details ? 'selected' : undefined} aria-current={!details ? 'page' : undefined} aria-label={t('dash.library')} title={t('dash.library')}><Icon name="grid" />{expanded && <span>{t('dash.library')}</span>}</a>
+        <button type="button" className={details ? 'selected' : undefined} aria-current={details ? 'page' : undefined} aria-label={t('dash.examDetails')} title={t('dash.examDetails')} onClick={() => openDetails(config.id)}><Icon name="document" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
+        <button type="button" onClick={onSystemTest} aria-label={t('sys.title')} title={t('sys.title')}><Icon name="monitor" />{expanded && <span>{t('sys.title')}</span>}</button>
+        <button type="button" onClick={onHistory} aria-label={t('dash.history')} title={t('dash.history')}><Icon name="clock" />{expanded && <span>{t('dash.history')}</span>}</button>
+        {resultId && !active && <a href={`/report/${encodeURIComponent(resultId)}`} aria-label={t('dash.latestResult')} title={t('dash.latestResult')}><Icon name="document" />{expanded && <span>{t('dash.latestResult')}</span>}</a>}
+        <a href="/profile#practice-progress" aria-label={t('dash.practiceProgress')} title={t('dash.practiceProgress')}><Icon name="chart" />{expanded && <span>{t('dash.practiceProgress')}</span>}</a>
+        <a href="/profile" aria-label={t('dash.profileTitle')} title={t('dash.profileTitle')}><Icon name="user" />{expanded && <span>{t('dash.profileTitle')}</span>}</a>
+        <a href="/profile#practice-preferences" aria-label={t('settings.panelTitle')} title={t('settings.panelTitle')}><Icon name="sliders" />{expanded && <span>{t('settings.panelTitle')}</span>}</a>
+        <button type="button" onClick={() => setInfo(true)} aria-label={t('dash.help')} title={t('dash.help')}><Icon name="help" />{expanded && <span>{t('dash.help')}</span>}</button>
       </nav>
       <main className="portal-main flex-1 min-w-0">
         <div className="portal-content">
           <div hidden={details}>
-            {active && <button className="primary" onClick={onBegin}>{t('dash.resumeExam')}</button>}
             <CourseCatalog banks={banks} selected={config.id} active={active} onSelect={openDetails} />
           </div>
           {details && <div className="exam-details-page">
@@ -274,12 +302,13 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
           if (controller.signal.aborted) return;
           if (result.status === 'active') { navigate('dashboard', true); return; }
           applySnapshot(result);
-          setScreen('report');
+          navigate('report', true);
         }).catch(() => { if (!controller.signal.aborted) navigate('history', true); });
       } else if ((route.screen === 'exam' || route.screen === 'review') && current?.status !== 'active') {
         navigate('dashboard', true);
       } else {
         setScreen(route.screen);
+        try { session.setItem(PRACTICE_VIEW_KEY, route.screen); } catch { /* The current URL still represents the view. */ }
         if (route.screen === 'dashboard') dashboardPath.current = location.pathname === '/exam-details' ? '/exam-details' : '/';
       }
     }

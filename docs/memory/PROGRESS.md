@@ -1,5 +1,10 @@
 # Progress
 
+## Candidate navigation shortcuts
+
+- Added direct access to the exam setup, system test, practice progress and preferences. Resume and latest score links appear when there is an attempt to open.
+- The sidebar remembers its expanded state per account and stays usable on narrow viewports.
+
 ## Dark workspace and remaining UI issues
 
 - Verified contrast and narrow layouts from signed-out account screens through check-in, exam, review, report and history. Improved offline styling, added missing footers and made appointment details reflow without horizontal scrolling.

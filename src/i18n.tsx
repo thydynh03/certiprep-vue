@@ -111,6 +111,9 @@ const en = {
 
   // Dashboard & Exam details
   'dash.nav': 'Navigation',
+  'dash.library': 'Practice courses',
+  'dash.latestResult': 'Latest result',
+  'dash.practiceProgress': 'Practice progress',
   'dash.candidate': 'Candidate',
   'dash.examDetails': 'Exam details',
   'dash.history': 'History',
@@ -911,6 +914,9 @@ const vi: Record<I18nKey, string> = {
 
   // Dashboard & Exam details
   'dash.nav': 'Điều hướng',
+  'dash.library': 'Danh sách chứng chỉ',
+  'dash.latestResult': 'Kết quả gần nhất',
+  'dash.practiceProgress': 'Tiến độ luyện thi',
   'dash.candidate': 'Thí sinh',
   'dash.examDetails': 'Chi tiết đề thi',
   'dash.history': 'Lịch sử',
