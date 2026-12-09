@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-type ChallengeAction = 'login' | 'register';
+type ChallengeAction = 'login' | 'register' | 'start_exam';
 type Turnstile = {
   render: (container: HTMLElement, options: {
     sitekey: string;

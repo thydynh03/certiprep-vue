@@ -38,11 +38,13 @@ export function presentQuestion(q: Question): PresentedQuestion {
 
 export type Screen = 'dashboard' | 'systemtest' | 'checkin' | 'testcenter' | 'history' | 'nda' | 'exam' | 'review' | 'report';
 export type Delivery = 'onvue' | 'center';
+export type ExamMode = 'exam' | 'practice';
 export interface Attempt {
   incidents?: import('./proctor-rules').Incident[];
   revoked?: boolean;
   examId?: string;
   delivery?: Delivery;
+  mode?: ExamMode;
   checkinMs?: number;
   closedCases?: string[];
   ids: string[];

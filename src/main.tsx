@@ -13,7 +13,7 @@ const root = ReactDOM.createRoot(document.getElementById('root')!);
 const loading = <main className="report-content" role="status"><h1>Loading practice exam…</h1></main>;
 let pwaRegistrationStarted = false;
 
-function SignedInPractice({ user }: { user: AccountUser }) {
+function SignedInPractice({ user, turnstileSiteKey }: { user: AccountUser; turnstileSiteKey?: string }) {
   const storage = useMemo(() => createPracticeStorage(user.id), [user.id]);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ function SignedInPractice({ user }: { user: AccountUser }) {
   }, []);
 
   return <PracticeStorageContext.Provider value={storage}>
-    <ErrorBoundary><Suspense fallback={loading}><App user={user} /></Suspense></ErrorBoundary>
+    <ErrorBoundary><Suspense fallback={loading}><App user={user} turnstileSiteKey={turnstileSiteKey} /></Suspense></ErrorBoundary>
   </PracticeStorageContext.Provider>;
 }
 
@@ -35,6 +35,6 @@ const isAdmin = /^\/admin-cert\/?$/.test(location.pathname);
 root.render(<React.StrictMode>{mobile
   ? <ErrorBoundary><Suspense fallback={loading}><MobileCheckIn session={mobile[1]} /></Suspense></ErrorBoundary>
   : isHome || isAdmin
-    ? <AccountPortal initialAdmin={isAdmin}>{user => <SignedInPractice key={user.id} user={user} />}</AccountPortal>
+    ? <AccountPortal initialAdmin={isAdmin}>{(user, turnstileSiteKey) => <SignedInPractice key={user.id} user={user} turnstileSiteKey={turnstileSiteKey} />}</AccountPortal>
     : <ErrorBoundary><Suspense fallback={loading}><NotFoundPage path={location.pathname} /></Suspense></ErrorBoundary>
 }</React.StrictMode>);

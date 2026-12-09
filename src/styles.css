@@ -79,6 +79,11 @@ strong { font-weight: 600; }
 .page-btn.active { background: #164f4a; border-color: #164f4a; color: #fff; }
 .pagination-status { font-size: .86rem; color: #465b53; font-weight: 550; }
 .network-offline-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: #fff7ed; border-bottom: 2px solid #ea580c; color: #7c2d12; font-size: .88rem; }
+.exam-turnstile { margin-top: 14px; }
+.practice-feedback { margin-top: 22px; padding: 16px 18px; border-radius: 8px; border: 1px solid #cbdcd5; background: #f8fbfa; line-height: 1.65; }
+.practice-feedback.pass-box { border-color: #86efac; background: #f0fdf4; }
+.practice-feedback.fail-box { border-color: #fca5a5; background: #fef2f2; }
+.practice-explanation { white-space: pre-wrap; margin-top: 8px; }
 .system-banner { background: white; border: 1px solid #eea24d; border-left: 6px solid #e88100; padding: 13px 15px; font-size: 14px; line-height: 1.55; margin-bottom: 26px; color: #4b5155; }
 .text-link { color: #005a6e; text-decoration: underline; text-underline-offset: 2px; }
 .text-link:hover { color: #00465a; }

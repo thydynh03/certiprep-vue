@@ -45,9 +45,10 @@ export function createAttemptDomain(readBank) {
     return [...getBanks().values()].map(({ config, questions }) => ({ examId: config.id, count: questions.length }));
   }
 
-  function startBank({ examId, delivery, agreement, strict, checkinMs }) {
+  function startBank({ examId, delivery, agreement, strict, checkinMs, mode } = {}) {
     const bank = getBanks().get(examId);
     if (!bank || (delivery !== 'onvue' && delivery !== 'center') || agreement !== true ||
+        (mode !== undefined && mode !== 'exam' && mode !== 'practice') ||
         (strict !== undefined && typeof strict !== 'boolean') ||
         (checkinMs !== undefined && (!Number.isSafeInteger(checkinMs) || checkinMs < 0 || checkinMs > DAY))) {
       throw invalid('Choose an exam and delivery type, and accept the practice agreement.');
@@ -55,8 +56,9 @@ export function createAttemptDomain(readBank) {
     return bank;
   }
 
-  function newAttempt(user, bank, stamp, { delivery, checkinMs }) {
-    return { ...createAttempt(bank.questions, user.displayName, stamp, bank.config), delivery, incidents: [],
+  function newAttempt(user, bank, stamp, { delivery, checkinMs, mode }) {
+    return { ...createAttempt(bank.questions, user.displayName, stamp, bank.config), delivery,
+      mode: mode === 'practice' ? 'practice' : 'exam', incidents: [],
       ...(checkinMs === undefined ? {} : { checkinMs }) };
   }
 
@@ -65,17 +67,26 @@ export function createAttemptDomain(readBank) {
   }
 
   function project(row, serverNow, progressOnly = false) {
+    const attempt = storedJson(row.state_json);
+    const questions = storedJson(row.questions_json).map(withScenario);
+    const revealed = row.status === 'active' && attempt.mode === 'practice'
+      ? Object.fromEntries(
+          questions
+            .filter(q => isComplete(q, attempt.answers?.[q.id]))
+            .map(q => [q.id, { answer: q.answer, ...(q.explanation ? { explanation: q.explanation } : {}) }]),
+        )
+      : undefined;
     const state = {
       id: row.id,
       revision: row.revision,
       status: row.status,
       config: storedJson(row.config_json),
-      attempt: storedJson(row.state_json),
+      attempt,
+      ...(revealed ? { revealed } : {}),
       ...(row.score_json ? { score: storedJson(row.score_json) } : {}),
       serverNow,
     };
     if (progressOnly && row.status === 'active') return state;
-    const questions = storedJson(row.questions_json).map(withScenario);
     return { ...state, questions: row.status === 'active' ? questions.map(presentQuestion) : questions };
   }
 

@@ -7,6 +7,7 @@ import ExamTools from './ExamTools';
 import ExamTutorial from './ExamTutorial';
 import CourseCatalog from './CourseCatalog';
 import OfflinePage from './OfflinePage';
+import TurnstileChallenge from './TurnstileChallenge';
 import { examConfigs, examPlan } from './data/exams';
 import type { ExamConfig } from './data/exams';
 const loadTestCenter = () => import('./TestCenter');
@@ -17,7 +18,7 @@ import { AccountRequestError } from './account-client';
 import type { AccountUser } from './account-client';
 import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, requestExamQuota, startExam, submitAttempt } from './attempt-client';
 import type { ExamAction, ExamSnapshot } from './attempt-client';
-import type { Delivery } from './exam';
+import type { Delivery, ExamMode } from './exam';
 import PracticeSettingsPanel from './PracticeSettings';
 import ChatPanel from './ChatPanel';
 import { readSettings, warningInterval } from './scenarios';
@@ -65,7 +66,7 @@ function Modal({ title, children, onClose }: { title: string; children: ReactNod
   </dialog>;
 }
 
-function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onReport, onSystemTest, delivery, onDelivery, onHistory, user }: { config: ExamConfig; onSelect: (id: string) => void; snapshot: ExamSnapshot | null; banks: Record<string, number>; bankCount: number; onBegin: () => void; onReport: () => void; onSystemTest: () => void; delivery: Delivery; onDelivery: (d: Delivery) => void; onHistory: () => void; user: AccountUser }) {
+function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onReport, onSystemTest, delivery, onDelivery, mode, onMode, onHistory, user }: { config: ExamConfig; onSelect: (id: string) => void; snapshot: ExamSnapshot | null; banks: Record<string, number>; bankCount: number; onBegin: () => void; onReport: () => void; onSystemTest: () => void; delivery: Delivery; onDelivery: (d: Delivery) => void; mode: ExamMode; onMode: (m: ExamMode) => void; onHistory: () => void; user: AccountUser }) {
   const plan = examPlan(config, bankCount);
   const [info, setInfo] = useState<'profile' | 'help' | null>(null);
   const { local } = usePracticeStorage();
@@ -92,6 +93,7 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
           {lastTest && <p className={`dashboard-system-result ${lastTest.passed ? 'pass' : 'fail'}`}>System test: {lastTest.passed ? 'passed' : 'failed'} <time dateTime={lastTest.date}>{new Date(lastTest.date).toLocaleString()}</time></p>}
           <label className="exam-picker">Exam<select aria-label="Exam" value={config.id} disabled={!!active} onChange={e => onSelect(e.target.value)}>{examConfigs.map(c => <option key={c.id} value={c.id}>{c.id === 'demo' ? c.title : `${c.code} – ${c.title}`}</option>)}</select></label>
           <label className="exam-picker">Delivery<select aria-label="Delivery" value={delivery} disabled={!!active} onChange={e => onDelivery(e.target.value as Delivery)}><option value="onvue">OnVUE online</option><option value="center">Test center</option></select></label>
+          <label className="exam-picker">Mode<select aria-label="Mode" value={mode} disabled={!!active} onChange={e => onMode(e.target.value as ExamMode)}><option value="exam">Exam mode (answers after submit)</option><option value="practice">Practice mode (instant answer & explanation)</option></select></label>
           {plan.scaled && <p className="system-banner scaled-note" role="note">This practice bank has {bankCount} questions, fewer than the {config.count} on the real exam. Your attempt uses all {plan.count} questions and the time is scaled proportionally: {plan.minutes} of {config.minutes} minutes.</p>}<section className="details-panel" aria-label="Exam appointment">
             <div className="table-scroll"><table className="details-table">
               <thead><tr><th>Exam</th><th>Delivery</th><th>Practice status</th></tr></thead>
@@ -148,7 +150,7 @@ function caseLocked(snapshot: ExamSnapshot) {
   return !!key && !!snapshot.attempt.closedCases?.includes(key);
 }
 
-export default function App({ user }: { user: AccountUser }) {
+export default function App({ user, turnstileSiteKey }: { user: AccountUser; turnstileSiteKey?: string }) {
   const { local, session } = usePracticeStorage();
   const [bankSizes, setBankSizes] = useState<Record<string, number>>();
   const [snapshot, setSnapshot] = useState<ExamSnapshot | null>(null);
@@ -158,6 +160,9 @@ export default function App({ user }: { user: AccountUser }) {
   const [screen, setScreen] = useState<WorkspaceScreen>('dashboard');
   const [selected, setSelected] = useState(() => { try { return local.getItem('certiprep.exam') ?? 'saa-c03'; } catch { return 'saa-c03'; } });
   const [delivery, setDelivery] = useState<Delivery>(() => { try { return local.getItem('certiprep.delivery') === 'center' ? 'center' : 'onvue'; } catch { return 'onvue'; } });
+  const [mode, setMode] = useState<ExamMode>(() => { try { return local.getItem('certiprep.mode') === 'practice' ? 'practice' : 'exam'; } catch { return 'exam'; } });
+  const [examTurnstileToken, setExamTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [notice, setNotice] = useState('');
   const [quotaBlocked, setQuotaBlocked] = useState(false);
   const [requestingQuota, setRequestingQuota] = useState(false);
@@ -352,6 +357,8 @@ export default function App({ user }: { user: AccountUser }) {
       return;
     }
     setAccepted(false);
+    setExamTurnstileToken('');
+    setTurnstileReset(n => n + 1);
     checkinStart.current = Date.now();
     checkinMs.current = undefined;
     if (delivery === 'center') { navigate('testcenter'); return; }
@@ -362,7 +369,10 @@ export default function App({ user }: { user: AccountUser }) {
   function beginExam() {
     if (practice.monitor !== 'off' && delivery !== 'center') requestExamFullscreen();
     setFilter('All');
-    run(() => startExam({ examId: config.id, delivery, agreement: accepted, strict: practice.strict, checkinMs: checkinMs.current }), 'exam');
+    const token = examTurnstileToken;
+    setExamTurnstileToken('');
+    setTurnstileReset(n => n + 1);
+    run(() => startExam({ examId: config.id, delivery, mode, agreement: accepted, strict: practice.strict, checkinMs: checkinMs.current, ...(token ? { turnstileToken: token } : {}) }), 'exam');
   }
 
   function returnFromReport() {
@@ -392,7 +402,7 @@ export default function App({ user }: { user: AccountUser }) {
       </button>
     )}
   </div>;
-  if (screen === 'dashboard') return <>{warning}<Dashboard user={user} config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={beginCheckin} /></>;
+  if (screen === 'dashboard') return <>{warning}<Dashboard user={user} config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} mode={active ? (attempt?.mode ?? mode) : mode} onMode={value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={beginCheckin} /></>;
   if (screen === 'checkin') return <Suspense fallback={screenFallback}><CheckIn onDashboard={() => navigate('dashboard')} onLaunch={() => {
     checkinMs.current = checkinStart.current ? Date.now() - checkinStart.current : undefined;
     try { session.removeItem(CHECKIN_KEY); } catch { /* Closing the account also clears temporary media. */ }
@@ -423,16 +433,24 @@ export default function App({ user }: { user: AccountUser }) {
       {screen === 'exam' && question && <button className="flag-button" aria-pressed={attempt?.flagged.includes(question.id)} disabled={busy} onClick={() => action({ type: 'flag', questionId: question.id, flagged: !attempt?.flagged.includes(question.id) })}><Icon name="flag" filled={attempt?.flagged.includes(question.id)} /> Flag for Review</button>}
     </div>
     <main className="exam-content flex-1">
-      {agreement && <section className="nda-content"><h1 ref={headingRef} tabIndex={-1}>Non-Disclosure Agreement</h1><p className="nda-subtitle">Practice simulation agreement</p><h2>Please read before you begin</h2><ul><li>Use this session to learn the exam interface.</li><li>Use only study content you are permitted to use. Keep certification exam questions confidential.</li><li>This practice exam contains {plan.count} questions and allows {plan.minutes} minutes. The clock starts when you select Accept and Begin Exam.</li><li>You may review answers until submission, except case study sections you have left.</li></ul><button className="secondary" onClick={() => navigate('tutorial')}>Open exam tutorial</button><p>Candidate: {user.displayName}</p><label className="accept-label"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />I have read and accept this practice agreement.</label></section>}
+      {agreement && <section className="nda-content"><h1 ref={headingRef} tabIndex={-1}>Non-Disclosure Agreement</h1><p className="nda-subtitle">Practice simulation agreement</p><h2>Please read before you begin</h2><ul><li>Use this session to learn the exam interface.</li><li>Use only study content you are permitted to use. Keep certification exam questions confidential.</li><li>This practice exam contains {plan.count} questions and allows {plan.minutes} minutes. The clock starts when you select Accept and Begin Exam.</li><li>You may review answers until submission, except case study sections you have left.</li></ul><button className="secondary" onClick={() => navigate('tutorial')}>Open exam tutorial</button><p>Candidate: {user.displayName}</p><label className="accept-label"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />I have read and accept this practice agreement.</label>{turnstileSiteKey && <div className="exam-turnstile"><TurnstileChallenge key={`${turnstileSiteKey}:${turnstileReset}`} action="start_exam" disabled={busy} onToken={token => setExamTurnstileToken(token ?? '')} siteKey={turnstileSiteKey} /></div>}</section>}
       {screen === 'review' && attempt && <section className="review-content"><h1 ref={headingRef} tabIndex={-1}>Exam Review</h1><div className="section-bar">Instructions</div><p>Select a question to review or change your answer. Incomplete questions have fewer than the required number of answers selected.</p><p>Select <strong>End Review</strong> when you are ready to submit your exam.</p><div className="review-summary flex flex-wrap justify-between gap-3"><strong>Response Summary</strong><span>{incomplete} incomplete · {flagged} flagged</span></div><div className="review-filters flex flex-wrap gap-2" aria-label="Filter questions">{(['All', 'Incomplete', 'Flagged'] as const).map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} ({value === 'All' ? questions.length : value === 'Incomplete' ? incomplete : flagged})</button>)}</div><div className="review-grid">{questions.map((item, index) => ({ item, index })).filter(({ item }) => filter === 'All' || (filter === 'Flagged' ? attempt.flagged.includes(item.id) : !isComplete(item, attempt.answers[item.id]))).map(({ item, index }) => {
         const marked = attempt.flagged.includes(item.id);
         const complete = isComplete(item, attempt.answers[item.id]);
         return <button key={item.id} className="review-question" disabled={busy || locked(item)} onClick={() => go(index)}><span className={marked ? 'flag-mark active' : 'flag-mark'}><Icon name="flag" filled={marked} /><span className="sr-only">{marked ? 'Flagged, ' : ''}</span></span><span>Question {index + 1}{locked(item) ? ' (Section closed)' : ''}</span><span className={complete ? 'complete' : 'incomplete'}>{complete ? 'Complete' : 'Incomplete'}</span></button>;
       })}</div>{((filter === 'Incomplete' && incomplete === 0) || (filter === 'Flagged' && flagged === 0)) && <p role="status" className="empty-state">No {filter.toLowerCase()} questions.</p>}</section>}
-      {screen === 'exam' && question && attempt && <section className="question-content"><h1 className="question-heading" ref={headingRef} tabIndex={-1}>Question {attempt.current + 1}</h1><fieldset className="question-interaction" disabled={busy}><AdvancedQuestion key={question.id} question={question} answer={attempt.answers[question.id] ?? []} onChange={choices => action({ type: 'answer', questionId: question.id, choices })} /></fieldset></section>}
+      {screen === 'exam' && question && attempt && <section className="question-content"><h1 className="question-heading" ref={headingRef} tabIndex={-1}>Question {attempt.current + 1}{attempt.mode === 'practice' ? ' · Practice mode' : ''}</h1><fieldset className="question-interaction" disabled={busy}><AdvancedQuestion key={question.id} question={question} answer={attempt.answers[question.id] ?? []} onChange={choices => action({ type: 'answer', questionId: question.id, choices })} /></fieldset>{attempt.mode === 'practice' && snapshot?.status === 'active' && snapshot.revealed?.[question.id] && (() => {
+        const revealed = snapshot.revealed[question.id];
+        const ok = isCorrect({ ...question, answer: revealed.answer } as Question, attempt.answers[question.id]);
+        return <aside className={`practice-feedback ${ok ? 'pass-box' : 'fail-box'}`} role="status">
+          <p><strong className={ok ? 'pass' : 'fail'}>{ok ? 'Correct!' : 'Incorrect'}</strong>{question.domain ? ` · ${question.domain}` : ''}</p>
+          <p><strong>Correct answer:</strong> {describeAnswer(question, revealed.answer)}</p>
+          {revealed.explanation && <p className="practice-explanation"><strong>Explanation:</strong> {revealed.explanation}</p>}
+        </aside>;
+      })()}</section>}
     </main>
     <div className="exam-bottom flex items-center justify-between gap-3">
-      {agreement ? <><button onClick={() => navigate('dashboard')}>Decline / Return</button><button disabled={busy || !accepted} onClick={beginExam}>Accept and Begin Exam <Icon name="arrow" /></button></> : screen === 'review' ? <><button disabled={busy} onClick={() => setConfirmation(1)}>End Review</button><button disabled={busy || locked(question)} onClick={() => navigate('exam')}>Return to Question <Icon name="arrow" /></button></> : <><div className="flex gap-2"><button disabled={busy} onClick={() => { setFilter('All'); go(undefined, true); }}><Icon name="grid" /> Review</button><button disabled={busy} onClick={() => setConfirmation(1)}>End Exam</button></div><div className="flex gap-2"><button disabled={busy || previous < 0} onClick={() => go(previous)}><span className="reverse"><Icon name="arrow" /></span> Previous</button><button disabled={busy} onClick={() => { if (next >= 0) go(next); else { setFilter('All'); go(undefined, true); } }}>Next <Icon name="arrow" /></button></div></>}
+      {agreement ? <><button onClick={() => navigate('dashboard')}>Decline / Return</button><button disabled={busy || !accepted || (!!turnstileSiteKey && !examTurnstileToken)} onClick={beginExam}>Accept and Begin Exam <Icon name="arrow" /></button></> : screen === 'review' ? <><button disabled={busy} onClick={() => setConfirmation(1)}>End Review</button><button disabled={busy || locked(question)} onClick={() => navigate('exam')}>Return to Question <Icon name="arrow" /></button></> : <><div className="flex gap-2"><button disabled={busy} onClick={() => { setFilter('All'); go(undefined, true); }}><Icon name="grid" /> Review</button><button disabled={busy} onClick={() => setConfirmation(1)}>End Exam</button></div><div className="flex gap-2"><button disabled={busy || previous < 0} onClick={() => go(previous)}><span className="reverse"><Icon name="arrow" /></span> Previous</button><button disabled={busy} onClick={() => { if (next >= 0) go(next); else { setFilter('All'); go(undefined, true); } }}>Next <Icon name="arrow" /></button></div></>}
       {!agreement && snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
     </div><footer className="exam-disclaimer">{disclaimer}</footer>
     {leaveCase && <Modal title="Leave case study?" onClose={() => setLeaveCase(null)}><p>Once you leave this case study section, you cannot return or change its answers, including unanswered questions.</p><div className="dialog-actions"><button className="secondary" autoFocus onClick={() => setLeaveCase(null)}>Stay in case study</button><button className="primary" onClick={() => go(leaveCase.index, leaveCase.review, true)}>Leave section</button></div></Modal>}

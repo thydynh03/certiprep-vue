@@ -1,5 +1,5 @@
 import { accountRequest } from './account-client';
-import type { Attempt, Delivery, PresentedQuestion, Question, scoreAttempt } from './exam';
+import type { Attempt, Delivery, ExamMode, PresentedQuestion, Question, scoreAttempt } from './exam';
 import type { HistoryEntry } from './history';
 import type { Incident } from './proctor-rules';
 import type { ExamConfig } from './data/exams';
@@ -7,7 +7,7 @@ import type { ExamConfig } from './data/exams';
 type GradedStatus = 'submitted' | 'expired' | 'revoked';
 type SnapshotBase = { id: string; revision: number; attempt: Attempt; config: ExamConfig; serverNow: number };
 export type ExamSnapshot = SnapshotBase & (
-  { status: 'active'; questions: PresentedQuestion[] } |
+  { status: 'active'; questions: PresentedQuestion[]; revealed?: Record<string, { answer: string[]; explanation?: string }> } |
   { status: GradedStatus; questions: Question[]; score: ReturnType<typeof scoreAttempt> }
 );
 type ActiveExam = Extract<ExamSnapshot, { status: 'active' }>;
@@ -69,7 +69,7 @@ export async function importHistory(entries: HistoryEntry[]) {
 
 export const requestExamQuota = (note?: string) => accountRequest<{ requested: boolean }>('/api/attempts/quota-request', { body: { note } });
 
-export const startExam = (body: { examId: string; delivery: Delivery; agreement: boolean; strict: boolean; checkinMs?: number }) => accountRequest<ExamSnapshot>('/api/attempts', { body });
+export const startExam = (body: { examId: string; delivery: Delivery; mode?: ExamMode; agreement: boolean; strict: boolean; checkinMs?: number; turnstileToken?: string }) => accountRequest<ExamSnapshot>('/api/attempts', { body });
 const pathFor = (id: string) => `/api/attempts/${encodeURIComponent(id)}`;
 export const getAttempt = (id: string, signal?: AbortSignal) => accountRequest<ExamSnapshot>(pathFor(id), { signal });
 export async function changeAttempt(current: ActiveExam, action: ExamAction): Promise<ExamSnapshot> {

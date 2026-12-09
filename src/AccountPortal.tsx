@@ -82,7 +82,7 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
 
 export default function AccountPortal({ initialAdmin = false, children }: {
   initialAdmin?: boolean;
-  children: (user: AccountUser) => ReactNode;
+  children: (user: AccountUser, turnstileSiteKey?: string) => ReactNode;
 }) {
   const [session, setSession] = useState<SessionView>({ status: 'checking' });
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string>();
@@ -212,7 +212,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
         </main>
       : showAdmin && session.user.role === 'admin'
         ? <Suspense fallback={<main className="report-content" role="status">Loading admin dashboard…</main>}><AdminDashboard onDashboard={() => { setShowAdmin(false); if (/^\/admin-cert\/?$/.test(location.pathname)) history.replaceState(null, '', '/'); void refresh(false); }} /></Suspense>
-        : children(session.user)}
+        : children(session.user, turnstileSiteKey)}
   </div>;
   return <CredentialsForm key={turnstileSiteKey ?? 'unconfigured'} onAuthenticated={changeSession} turnstileSiteKey={turnstileSiteKey} />;
 }

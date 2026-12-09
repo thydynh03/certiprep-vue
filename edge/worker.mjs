@@ -287,9 +287,15 @@ async function dispatch(request, env, url, traceId, operations) {
       const input = await readJson(request);
       const existing = await attempts.active(current.id, traceId);
       if (existing) return Response.json(existing, { status: 201 });
+      const address = (isolated && request.headers.get('X-Certiprep-Fixture-Peer')) || request.headers.get('CF-Connecting-IP');
+      await verifyTurnstile(env, {
+        token: input.turnstileToken,
+        action: 'start_exam',
+        hostname: url.hostname,
+        ip: address && isIP(address) ? address : undefined,
+      });
       if (current.role !== 'admin' && !isolated) {
         const security = edgeSecurity(operations);
-        const address = request.headers.get('CF-Connecting-IP');
         await security.rateLimit(`attempt:start:${current.id}`, 5);
         await security.rateLimit(`attempt:daily:device:${device.id}`, 5, DAY_WINDOW_MS);
         if (device.headerId && device.headerId !== device.id) {
