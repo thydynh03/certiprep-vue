@@ -167,6 +167,9 @@ test('admin sidebar remains visible and presence table paginates in dark mode', 
   await page.getByLabel('Email').fill('admin-browser@example.test');
   await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const heading = page.getByRole('heading', { name: 'Admin dashboard' });
+  await expect(heading).toBeFocused();
+  await expect(heading).toHaveCSS('outline-style', 'none');
   const panel = page.locator('.ops-presence');
   const rows = panel.locator('tbody tr');
   await expect(rows).toHaveCount(8);
