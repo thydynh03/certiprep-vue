@@ -1,6 +1,7 @@
 import { createAdminMonitor } from './admin-metrics.mjs';
 import { withPostgresTransaction } from './postgres-db.mjs';
 import { EXAM_LOCK_MS, examLockRemaining, shortcutAction } from './exam-lock.mjs';
+import { certificationRequestAction, certificationRequestDetail } from './certification-requests.mjs';
 
 const roles = new Set(['admin', 'candidate']);
 const statuses = new Set(['active', 'disabled']);
@@ -62,7 +63,8 @@ export function openPostgresAdministration(pool, { now = Date.now } = {}) {
     const { rows: [event] } = await client.query(`
       INSERT INTO audit_log (at, actor_id, action, target_id, outcome, trace_id, detail_json)
       VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb) RETURNING id
-    `, [now(), idOrNull(actorId), action, idOrNull(targetId), outcome, safeTrace, auditDetails(detail)]);
+    `, [now(), idOrNull(actorId), action, idOrNull(targetId), outcome, safeTrace,
+      action === certificationRequestAction ? certificationRequestDetail(detail) : auditDetails(detail)]);
     return event.id;
   }
 
@@ -111,7 +113,7 @@ export function openPostgresAdministration(pool, { now = Date.now } = {}) {
     });
   }
 
-  async function overview(search = '', { pageSize, usersBefore, eventsBefore, activityOnly = false } = {}) {
+  async function overview(search = '', { pageSize, usersBefore, eventsBefore, activityOnly = false, certificationRequestsOnly = false } = {}) {
     if (typeof search !== 'string' || search.length > 100) throw adminError(400, 'Use a search term of at most 100 characters.', 'invalid_user_search');
     const query = search.trim().normalize('NFC').toLowerCase();
     const cursor = usersBefore && /^(\d{1,15})\.([a-zA-Z0-9-]{1,80})$/.exec(usersBefore);
@@ -128,7 +130,8 @@ export function openPostgresAdministration(pool, { now = Date.now } = {}) {
         ${query ? 'AND (strpos(lower(normalize(display_name, NFC)), $4) > 0 OR strpos(email, $4) > 0)' : ''}
         ORDER BY created_at DESC, id COLLATE "C" DESC LIMIT $3`, [...bounds, userLimit + 1, ...(query ? [query] : [])]),
       pool.query(`SELECT id, at, action, outcome, actor_id, target_id, trace_id, detail_json FROM audit_log
-        WHERE id < $1 ${activityOnly ? "AND action NOT LIKE 'admin.%'" : ''} ORDER BY id DESC LIMIT $2`, [eventId, eventLimit + 1]),
+        WHERE id < $1 ${activityOnly ? "AND action NOT LIKE 'admin.%'" : ''} ${certificationRequestsOnly ? 'AND action = $3' : ''}
+        ORDER BY id DESC LIMIT $2`, [eventId, eventLimit + 1, ...(certificationRequestsOnly ? [certificationRequestAction] : [])]),
     ]);
     const userPage = users.rows.slice(0, userLimit).map(userView);
     const eventPage = events.rows.slice(0, eventLimit).map(eventView);

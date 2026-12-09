@@ -1,3 +1,5 @@
+import { certificationRequestAction, certificationRequestDetail } from '../server/certification-requests.mjs';
+
 const eventPattern = /^[a-z_]+\.[a-z_]+$/;
 const identifier = /^[a-zA-Z0-9-]{1,80}$/;
 const tracePattern = /^(?!0+$)[a-f0-9]{32}$/;
@@ -19,6 +21,7 @@ export function prepareAudit(db, { at = Date.now(), actorId, action, targetId, o
   return db.prepare(`INSERT INTO audit_log (at, actor_id, action, target_id, outcome, trace_id, detail_json)
     SELECT ?, ?, ?, ?, ?, ?, ? WHERE ${condition}`).bind(
     at, idOrNull(actorId), action, idOrNull(targetId), outcome,
-    tracePattern.test(traceId) ? traceId : null, auditDetails(detail), ...bindings,
+    tracePattern.test(traceId) ? traceId : null,
+    action === certificationRequestAction ? JSON.stringify(certificationRequestDetail(detail)) : auditDetails(detail), ...bindings,
   );
 }

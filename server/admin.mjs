@@ -1,4 +1,5 @@
 import { EXAM_LOCK_MS, examLockRemaining, shortcutAction } from './exam-lock.mjs';
+import { certificationRequestAction, certificationRequestDetail } from './certification-requests.mjs';
 
 const roles = new Set(['admin', 'candidate']);
 const statuses = new Set(['active', 'disabled']);
@@ -63,6 +64,7 @@ export function openAdministration(db, { now = Date.now } = {}) {
   const searchUsers = db.prepare(`SELECT ${accountFields} FROM users WHERE (created_at, id) < (?, ?) AND (instr(admin_search_text(display_name), ?) > 0 OR instr(email, ?) > 0) ORDER BY created_at DESC, id DESC LIMIT ?`);
   const listAudit = db.prepare('SELECT * FROM audit_log WHERE id < ? ORDER BY id DESC LIMIT ?');
   const listActivity = db.prepare("SELECT * FROM audit_log WHERE id < ? AND action NOT LIKE 'admin.%' ORDER BY id DESC LIMIT ?");
+  const listRequests = db.prepare('SELECT * FROM audit_log WHERE id < ? AND action = ? ORDER BY id DESC LIMIT ?');
   const changeUser = db.prepare('UPDATE users SET role = ?, status = ? WHERE id = ?');
   const revokeSessions = db.prepare('DELETE FROM sessions WHERE user_id = ?');
   const otherAdmin = db.prepare("SELECT 1 FROM users WHERE role = 'admin' AND status = 'active' AND id <> ? LIMIT 1");
@@ -80,7 +82,8 @@ export function openAdministration(db, { now = Date.now } = {}) {
     }
     const idOrNull = value => typeof value === 'string' && identifier.test(value) ? value : null;
     const safeTrace = typeof traceId === 'string' && /^[a-f0-9]{32}$/.test(traceId) ? traceId : null;
-    const result = writeAudit.run(now(), idOrNull(actorId), action, idOrNull(targetId), outcome, safeTrace, auditDetails(detail));
+    const serialized = action === certificationRequestAction ? JSON.stringify(certificationRequestDetail(detail)) : auditDetails(detail);
+    const result = writeAudit.run(now(), idOrNull(actorId), action, idOrNull(targetId), outcome, safeTrace, serialized);
     return Number(result.lastInsertRowid);
   }
 
@@ -129,7 +132,7 @@ export function openAdministration(db, { now = Date.now } = {}) {
     });
   }
 
-  function overview(search = '', { pageSize, usersBefore, eventsBefore, activityOnly = false } = {}) {
+  function overview(search = '', { pageSize, usersBefore, eventsBefore, activityOnly = false, certificationRequestsOnly = false } = {}) {
     if (typeof search !== 'string' || search.length > 100) throw adminError(400, 'Use a search term of at most 100 characters.', 'invalid_user_search');
     const query = search.trim().normalize('NFC').toLowerCase();
     const cursor = usersBefore && /^(\d{1,15})\.([a-zA-Z0-9-]{1,80})$/.exec(usersBefore);
@@ -142,7 +145,9 @@ export function openAdministration(db, { now = Date.now } = {}) {
     const eventLimit = pageSize ?? 100;
     const bounds = cursor ? [Number(cursor[1]), cursor[2]] : [Number.MAX_SAFE_INTEGER, ''];
     const users = (query ? searchUsers.all(...bounds, query, query, userLimit + 1) : listUsers.all(...bounds, userLimit + 1)).map(userView);
-    const events = (activityOnly ? listActivity : listAudit).all(eventId, eventLimit + 1).map(row => ({
+    const eventRows = certificationRequestsOnly ? listRequests.all(eventId, certificationRequestAction, eventLimit + 1)
+      : (activityOnly ? listActivity : listAudit).all(eventId, eventLimit + 1);
+    const events = eventRows.map(row => ({
       id: row.id, at: row.at, action: row.action, outcome: row.outcome,
       ...(row.actor_id && { actorId: row.actor_id }), ...(row.target_id && { targetId: row.target_id }),
       ...(row.trace_id && { traceId: row.trace_id }), ...(row.detail_json && { detail: JSON.parse(row.detail_json) }),

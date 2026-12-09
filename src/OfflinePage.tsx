@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useOnlineStatus } from './network-status';
+import { useI18n } from './i18n';
+import { GlobalControls } from './theme';
 import './accounts.css';
 
 export default function OfflinePage({
@@ -12,32 +14,31 @@ export default function OfflinePage({
   onRetry: () => void;
 }) {
   const online = useOnlineStatus();
+  const { t } = useI18n();
 
   useEffect(() => {
-    document.title = `${online ? 'Connection error' : 'Offline'} | CertiPrep`;
-  }, [online]);
+    document.title = `${online ? t('offline.eyebrowError') : t('offline.eyebrowOffline')} | CertiPrep`;
+  }, [online, t]);
 
   return (
     <div className="account-shell">
-      <header className="account-header">
-        <a className="certiprep-brand" href="/">CertiPrep</a>
+      <header className="account-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 24px' }}>
+        <a className="certiprep-brand" href="/">{t('app.brand')}</a>
+        <GlobalControls />
       </header>
       <main className="account-main">
         <section className="account-card" aria-labelledby="offline-title">
-          <p className="account-eyebrow">{online ? 'Network Error' : 'Offline'}</p>
-          <h1 id="offline-title">{title ?? (online ? 'Unable to reach CertiPrep' : 'You are offline')}</h1>
+          <p className="account-eyebrow">{online ? t('offline.eyebrowError') : t('offline.eyebrowOffline')}</p>
+          <h1 id="offline-title">{title ?? (online ? t('offline.titleError') : t('offline.titleOffline'))}</h1>
           <p className="account-copy">
-            {message ??
-              (online
-                ? 'The server could not be reached right now. Check your connection and try again.'
-                : 'Your device is not connected to the internet. Reconnect to load your courses and sync exam progress.')}
+            {message ?? (online ? t('offline.msgError') : t('offline.msgOffline'))}
           </p>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button type="button" className="account-submit" onClick={onRetry}>
-              Try again
+              {t('common.retry')}
             </button>
             <a className="secondary" href="/" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>
-              Reload home
+              {t('offline.reloadHome')}
             </a>
           </div>
         </section>

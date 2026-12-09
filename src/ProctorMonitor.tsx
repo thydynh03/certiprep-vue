@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createFaceDetector } from './face-detector';
 import type { FaceMonitorDetector } from './face-detector';
+import { useI18n } from './i18n';
+import type { I18nKey } from './i18n';
 import { observe } from './proctor-rules';
 import type { Incident, Observation, RuleState } from './proctor-rules';
 
@@ -8,11 +10,12 @@ declare global { interface Window { __proctorObserve?: (observation: Observation
 export function requestExamFullscreen() { try { void document.documentElement.requestFullscreen?.().catch(() => {}); } catch { /* Button remains available. */ } }
 
 export default function ProctorMonitor({ onIncident }: { onIncident: (incident: Incident) => void }) {
+  const { t } = useI18n();
   const callback = useRef(onIncident); callback.current = onIncident;
   const video = useRef<HTMLVideoElement>(null);
   const [selfView, setSelfView] = useState(false);
-  const [face, setFace] = useState('Face monitoring starting');
-  const [audio, setAudio] = useState('Audio monitoring starting');
+  const [face, setFace] = useState<I18nKey>('monitor.faceStarting');
+  const [audio, setAudio] = useState<I18nKey>('monitor.audioStarting');
   const [fullscreen, setFullscreen] = useState(!!document.fullscreenElement);
   useEffect(() => {
     let stopped = false; let rules: RuleState = {}; let detector: FaceMonitorDetector | undefined;
@@ -22,7 +25,7 @@ export default function ProctorMonitor({ onIncident }: { onIncident: (incident: 
     if (import.meta.env.DEV) window.__proctorObserve = emit;
     const acceptStream = (stream: MediaStream) => { if (stopped) { stream.getTracks().forEach(t => t.stop()); return false; } streams.push(stream); return true; };
     const fake = import.meta.env.DEV && window.__proctorFakeDetector;
-    if (fake) setFace('Face monitoring simulated');
+    if (fake) setFace('monitor.faceSimulated');
     if (!fake) void (async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
@@ -31,8 +34,8 @@ export default function ProctorMonitor({ onIncident }: { onIncident: (incident: 
         if (stopped) return;
         const loaded = await createFaceDetector();
         if (stopped) { loaded.close(); return; }
-        detector = loaded; setFace('Face monitoring active');
-      } catch { if (!stopped) setFace('Face monitoring unavailable'); }
+        detector = loaded; setFace('monitor.faceActive');
+      } catch { if (!stopped) setFace('monitor.faceUnavailable'); }
     })();
     void (async () => {
       try {
@@ -40,15 +43,15 @@ export default function ProctorMonitor({ onIncident }: { onIncident: (incident: 
         if (!acceptStream(stream)) return;
         context = new AudioContext(); analyser = context.createAnalyser(); analyser.fftSize = 2048;
         context.createMediaStreamSource(stream).connect(analyser); await context.resume();
-        if (!stopped) setAudio('Audio monitoring active');
-      } catch { if (!stopped) setAudio('Audio monitoring unavailable'); }
+        if (!stopped) setAudio('monitor.audioActive');
+      } catch { if (!stopped) setAudio('monitor.audioUnavailable'); }
     })();
     const samples = new Float32Array(2048);
     const timer = window.setInterval(() => {
       const at = Date.now();
       if (detector && preview.readyState >= 2 && !document.hidden) {
         try { emit({ at, type: 'face', ...detector.observe(preview, performance.now()) }); }
-        catch { detector.close(); detector = undefined; setFace('Face monitoring unavailable'); }
+        catch { detector.close(); detector = undefined; setFace('monitor.faceUnavailable'); }
       }
       if (analyser && context?.state === 'running') {
         analyser.getFloatTimeDomainData(samples);
@@ -77,9 +80,9 @@ export default function ProctorMonitor({ onIncident }: { onIncident: (incident: 
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     };
   }, []);
-  return <div className="monitor-status"><span role="status">● Monitoring active</span><small>{face} · {audio}</small>
-    {!fullscreen && <button onClick={requestExamFullscreen}>Enter fullscreen</button>}
-    <button aria-pressed={selfView} onClick={() => setSelfView(v => !v)}>{selfView ? 'Hide' : 'Show'} self-view</button>
-    <video ref={video} muted playsInline aria-label="Exam webcam self-view" className={selfView ? 'monitor-preview' : 'monitor-hidden'} />
+  return <div className="monitor-status"><span role="status">{t('monitor.active')}</span><small>{t(face)} · {t(audio)}</small>
+    {!fullscreen && <button onClick={requestExamFullscreen}>{t('monitor.enterFullscreen')}</button>}
+    <button aria-pressed={selfView} onClick={() => setSelfView(v => !v)}>{selfView ? t('monitor.hideSelfView') : t('monitor.showSelfView')}</button>
+    <video ref={video} muted playsInline aria-label={t('monitor.webcamAria')} className={selfView ? 'monitor-preview' : 'monitor-hidden'} />
   </div>;
 }

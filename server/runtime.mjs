@@ -13,6 +13,7 @@ import { createPostgresPool, parsePostgresUrl } from './postgres-db.mjs';
 import { createTelemetry } from './telemetry.mjs';
 import { createRelay } from './relay.mjs';
 import { EXAM_LOCK_MS, examLockError, shortcutAction } from './exam-lock.mjs';
+import { certificationRequestAction, certificationRequestDetail } from './certification-requests.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const publicFiles = resolve(root, 'dist');
@@ -208,6 +209,15 @@ export async function createApi(options = {}) {
           json(res, 200, { examLockMs: user.role === 'candidate' ? EXAM_LOCK_MS : 0 });
           break;
         }
+        case 'POST /api/certification-requests': {
+          const user = await requireUser(req);
+          const detail = certificationRequestDetail(await readJson(req, 2048));
+          accounts.rateLimit(`certification-request:${user.id}`, 4);
+          await administration.record({ action: certificationRequestAction, actorId: user.id, detail,
+            outcome: 'success', traceId: traceContext.getStore()?.traceId });
+          res.writeHead(204).end();
+          break;
+        }
         case 'POST /api/telemetry/browser': {
           telemetry.browser(req.headers.traceparent, await readJson(req, 512));
           res.writeHead(204).end();
@@ -270,6 +280,7 @@ export async function createApi(options = {}) {
         pageSize: params.has('limit') ? Number(params.get('limit')) : undefined,
         usersBefore: params.get('usersBefore'), eventsBefore: params.get('eventsBefore'),
         activityOnly: params.get('view') === 'activity',
+        certificationRequestsOnly: params.get('action') === certificationRequestAction,
       };
       return json(res, 200, await storage('admin.overview', () => administration.overview(params.get('q') ?? '', page)));
     }

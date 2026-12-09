@@ -7,11 +7,14 @@ import TurnstileChallenge from './TurnstileChallenge';
 import OfflinePage from './OfflinePage';
 import { NetworkBanner } from './network-status';
 import { clearAttemptClientCaches } from './attempt-client';
+import { useI18n } from './i18n';
+import { GlobalControls } from './theme';
 import './accounts.css';
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'));
 
 function PracticeLockDialog({ pending }: { pending: boolean }) {
+  const { t } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -19,18 +22,19 @@ function PracticeLockDialog({ pending }: { pending: boolean }) {
     return () => element?.close();
   }, []);
   return <dialog className="practice-lock" ref={dialog} aria-labelledby="practice-lock-title" onCancel={event => event.preventDefault()}>
-    <h2 id="practice-lock-title">Practice temporarily locked</h2>
-    <p>{pending ? 'Reporting the browser shortcut…' : 'Close developer tools if they are open. Practice will become available automatically after the temporary lock ends.'}</p>
+    <h2 id="practice-lock-title">{t('lock.title')}</h2>
+    <p>{pending ? t('lock.pending') : t('lock.msg')}</p>
   </dialog>;
 }
 
 type SessionView = { status: 'checking' | 'unavailable' } | { status: 'ready'; user: AccountUser | null };
 
 function AccountFrame({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   return <div className="account-portal">
-    <header className="account-brand"><span className="account-brand-mark" aria-hidden="true">CP</span>CertiPrep</header>
+    <header className="account-brand"><span className="account-brand-mark" aria-hidden="true">CP</span>{t('app.brand')}<GlobalControls /></header>
     <main className="account-main">{children}</main>
-    <footer className="account-footer">Certification practice simulator</footer>
+    <footer className="account-footer">{t('app.portal')}</footer>
   </div>;
 }
 
@@ -38,13 +42,14 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
   onAuthenticated: (user: AccountUser) => void;
   turnstileSiteKey?: string;
 }) {
+  const { t } = useI18n();
   const [register, setRegister] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [challengeVersion, setChallengeVersion] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
-  const title = register ? 'Create your account' : 'Sign in to CertiPrep';
+  const title = register ? t('auth.registerHeading') : t('auth.signInHeading');
 
   useEffect(() => { heading.current?.focus(); }, [register]);
 
@@ -62,7 +67,7 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
         : await loginAccount(email, password, turnstileToken ?? undefined);
       onAuthenticated(user);
     } catch (reason) {
-      setError(reason instanceof AccountRequestError ? reason.message : 'The account service is unavailable. Please try again.');
+      setError(reason instanceof AccountRequestError ? reason.message : t('offline.msgError'));
       setTurnstileToken(null);
       setChallengeVersion(value => value + 1);
       setPending(false);
@@ -72,22 +77,22 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
   return <AccountFrame>
     <section className="account-card" aria-labelledby="account-title">
       <h1 id="account-title" tabIndex={-1} ref={heading}>{title}</h1>
-      <p>Rehearse exam day and keep track of your practice.</p>
+      <p>{t('app.portal')}</p>
       <form key={String(register)} onSubmit={submit} aria-busy={pending}>
-        {register && <label>Display name<input name="displayName" autoComplete="name" required maxLength={80} /></label>}
-        <label>Email<input type="email" name="email" autoComplete="username" required maxLength={254} /></label>
-        <label>Password<input type="password" name="password" autoComplete={register ? 'new-password' : 'current-password'}
+        {register && <label>{t('auth.displayName')}<input name="displayName" autoComplete="name" required maxLength={80} /></label>}
+        <label>{t('auth.email')}<input type="email" name="email" autoComplete="username" required maxLength={254} /></label>
+        <label>{t('auth.password')}<input type="password" name="password" autoComplete={register ? 'new-password' : 'current-password'}
           required minLength={register ? 12 : undefined} maxLength={256} aria-describedby={register ? 'password-hint' : undefined} /></label>
-        {register && <p className="account-field-hint" id="password-hint">Use at least 12 characters.</p>}
+        {register && <p className="account-field-hint" id="password-hint">{t('auth.passwordHint')}</p>}
         {turnstileSiteKey && <TurnstileChallenge key={`${turnstileSiteKey}:${challengeVersion}`} siteKey={turnstileSiteKey}
           action={register ? 'register' : 'login'} disabled={pending} onToken={setTurnstileToken} />}
         {error && <p className="account-error" role="alert">{error}</p>}
         <button className="account-submit" type="submit" disabled={pending || Boolean(turnstileSiteKey && !turnstileToken)}>
-          {register ? (pending ? 'Creating account…' : 'Create account') : (pending ? 'Signing in…' : 'Sign in')}
+          {register ? (pending ? t('auth.registering') : t('auth.registerBtn')) : (pending ? t('auth.signingIn') : t('auth.signInBtn'))}
         </button>
       </form>
       <button className="account-switch" type="button" disabled={pending} onClick={() => { setError(''); setTurnstileToken(null); setRegister(!register); }}>
-        {register ? 'Back to sign in' : 'Create an account'}
+        {register ? t('auth.signInTab') : t('auth.registerTab')}
       </button>
     </section>
   </AccountFrame>;
@@ -97,6 +102,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   initialAdmin?: boolean;
   children: (user: AccountUser, turnstileSiteKey?: string) => ReactNode;
 }) {
+  const { t } = useI18n();
   const [session, setSession] = useState<SessionView>({ status: 'checking' });
   const [turnstileSiteKey, setTurnstileSiteKey] = useState<string>();
   const [signingOut, setSigningOut] = useState(false);
@@ -241,7 +247,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     };
   }, [candidateId, refresh]);
 
-  if (session.status === 'checking') return <AccountFrame><p role="status">Checking your session…</p></AccountFrame>;
+  if (session.status === 'checking') return <AccountFrame><p role="status">{t('auth.checking')}</p></AccountFrame>;
   if (session.status === 'unavailable') return <OfflinePage onRetry={() => { void refresh(); }} />;
 
   if (session.status === 'ready' && session.user) return <div className="account-workspace" key={session.user.id}>
@@ -249,21 +255,22 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     <NetworkBanner onRetry={() => { void refresh(false); }} />
     <div className="account-session-bar" aria-label="Account actions" role="region">
       <span>{session.user.displayName}</span>
-      {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => setShowAdmin(true)}>Admin dashboard</button>}
-      <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
+      <GlobalControls />
+      {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => setShowAdmin(true)}>{t('auth.adminDashboard')}</button>}
+      <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>
     </div>
     {signOutError && <p role="alert" className="account-session-error">{signOutError}</p>}
     {initialAdmin && session.user.role !== 'admin'
       ? <main className="account-main">
           <section className="account-card" aria-labelledby="admin-denied-title">
-            <p className="account-eyebrow">Error 403</p>
-            <h1 id="admin-denied-title">Admin access required</h1>
-            <p className="account-copy">This account does not have administrator permissions for <code>/admin-cert</code>.</p>
-            <a className="account-submit" href="/" style={{ display: 'inline-block', textAlign: 'center', textDecoration: 'none' }}>Back to practice courses</a>
+            <p className="account-eyebrow">{t('auth.deniedEyebrow')}</p>
+            <h1 id="admin-denied-title">{t('auth.deniedTitle')}</h1>
+            <p className="account-copy">{t('auth.deniedMsg')}</p>
+            <a className="account-submit" href="/" style={{ display: 'inline-block', textAlign: 'center', textDecoration: 'none' }}>{t('common.backToCourses')}</a>
           </section>
         </main>
       : showAdmin && session.user.role === 'admin'
-        ? <Suspense fallback={<main className="report-content" role="status">Loading admin dashboard…</main>}><AdminDashboard onDashboard={() => { setShowAdmin(false); if (/^\/admin-cert\/?$/.test(location.pathname)) history.replaceState(null, '', '/'); void refresh(false); }} /></Suspense>
+        ? <Suspense fallback={<main className="report-content" role="status">{t('auth.loadingAdmin')}</main>}><AdminDashboard onDashboard={() => { setShowAdmin(false); if (/^\/admin-cert\/?$/.test(location.pathname)) history.replaceState(null, '', '/'); void refresh(false); }} /></Suspense>
         : (!candidateId || workspaceUserId === candidateId) && children(session.user, turnstileSiteKey)}
   </div>;
   return <CredentialsForm key={turnstileSiteKey ?? 'unconfigured'} onAuthenticated={changeSession} turnstileSiteKey={turnstileSiteKey} />;

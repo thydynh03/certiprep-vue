@@ -2,6 +2,7 @@ import { isIP } from 'node:net';
 import { SESSION_TTL_MS } from '../server/account-domain.mjs';
 import { apiRoute } from '../server/telemetry.mjs';
 import { EXAM_LOCK_MS, examLockError, shortcutAction } from '../server/exam-lock.mjs';
+import { certificationRequestAction, certificationRequestDetail } from '../server/certification-requests.mjs';
 import { openEdgeAccounts } from './accounts.mjs';
 import { openEdgeAdministration, readEdgeAdminMetrics } from './admin.mjs';
 import { openEdgeAttempts } from './attempts.mjs';
@@ -229,6 +230,13 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
         await audit(shortcutAction, user.id, undefined, 'denied');
       }
       return Response.json({ examLockMs: user.role === 'candidate' ? EXAM_LOCK_MS : 0 });
+    }
+    case 'POST /api/certification-requests': {
+      const user = await requireUser();
+      const detail = certificationRequestDetail(await readJson(request, 2048));
+      await edgeSecurity(operations).rateLimit(`certification-request:${user.id}`, 4);
+      await administration.record({ action: certificationRequestAction, actorId: user.id, detail, traceId });
+      return new Response(null, { status: 204 });
     }
     case 'POST /api/telemetry/browser':
       await readJson(request, 512);

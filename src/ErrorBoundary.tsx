@@ -1,6 +1,16 @@
 import { Component } from 'react';
 import type { ContextType, ErrorInfo, ReactNode } from 'react';
 import { PRACTICE_VIEW_KEY, PracticeStorageContext } from './account-storage';
+import { useI18n } from './i18n';
+
+function ErrorFallback({ onReturn }: { onReturn: () => void }) {
+  const { t } = useI18n();
+  return <main className="report-content" role="alert">
+    <h1>{t('error.boundaryTitle')}</h1>
+    <p>{t('error.boundaryMsg')}</p>
+    <button className="primary" autoFocus onClick={onReturn}>{t('common.returnToDashboard')}</button>
+  </main>;
+}
 
 interface State { error: Error | null }
 
@@ -23,10 +33,6 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
 
   render() {
     if (!this.state.error) return this.props.children;
-    return <main className="report-content" role="alert">
-      <h1>Something went wrong</h1>
-      <p>The practice simulator hit an unexpected error. Your saved progress has been kept where possible.</p>
-      <button className="primary" autoFocus onClick={this.returnToDashboard}>Return to dashboard</button>
-    </main>;
+    return <ErrorFallback onReturn={this.returnToDashboard} />;
   }
 }

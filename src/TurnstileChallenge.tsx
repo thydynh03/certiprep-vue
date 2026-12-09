@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from './i18n';
 
 type ChallengeAction = 'login' | 'register' | 'start_exam';
 type Turnstile = {
@@ -52,6 +53,7 @@ export default function TurnstileChallenge({ siteKey, action, disabled, onToken 
   disabled: boolean;
   onToken: (token: string | null) => void;
 }) {
+  const { t } = useI18n();
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [retry, setRetry] = useState(0);
@@ -91,10 +93,10 @@ export default function TurnstileChallenge({ siteKey, action, disabled, onToken 
 
   return <div className="account-verification">
     <div ref={container} />
-    {state === 'loading' && <p role="status">Loading verification…</p>}
+    {state === 'loading' && <p role="status">{t('turnstile.loading')}</p>}
     {state === 'failed' && <div role="alert">
-      <p>Verification could not be completed.</p>
-      <button className="account-switch" type="button" disabled={disabled} onClick={() => { setState('loading'); setRetry(current => current + 1); }}>Try verification again</button>
+      <p>{t('turnstile.failed')}</p>
+      <button className="account-switch" type="button" disabled={disabled} onClick={() => { setState('loading'); setRetry(current => current + 1); }}>{t('turnstile.retry')}</button>
     </div>}
   </div>;
 }

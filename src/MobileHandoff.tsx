@@ -3,12 +3,14 @@ import QRCode from 'qrcode';
 import { accountRequest } from './account-client';
 import { PHOTO_LABELS, requiredPhotos } from './checkin-state';
 import type { PhotoKey } from './checkin-state';
+import { useI18n } from './i18n';
 import { parseRelayMessage, relayUrl } from './relay-message';
 
 type Pair = { sessionId: string; desktopToken: string; mobileToken: string; relayKey?: string };
 type Host = { name: string; ip: string };
 
 export default function MobileHandoff({ onDone, retake }: { retake?: PhotoKey; onDone: (photos: Partial<Record<PhotoKey, string>>) => void }) {
+  const { t } = useI18n();
   const [hosts, setHosts] = useState<Host[]>([]);
   const [host, setHost] = useState('');
   const [pair, setPair] = useState<Pair>();
@@ -30,7 +32,7 @@ export default function MobileHandoff({ onDone, retake }: { retake?: PhotoKey; o
           const response = await fetch('/__lan', { signal: controller.signal });
           if (!response.ok) throw new Error();
           const { ip, candidates } = await response.json() as { ip: string; candidates: Host[] };
-          if (!controller.signal.aborted) { setHost(ip); setHosts(candidates?.length ? candidates : [{ name: 'Local host', ip }]); }
+          if (!controller.signal.aborted) { setHost(ip); setHosts(candidates?.length ? candidates : [{ name: t('mobile.localHost'), ip }]); }
           return;
         } catch { /* Fall back to the current origin. */ }
       }
@@ -77,7 +79,7 @@ export default function MobileHandoff({ onDone, retake }: { retake?: PhotoKey; o
         if (closed || completed) return;
         if (event.code === 1006 && retries < 4) { retries += 1; reconnect = setTimeout(connect, 700 * retries); return; }
         setPair(undefined);
-        setError('Phone check-in disconnected or expired. Start a new session or use your webcam.');
+        setError(t('mobile.disconnected'));
       };
     }
 
@@ -89,7 +91,7 @@ export default function MobileHandoff({ onDone, retake }: { retake?: PhotoKey; o
         activePair = result;
         desktopGrant = result.desktopToken;
         connect();
-      }).catch(() => { if (!closed) setError('Phone check-in is unavailable. Try again or use your webcam.'); });
+      }).catch(() => { if (!closed) setError(t('mobile.unavailable')); });
     });
 
     return () => {
@@ -98,7 +100,7 @@ export default function MobileHandoff({ onDone, retake }: { retake?: PhotoKey; o
       socket?.close();
       if (activePair && !completed) cancel(activePair.sessionId);
     };
-  }, [retake, retry]);
+  }, [retake, retry, t]);
 
   useEffect(() => {
     setUrl(''); setQr('');
@@ -109,23 +111,23 @@ export default function MobileHandoff({ onDone, retake }: { retake?: PhotoKey; o
     const link = `${origin}/m/${pair.sessionId}${retake ? '?retake=' + retake : ''}#${fragment}`;
     setUrl(link);
     void QRCode.toDataURL(link, { width: 224, margin: 2 }).then(data => { if (!cancelled) setQr(data); })
-      .catch(() => { if (!cancelled) setError('Use the link to open mobile check-in.'); });
+      .catch(() => { if (!cancelled) setError(t('mobile.qrFallback')); });
     return () => { cancelled = true; };
-  }, [host, pair, retake]);
+  }, [host, pair, retake, t]);
 
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(false), 5000); return () => clearTimeout(timer); }, [toast]);
 
   return <section className="mobile-handoff">
-    <h2>Continue on your phone</h2>
-    <p>{hosts.length > 0 ? 'Connect both devices to the same Wi-Fi, then scan this code.' : 'Scan this code with your phone.'}</p>
-    {hosts.length > 0 && <label>QR host<select value={host} onChange={event => setHost(event.target.value)}>{hosts.map(entry => <option key={entry.ip} value={entry.ip}>{entry.name}: {entry.ip}</option>)}</select></label>}
-    {qr && <img src={qr} width="224" height="224" alt="Scan QR code for mobile check-in" />}
-    {url && <a data-testid="mobile-url" href={url}>Open the phone check-in link</a>}
-    <button className="secondary" disabled={!url} onClick={() => setToast(true)}>Text me a link</button>
-    {toast && <p role="status">This is a practice step. No SMS was sent.</p>}
+    <h2>{t('mobile.heading')}</h2>
+    <p>{hosts.length > 0 ? t('mobile.wifiPrompt') : t('mobile.scanPrompt')}</p>
+    {hosts.length > 0 && <label>{t('mobile.qrHost')}<select value={host} onChange={event => setHost(event.target.value)}>{hosts.map(entry => <option key={entry.ip} value={entry.ip}>{entry.name}: {entry.ip}</option>)}</select></label>}
+    {qr && <img src={qr} width="224" height="224" alt={t('mobile.qrAlt')} />}
+    {url && <a data-testid="mobile-url" href={url}>{t('mobile.openLink')}</a>}
+    <button className="secondary" disabled={!url} onClick={() => setToast(true)}>{t('mobile.textMe')}</button>
+    {toast && <p role="status">{t('mobile.noSmsToast')}</p>}
     {error && <p role="alert">{error}</p>}
-    {(pair || error) && <button className="secondary" onClick={() => setRetry(value => value + 1)}>Start a new phone session</button>}
-    <p role="status">Waiting for photos from your phone... Mobile step {step} of 4</p>
-    <div className="photo-tray">{Object.entries(photos).map(([key, data]) => <figure key={key}><img src={data} alt={PHOTO_LABELS[key as PhotoKey]} /><figcaption>{PHOTO_LABELS[key as PhotoKey]} received &#10003;</figcaption></figure>)}</div>
+    {(pair || error) && <button className="secondary" onClick={() => setRetry(value => value + 1)}>{t('mobile.newSession')}</button>}
+    <p role="status">{t('mobile.waiting', { step })}</p>
+    <div className="photo-tray">{Object.entries(photos).map(([key, data]) => <figure key={key}><img src={data} alt={PHOTO_LABELS[key as PhotoKey]} /><figcaption>{t('mobile.received', { label: PHOTO_LABELS[key as PhotoKey] })}</figcaption></figure>)}</div>
   </section>;
 }

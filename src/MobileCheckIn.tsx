@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import PhotoCapture from './PhotoCapture';
 import { PHOTO_LABELS, requiredPhotos } from './checkin-state';
 import type { IdType, PhotoKey } from './checkin-state';
+import { useI18n } from './i18n';
 import { isRelayKey, isRelayToken, parseRelayMessage, relayUrl } from './relay-message';
+import { GlobalControls } from './theme';
 import './checkin.css';
 
 export default function MobileCheckIn({ session }: { session: string }) {
+  const { t } = useI18n();
   const token = useRef(location.hash.slice(1).split('.', 1)[0]);
   const [{ relayKey, valid: hasGrant }] = useState(() => {
     const [token, relayKey, ...rest] = location.hash.slice(1).split('.');
@@ -17,7 +20,7 @@ export default function MobileCheckIn({ session }: { session: string }) {
   const doneSent = useRef(false);
   const completeRef = useRef(false);
   const [connected, setConnected] = useState(false);
-  const [status, setStatus] = useState('Connecting to your computer. Keep the desktop check-in open.');
+  const [status, setStatus] = useState(() => t('mobile.connecting'));
   const [complete, setComplete] = useState(false);
   const [retry, setRetry] = useState(0);
   const [idType, setIdType] = useState<IdType>('passport');
@@ -33,7 +36,7 @@ export default function MobileCheckIn({ session }: { session: string }) {
     let closed = false;
     let ws: WebSocket | undefined;
     setConnected(false);
-    setStatus('Connecting to your computer. Keep the desktop check-in open.');
+    setStatus(t('mobile.connecting'));
     queueMicrotask(() => {
       if (closed) return;
       const peer = new WebSocket(relayUrl(relayKey));
@@ -62,11 +65,11 @@ export default function MobileCheckIn({ session }: { session: string }) {
       peer.onclose = () => {
         if (closed || completeRef.current) return;
         setConnected(false);
-        setStatus('Could not connect. If reconnecting does not work, open a new link from your computer.');
+        setStatus(t('mobile.couldNotConnect'));
       };
     });
     return () => { closed = true; ws?.close(); };
-  }, [hasGrant, relayKey, session, retry]);
+  }, [hasGrant, relayKey, session, retry, t]);
 
   useEffect(() => {
     const peer = socket.current;
@@ -83,16 +86,16 @@ export default function MobileCheckIn({ session }: { session: string }) {
     }
   }, [captured, step, connected, complete]);
 
-  return <div className="checkin-page mobile-checkin"><header className="checkin-header"><div className="brand certiprep-brand">CertiPrep</div><span>Practice check-in</span></header><main className="checkin-main"><section className="checkin-panel">
-    <progress className="checkin-progress" aria-label="Mobile check-in progress" value={step} max={4} />
-    <div className="checkin-title"><p>MOBILE CHECK-IN &middot; STEP {step} OF 4</p><h1>{!hasGrant ? 'Open a phone check-in link' : complete ? 'Mobile check-in complete' : target ? PHOTO_LABELS[target] : 'Sending photos'}</h1></div>
-    {!hasGrant && <p role="alert">Scan the QR code on your computer to open a valid check-in link.</p>}
-    {hasGrant && status && <p role="alert">{status}<button className="text-link" onClick={() => setRetry(value => value + 1)}>Reconnect</button></p>}
-    {connected && !complete && target && <><p>{step === 1 ? 'Center your face in good lighting against a plain background.' : step === 2 ? 'Use a sample ID and keep all edges visible.' : `Show the ${target} of your workspace, including the surrounding wall and floor.`}</p>
-      {!retake && step === 2 && !captured.includes('id-front') && <label className="id-type">Identification type<select value={idType} onChange={event => setIdType(event.target.value as IdType)}><option value="passport">Passport (photo page only)</option><option value="national-id">National ID (front and back)</option><option value="driver-licence">Driver licence (front and back)</option></select></label>}
+  return <div className="checkin-page mobile-checkin"><header className="checkin-header"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('checkin.header')}</span><GlobalControls /></header><main className="checkin-main"><section className="checkin-panel">
+    <progress className="checkin-progress" aria-label={t('mobile.progressAria')} value={step} max={4} />
+    <div className="checkin-title"><p>{t('mobile.stepOf', { step })}</p><h1>{!hasGrant ? t('mobile.openValidLink') : complete ? t('mobile.completeTitle') : target ? PHOTO_LABELS[target] : t('mobile.sendingPhotos')}</h1></div>
+    {!hasGrant && <p role="alert">{t('mobile.scanValidPrompt')}</p>}
+    {hasGrant && status && <p role="alert">{status}<button className="text-link" onClick={() => setRetry(value => value + 1)}>{t('mobile.reconnect')}</button></p>}
+    {connected && !complete && target && <><p>{step === 1 ? t('mobile.faceTip') : step === 2 ? t('mobile.idTip') : t('mobile.roomTip', { target })}</p>
+      {!retake && step === 2 && !captured.includes('id-front') && <label className="id-type">{t('mobile.idType')}<select value={idType} onChange={event => setIdType(event.target.value as IdType)}><option value="passport">{t('mobile.idPassport')}</option><option value="national-id">{t('mobile.idNational')}</option><option value="driver-licence">{t('mobile.idDriver')}</option></select></label>}
       <PhotoCapture key={target} photoKey={target} label={PHOTO_LABELS[target]} facingMode={step === 1 ? 'user' : 'environment'} fileFallback onConfirm={data => { pending.current.set(target, data); setCaptured(previous => [...previous, target]); }} />
-      <p className="checkin-note">Photos transfer through this CertiPrep server and are cleared from the relay after delivery. Camera preview needs HTTPS.</p>
+      <p className="checkin-note">{t('mobile.relayNote')}</p>
     </>}
-    {complete && <div className="completion-panel"><div className="completion-icon">&#10003;</div><p>Place your phone out of arm&apos;s reach.</p><p>Return to your computer to review your photos.</p></div>}
-    </section></main><footer className="portal-footer">Practice simulator - not affiliated with Pearson VUE</footer></div>;
+    {complete && <div className="completion-panel"><div className="completion-icon">&#10003;</div><p>{t('mobile.phoneOutOfReach')}</p><p>{t('mobile.returnComputer')}</p></div>}
+    </section></main><footer className="portal-footer">{t('app.disclaimer')}</footer></div>;
 }

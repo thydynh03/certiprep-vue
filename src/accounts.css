@@ -15,6 +15,7 @@
   font-weight: 700;
   letter-spacing: -.035em;
 }
+.account-brand .global-controls { margin-left: auto; }
 
 .account-brand-mark {
   display: grid;

@@ -4,6 +4,8 @@ import AccountPortal from './AccountPortal';
 import ErrorBoundary from './ErrorBoundary';
 import { createPracticeStorage, PracticeStorageContext } from './account-storage';
 import type { AccountUser } from './account-client';
+import { I18nProvider } from './i18n';
+import { ThemeProvider } from './theme';
 import './styles.css';
 
 const MobileCheckIn = lazy(() => import('./MobileCheckIn'));
@@ -44,9 +46,14 @@ if (isHome && import.meta.env.PROD && 'serviceWorker' in navigator) {
   }).catch(() => {});
 }
 
-root.render(<React.StrictMode>{mobile
-  ? <ErrorBoundary><Suspense fallback={loading}><MobileCheckIn session={mobile[1]} /></Suspense></ErrorBoundary>
-  : isHome || isAdmin
-    ? <AccountPortal initialAdmin={isAdmin}>{(user, turnstileSiteKey) => <SignedInPractice key={user.id} user={user} turnstileSiteKey={turnstileSiteKey} />}</AccountPortal>
-    : <ErrorBoundary><Suspense fallback={loading}><NotFoundPage path={location.pathname} /></Suspense></ErrorBoundary>
-}</React.StrictMode>);
+root.render(<React.StrictMode>
+  <I18nProvider>
+    <ThemeProvider>
+      {mobile
+        ? <ErrorBoundary><Suspense fallback={loading}><MobileCheckIn session={mobile[1]} /></Suspense></ErrorBoundary>
+        : isHome || isAdmin
+          ? <AccountPortal initialAdmin={isAdmin}>{(user, turnstileSiteKey) => <SignedInPractice key={user.id} user={user} turnstileSiteKey={turnstileSiteKey} />}</AccountPortal>
+          : <ErrorBoundary><Suspense fallback={loading}><NotFoundPage path={location.pathname} /></Suspense></ErrorBoundary>}
+    </ThemeProvider>
+  </I18nProvider>
+</React.StrictMode>);

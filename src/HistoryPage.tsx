@@ -4,12 +4,14 @@ import { getExamHistory, importHistory } from './attempt-client';
 import type { SavedHistory } from './attempt-client';
 import { addEntry, readHistory, weakestDomains } from './history';
 import type { HistoryEntry } from './history';
+import { useI18n } from './i18n';
 
 const minutes = (ms: number) => `${Math.floor(ms / 60000)}m ${Math.round(ms % 60000 / 1000)}s`;
 
 export function Sparkline({ entries }: { entries: HistoryEntry[] }) {
+  const { t } = useI18n();
   const values = entries.map(e => e.percent);
-  if (values.length < 2) return <p className="muted">Complete at least two attempts to see a trend.</p>;
+  if (values.length < 2) return <p className="muted">{t('history.needTwo')}</p>;
   const w = 240, h = 60;
   const points = values.map((v, i) => `${(i / (values.length - 1) * (w - 8) + 4).toFixed(1)},${(h - 4 - v / 100 * (h - 8)).toFixed(1)}`).join(' ');
   return <svg className="sparkline" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={`Score trend over ${values.length} attempts: ${values.join('%, ')}%`}>
@@ -21,6 +23,7 @@ export function Sparkline({ entries }: { entries: HistoryEntry[] }) {
 const HISTORY_PAGE_SIZE = 10;
 
 export default function HistoryPage({ onDashboard, onReport }: { onDashboard: () => void; onReport: (id: string) => void }) {
+  const { t } = useI18n();
   const { local } = usePracticeStorage();
   const [entries, setEntries] = useState<SavedHistory[]>([]);
   const [page, setPage] = useState(1);
@@ -37,7 +40,7 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
     setLoading(true);
     setError('');
     try { setEntries((await getExamHistory()).entries); }
-    catch { setError('Could not load practice history.'); }
+    catch { setError(t('history.loadError')); }
     finally { setLoading(false); }
   }
   useEffect(() => { void load(); }, []);
@@ -54,27 +57,27 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
     finally { setImporting(false); }
   }
   return <div className="report-page min-h-dvh">
-    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">CertiPrep</div><span>Practice history</span></header>
+    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('history.header')}</span></header>
     <main className="report-content">
-      <h1>Practice history</h1>
-      <p className="muted">Your account stores the latest 100 entries. Imported browser results are labeled separately.</p>
-      {legacy.length > 0 && <section className="report-section"><h2>Older browser history</h2>{confirm ? <><p>Import {legacy.length} browser history entries into this account? Only continue if these are your results.</p><div className="flex gap-2"><button className="secondary" disabled={importing} onClick={() => setConfirm(false)}>Cancel import</button><button className="primary" disabled={importing} onClick={() => { void confirmImport(); }}>Confirm history import</button></div></> : <button className="secondary" onClick={() => setConfirm(true)}>Import browser history</button>}</section>}
+      <h1>{t('history.header')}</h1>
+      <p className="muted">{t('history.subtitle')}</p>
+      {legacy.length > 0 && <section className="report-section"><h2>{t('history.olderTitle')}</h2>{confirm ? <><p>{t('history.importConfirm', { count: legacy.length })}</p><div className="flex gap-2"><button className="secondary" disabled={importing} onClick={() => setConfirm(false)}>{t('history.cancelImport')}</button><button className="primary" disabled={importing} onClick={() => { void confirmImport(); }}>{t('history.confirmImport')}</button></div></> : <button className="secondary" onClick={() => setConfirm(true)}>{t('history.importBtn')}</button>}</section>}
       {notice && <p role="status">{notice}</p>}
-      {loading ? <p role="status">Loading practice history…</p> : error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { void load(); }}>Retry history</button></> : !entries.length ? <p>No completed attempts yet. Finish a practice exam to see it here.</p> : <>
-        <section className="report-section"><h2>Trend (% correct)</h2><Sparkline entries={[...verified].reverse()} /></section>
-        <section className="report-section"><h2>Weakest domains</h2>{weak.length ? <table className="domain-table"><thead><tr><th>Domain</th><th>Exam</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody>{weak.map(d => <tr key={d.domain}><td>{d.domain}</td><td>{d.exams}</td><td>{d.correct} / {d.total}</td><td>{d.accuracy}%</td></tr>)}</tbody></table> : <p>No domain data yet.</p>}</section>
-        <section className="report-section"><h2>Attempts</h2><div className="table-scroll"><table className="domain-table history-table"><thead><tr><th>Date</th><th>Exam</th><th>Delivery</th><th>Score</th><th>Result</th><th>Time used</th><th>Check-in</th><th>Incidents</th><th>Source</th></tr></thead>
-          <tbody>{entries.slice((Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) - 1) * HISTORY_PAGE_SIZE, Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) * HISTORY_PAGE_SIZE).map(e => <tr key={`${e.source}:${e.id}`}><td><time dateTime={new Date(e.date).toISOString()}>{new Date(e.date).toLocaleString()}</time></td><td>{e.source === 'server' ? <button className="text-link" aria-label={`View ${e.examCode} score report`} onClick={() => onReport(e.id)}>{e.examCode}</button> : e.examCode}</td><td>{e.delivery === 'center' ? 'Test center' : 'OnVUE online'}</td><td>{e.score} ({e.percent}%)</td><td className={e.passed ? 'pass' : 'fail'}>{e.status === 'revoked' ? 'Revoked' : e.passed ? 'Pass' : 'Fail'}</td><td>{minutes(e.timeUsedMs)}</td><td>{e.checkinMs ? minutes(e.checkinMs) : '—'}</td><td>{e.incidents}</td><td>{e.source === 'server' ? 'Verified practice attempt' : 'Imported browser history'}</td></tr>)}</tbody></table></div>
+      {loading ? <p role="status">{t('history.loading')}</p> : error ? <><p role="alert">{error}</p><button className="secondary" onClick={() => { void load(); }}>{t('history.retry')}</button></> : !entries.length ? <p>{t('history.empty')}</p> : <>
+        <section className="report-section"><h2>{t('history.trendTitle')}</h2><Sparkline entries={[...verified].reverse()} /></section>
+        <section className="report-section"><h2>{t('history.weakTitle')}</h2>{weak.length ? <table className="domain-table"><thead><tr><th>{t('report.colDomain')}</th><th>{t('history.colExamShort')}</th><th>{t('report.colCorrect')}</th><th>{t('report.colAccuracy')}</th></tr></thead><tbody>{weak.map(d => <tr key={d.domain}><td>{d.domain}</td><td>{d.exams}</td><td>{d.correct} / {d.total}</td><td>{d.accuracy}%</td></tr>)}</tbody></table> : <p>{t('report.noDomains')}</p>}</section>
+        <section className="report-section"><h2>{t('history.attemptsTitle')}</h2><div className="table-scroll"><table className="domain-table history-table"><thead><tr><th>{t('history.colDate')}</th><th>{t('history.colExamShort')}</th><th>{t('history.colDelivery')}</th><th>{t('history.colScore')}</th><th>{t('history.colResult')}</th><th>{t('history.colTimeUsed')}</th><th>{t('history.colCheckin')}</th><th>{t('history.colIncidents')}</th><th>{t('history.colSource')}</th></tr></thead>
+          <tbody>{entries.slice((Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) - 1) * HISTORY_PAGE_SIZE, Math.min(page, Math.max(1, Math.ceil(entries.length / HISTORY_PAGE_SIZE))) * HISTORY_PAGE_SIZE).map(e => <tr key={`${e.source}:${e.id}`}><td><time dateTime={new Date(e.date).toISOString()}>{new Date(e.date).toLocaleString()}</time></td><td>{e.source === 'server' ? <button className="text-link" aria-label={`View ${e.examCode} score report`} onClick={() => onReport(e.id)}>{e.examCode}</button> : e.examCode}</td><td>{e.delivery === 'center' ? t('dash.deliveryCenter') : t('dash.deliveryOnvue')}</td><td>{e.score} ({e.percent}%)</td><td className={e.passed ? 'pass' : 'fail'}>{e.status === 'revoked' ? t('common.revoked') : e.passed ? t('common.passShort') : t('common.failShort')}</td><td>{minutes(e.timeUsedMs)}</td><td>{e.checkinMs ? minutes(e.checkinMs) : '—'}</td><td>{e.incidents}</td><td>{e.source === 'server' ? t('history.sourceServer') : t('history.sourceLegacy')}</td></tr>)}</tbody></table></div>
           {entries.length > HISTORY_PAGE_SIZE && (
             <nav className="pagination-bar" aria-label="Practice history pagination">
-              <button type="button" className="secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>Previous</button>
-              <span className="pagination-status">Page {Math.min(page, Math.ceil(entries.length / HISTORY_PAGE_SIZE))} of {Math.ceil(entries.length / HISTORY_PAGE_SIZE)}</span>
-              <button type="button" className="secondary" disabled={page >= Math.ceil(entries.length / HISTORY_PAGE_SIZE)} onClick={() => setPage(p => Math.min(Math.ceil(entries.length / HISTORY_PAGE_SIZE), p + 1))}>Next</button>
+              <button type="button" className="secondary" disabled={page <= 1} onClick={() => setPage(p => Math.max(1, p - 1))}>{t('common.previous')}</button>
+              <span className="pagination-status">{t('common.pageOf', { page: Math.min(page, Math.ceil(entries.length / HISTORY_PAGE_SIZE)), total: Math.ceil(entries.length / HISTORY_PAGE_SIZE) })}</span>
+              <button type="button" className="secondary" disabled={page >= Math.ceil(entries.length / HISTORY_PAGE_SIZE)} onClick={() => setPage(p => Math.min(Math.ceil(entries.length / HISTORY_PAGE_SIZE), p + 1))}>{t('common.next')}</button>
             </nav>
           )}
         </section>
       </>}
-      <button className="primary" onClick={onDashboard}>Return to Dashboard</button>
+      <button className="primary" onClick={onDashboard}>{t('common.returnToDashboard')}</button>
     </main>
   </div>;
 }

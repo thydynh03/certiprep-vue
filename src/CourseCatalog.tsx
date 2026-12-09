@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { examConfigs, examPlan } from './data/exams';
 import type { ExamConfig } from './data/exams';
+import { useI18n } from './i18n';
 
 type ProviderId = 'aws' | 'anthropic' | 'gcp' | 'azure' | 'devops' | 'comptia' | 'isc2' | 'cisco' | 'pmi' | 'tutorial';
 type FilterId = 'all' | ProviderId;
@@ -166,6 +167,7 @@ const FILTER_TABS: { id: FilterId; label: string; logo?: string }[] = [
 export default function CourseCatalog({ banks, selected, active, onSelect }: {
   banks: Record<string, number>; selected: string; active: boolean; onSelect: (id: string) => void;
 }) {
+  const { t } = useI18n();
   const [filter, setFilter] = useState<FilterId>('all');
   const [tier, setTier] = useState<TierFilter>('all');
   const [query, setQuery] = useState('');
@@ -240,20 +242,20 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
       <section aria-labelledby="course-catalog-title" className="course-catalog">
         <div className="cert-detail-header">
           <button type="button" className="secondary" onClick={() => setOpenCertCode(null)}>
-            ← All certifications
+            {t('catalog.allCerts')}
           </button>
           <div className="cert-detail-title">
             <img className="course-badge-img" src={openGroup.badge} alt="" width={48} height={48} decoding="async" />
             <div>
               <h1 id="course-catalog-title">{openGroup.code} — {openGroup.title}</h1>
               <p className="course-details">
-                {PROVIDERS[openGroup.provider].label} · {openGroup.tier} · {openGroup.sets.length} practice sets · {totalQuestions} questions
+                {PROVIDERS[openGroup.provider].label} · {openGroup.tier} · {t('catalog.practiceSets', { count: openGroup.sets.length })} · {t('catalog.questions', { count: totalQuestions })}
               </p>
             </div>
           </div>
         </div>
 
-        {active && <p>Finish the current attempt to switch courses.</p>}
+        {active && <p>{t('catalog.finishAttempt')}</p>}
 
         <ul className="course-grid">
           {openGroup.sets.map(set => {
@@ -273,9 +275,9 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
                     </span>
                   </span>
                   <strong>{set.setLabel}</strong>
-                  <span className="course-details">{set.count} questions · {set.minutes} min</span>
+                  <span className="course-details">{t('catalog.questions', { count: set.count })} · {t('catalog.min', { count: set.minutes })}</span>
                   <span className="course-link">
-                    {active && isSelected ? 'View current attempt' : isSelected ? 'Selected — View details' : 'Select practice set'} <span aria-hidden="true">→</span>
+                    {active && isSelected ? t('catalog.viewAttempt') : isSelected ? t('catalog.selectedDetails') : t('catalog.selectSet')} <span aria-hidden="true">→</span>
                   </span>
                 </button>
               </li>
@@ -292,7 +294,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
 
   return <section aria-labelledby="course-catalog-title" className="course-catalog">
     <div className="catalog-header">
-      <h1 id="course-catalog-title">Practice courses</h1>
+      <h1 id="course-catalog-title">{t('catalog.title')}</h1>
       <div className="provider-tabs" role="tablist" aria-label="Filter certifications by provider">
         {FILTER_TABS.map(tab => (
           <button
@@ -304,7 +306,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
             onClick={() => { setFilter(tab.id); setPlannedPage(1); }}
           >
             {tab.logo && <img src={tab.logo} alt="" width={16} height={16} decoding="async" />}
-            <span>{tab.label}</span>
+            <span>{tab.id === 'all' ? t('common.all') : tab.label}</span>
           </button>
         ))}
       </div>
@@ -312,18 +314,18 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
 
     <div className="catalog-controls">
       <label className="catalog-search">
-        <span className="sr-only">Search certifications</span>
+        <span className="sr-only">{t('catalog.searchLabel')}</span>
         <input
           type="search"
           value={query}
           onChange={e => { setQuery(e.target.value); setPlannedPage(1); }}
-          placeholder="Search certifications (e.g. DVA-C02, Azure, Security)…"
+          placeholder={t('catalog.searchPlaceholder')}
         />
       </label>
       <label className="catalog-tier-filter">
-        <span>Level</span>
+        <span>{t('catalog.level')}</span>
         <select value={tier} onChange={e => { setTier(e.target.value as TierFilter); setPlannedPage(1); }}>
-          <option value="all">All levels</option>
+          <option value="all">{t('catalog.allLevels')}</option>
           <option value="Foundational">Foundational</option>
           <option value="Associate">Associate</option>
           <option value="Professional">Professional</option>
@@ -333,10 +335,10 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
       </label>
     </div>
 
-    {active && <p>Finish the current attempt to switch courses.</p>}
+    {active && <p>{t('catalog.finishAttempt')}</p>}
 
     {visibleGroups.length === 0 && visiblePlanned.length === 0 && (
-      <p className="empty-state" role="status">No certifications match your current filter.</p>
+      <p className="empty-state" role="status">{t('catalog.noMatch')}</p>
     )}
 
     {visibleActiveProviders.map(pid => {
@@ -348,7 +350,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
         <h2 className="provider-heading">
           <img src={meta.logo} alt="" width={22} height={22} decoding="async" />
           <span>{meta.label}</span>
-          <span className="provider-count">{groupList.length} certification{groupList.length === 1 ? '' : 's'}</span>
+          <span className="provider-count">{t(groupList.length === 1 ? 'catalog.certCount' : 'catalog.certCountPlural', { count: groupList.length })}</span>
         </h2>
 
         <ul className="course-grid">
@@ -375,15 +377,15 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
                 <strong>{group.title}</strong>
                 <span className="course-details">
                   {hasMultiple
-                    ? `${group.sets.length} practice sets · ${totalQuestions} questions`
-                    : `${group.sets[0].count} questions · ${group.sets[0].minutes} min`}
+                    ? `${t('catalog.practiceSets', { count: group.sets.length })} · ${t('catalog.questions', { count: totalQuestions })}`
+                    : `${t('catalog.questions', { count: group.sets[0].count })} · ${t('catalog.min', { count: group.sets[0].minutes })}`}
                 </span>
                 <span className="course-link">
                   {active && isSelected
-                    ? 'View current attempt'
+                    ? t('catalog.viewAttempt')
                     : hasMultiple
-                      ? `Choose practice set (${group.sets.length})`
-                      : 'View practice details'} <span aria-hidden="true">→</span>
+                      ? t('catalog.chooseSet', { count: group.sets.length })
+                      : t('catalog.viewDetails')} <span aria-hidden="true">→</span>
                 </span>
               </button>
             </li>;
@@ -395,9 +397,13 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
     {visiblePlanned.length > 0 && (
       <div className="provider-section">
         <h2 className="provider-heading">
-          <span>Upcoming certifications</span>
+          <span>{t('catalog.upcoming')}</span>
           <span className="provider-count">
-            Showing {(currentPlannedPage - 1) * PLANNED_PAGE_SIZE + 1}–{Math.min(currentPlannedPage * PLANNED_PAGE_SIZE, visiblePlanned.length)} of {visiblePlanned.length}
+            {t('catalog.showing', {
+              from: (currentPlannedPage - 1) * PLANNED_PAGE_SIZE + 1,
+              to: Math.min(currentPlannedPage * PLANNED_PAGE_SIZE, visiblePlanned.length),
+              total: visiblePlanned.length,
+            })}
           </span>
         </h2>
 
@@ -415,8 +421,8 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
                     </span>
                   </span>
                   <strong>{cert.title}</strong>
-                  <span className="course-details">{meta.label} · Question bank coming soon</span>
-                  <span className="course-badge">Coming soon</span>
+                  <span className="course-details">{t('catalog.comingSoonDetail', { provider: meta.label })}</span>
+                  <span className="course-badge">{t('catalog.comingSoon')}</span>
                 </button>
               </li>
             );
@@ -431,7 +437,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
               disabled={currentPlannedPage <= 1}
               onClick={() => setPlannedPage(p => Math.max(1, p - 1))}
             >
-              Previous
+              {t('common.previous')}
             </button>
             <div className="pagination-pages">
               {Array.from({ length: totalPlannedPages }, (_, i) => i + 1).map(pageNum => (
@@ -452,7 +458,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
               disabled={currentPlannedPage >= totalPlannedPages}
               onClick={() => setPlannedPage(p => Math.min(totalPlannedPages, p + 1))}
             >
-              Next
+              {t('common.next')}
             </button>
           </nav>
         )}

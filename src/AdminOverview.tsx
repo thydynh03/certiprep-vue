@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { accountRequest } from './account-client';
+import { useI18n } from './i18n';
 import './admin-overview.css';
 
 type PresenceUser = {
@@ -109,6 +110,7 @@ function RuntimePanel({ metrics, monitorMs }: { metrics: Metrics; monitorMs: num
 }
 
 function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
+  const { t } = useI18n();
   const [statusFilter, setStatusFilter] = useState<'all' | 'online' | 'offline'>('all');
   const totalTracked = Math.max(1, presence.onlineCount + presence.offlineCount);
   const onlinePct = Math.round((presence.onlineCount / totalTracked) * 100);
@@ -121,8 +123,8 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
     <section className="ops-panel ops-presence" aria-labelledby="presence-geo-title">
       <header className="ops-panel-heading">
         <div>
-          <h3 id="presence-geo-title">User presence &amp; IP regions</h3>
-          <p>{formatNumber(presence.onlineCount)} online (last 5m) · {formatNumber(presence.offlineCount)} offline</p>
+          <h3 id="presence-geo-title">{t('admin.presenceTitle')}</h3>
+          <p>{formatNumber(presence.onlineCount)} {t('admin.statusOnline').toLowerCase()} (5m) · {formatNumber(presence.offlineCount)} {t('admin.statusOffline').toLowerCase()}</p>
         </div>
         <div className="ops-filter-pills" role="group" aria-label="Filter tracked users">
           {(['all', 'online', 'offline'] as const).map(f => (
@@ -132,7 +134,7 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
               className={statusFilter === f ? 'secondary active-pill' : 'secondary'}
               onClick={() => setStatusFilter(f)}
             >
-              {f === 'all' ? `All (${presence.users.length})` : f === 'online' ? `Online (${presence.onlineCount})` : `Offline (${presence.users.filter(u => !u.online).length})`}
+              {f === 'all' ? `${t('common.all')} (${presence.users.length})` : f === 'online' ? `${t('admin.statusOnline')} (${presence.onlineCount})` : `${t('admin.statusOffline')} (${presence.users.filter(u => !u.online).length})`}
             </button>
           ))}
         </div>
@@ -141,8 +143,8 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
       <div className="ops-presence-charts">
         <div className="ops-presence-bar-wrap">
           <div className="ops-queue-label">
-            <span>Online vs Offline ratio</span>
-            <strong>{onlinePct}% online</strong>
+            <span>{t('admin.statusOnline')} / {t('admin.statusOffline')}</span>
+            <strong>{onlinePct}% {t('admin.statusOnline').toLowerCase()}</strong>
           </div>
           <div className="ops-presence-bar" aria-hidden="true">
             <span className="ops-presence-online" style={{ width: `${onlinePct}%` }} />
@@ -150,10 +152,10 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
         </div>
 
         <div className="ops-region-chart">
-          <h4>Users by region / country</h4>
+          <h4>{t('admin.presenceRegions')}</h4>
           {presence.regions.length === 0 ? (
             <p className="ops-chart-empty" style={{ position: 'static', transform: 'none', textAlign: 'left', padding: '6px 0' }}>
-              No IP/region data recorded yet.
+              {t('admin.noGeoData')}
             </p>
           ) : (
             <ul className="ops-region-bars">
@@ -177,13 +179,13 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
             <caption className="sr-only">Tracked user activity, IP addresses, and regions</caption>
             <thead>
               <tr>
-                <th scope="col">User</th>
-                <th scope="col">Status</th>
-                <th scope="col">IP</th>
-                <th scope="col">Region</th>
-                <th scope="col">Device</th>
-                <th scope="col">Last action</th>
-                <th scope="col">Last seen</th>
+                <th scope="col">{t('admin.colUser')}</th>
+                <th scope="col">{t('admin.colStatus')}</th>
+                <th scope="col">{t('admin.colIp')}</th>
+                <th scope="col">{t('admin.colRegion')}</th>
+                <th scope="col">{t('admin.colDevice')}</th>
+                <th scope="col">{t('admin.colLastAction')}</th>
+                <th scope="col">{t('admin.colLastSeen')}</th>
               </tr>
             </thead>
             <tbody>
@@ -195,14 +197,14 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
                   </th>
                   <td>
                     <span className={`presence-badge ${u.online ? 'online' : 'offline'}`}>
-                      {u.online ? 'Online' : 'Offline'}
+                      {u.online ? t('admin.statusOnline') : t('admin.statusOffline')}
                     </span>
                   </td>
                   <td><code>{u.ip || '—'}</code></td>
                   <td>{[u.city, u.region, u.country].filter(Boolean).join(', ') || '—'}</td>
                   <td><code>{u.deviceId ? u.deviceId.slice(0, 8) : '—'}</code></td>
                   <td><code>{u.lastAction || '—'}</code></td>
-                  <td>{u.lastSeen ? new Date(u.lastSeen).toLocaleString([], { timeStyle: 'short', dateStyle: 'short' }) : 'Signed out'}</td>
+                  <td>{u.lastSeen ? new Date(u.lastSeen).toLocaleString([], { timeStyle: 'short', dateStyle: 'short' }) : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -214,6 +216,7 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
 }
 
 export default function AdminOverview() {
+  const { t } = useI18n();
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [clock, setClock] = useState(Date.now);
   const [error, setError] = useState(false);
@@ -255,11 +258,11 @@ export default function AdminOverview() {
   }, [refresh]);
 
   const cards = metrics && [
-    { label: 'Online users', value: metrics.presence?.onlineCount ?? 0, detail: `${formatNumber(metrics.presence?.offlineCount ?? metrics.accounts.total)} offline · 5m window`, tone: 'primary' },
-    { label: 'Active exams', value: metrics.activeAttempts, detail: <span><span data-testid="admin-finalized-total">{formatNumber(metrics.finishedAttempts)}</span> finalized in 24 hours</span>, tone: 'primary' },
-    { label: 'Login queue', value: metrics.authentication.waitingLogins, detail: `Peak ${formatNumber(metrics.authentication.peakWaitingLogins)} waiting`, tone: 'base' },
-    { label: 'Server errors', value: metrics.traffic.errors, detail: `HTTP 5xx · last ${metrics.traffic.minutes} min`, tone: metrics.traffic.errors > 0 ? 'error' : 'base' },
-    { label: 'Throttled', value: metrics.traffic.throttled, detail: `HTTP 429 · last ${metrics.traffic.minutes} min`, tone: metrics.traffic.throttled > 0 ? 'warning' : 'base' },
+    { label: t('admin.onlineUsers'), value: metrics.presence?.onlineCount ?? 0, detail: `${formatNumber(metrics.presence?.offlineCount ?? metrics.accounts.total)} ${t('admin.statusOffline').toLowerCase()} · 5m`, tone: 'primary' },
+    { label: t('admin.activeExams'), value: metrics.activeAttempts, detail: <span><span data-testid="admin-finalized-total">{formatNumber(metrics.finishedAttempts)}</span> / 24h</span>, tone: 'primary' },
+    { label: t('admin.loginQueue'), value: metrics.authentication.waitingLogins, detail: `${formatNumber(metrics.authentication.peakWaitingLogins)} peak`, tone: 'base' },
+    { label: t('admin.serverErrors'), value: metrics.traffic.errors, detail: `HTTP 5xx · ${metrics.traffic.minutes}m`, tone: metrics.traffic.errors > 0 ? 'error' : 'base' },
+    { label: t('admin.throttled'), value: metrics.traffic.throttled, detail: `HTTP 429 · ${metrics.traffic.minutes}m`, tone: metrics.traffic.throttled > 0 ? 'warning' : 'base' },
   ];
 
   async function exportReport() {
@@ -276,15 +279,15 @@ export default function AdminOverview() {
   return <div className="ops-overview">
     <header className="ops-heading">
       <div>
-        <h2>Operations overview</h2>
+        <h2>{t('admin.overviewTitle')}</h2>
         <div className="ops-freshness">
-          {metrics && <time dateTime={new Date(metrics.generatedAt).toISOString()}><span className="ops-status-dot" data-stale={stale} />Updated {new Date(metrics.generatedAt).toLocaleTimeString()}</time>}
-          <span>Refreshes every 5 seconds</span>
+          {metrics && <time dateTime={new Date(metrics.generatedAt).toISOString()}><span className="ops-status-dot" data-stale={stale} />{new Date(metrics.generatedAt).toLocaleTimeString()}</time>}
+          <span>{t('admin.refreshesEvery')}</span>
         </div>
       </div>
       <div className="ops-actions">
-        <button className="secondary" disabled={busy && !stale} onClick={() => setRefresh(value => value + 1)}>Refresh</button>
-        {metrics?.reportExport && <button className="primary" disabled={exporting} onClick={() => { void exportReport(); }}>{exporting ? 'Exporting…' : 'Export report'}</button>}
+        <button className="secondary" disabled={busy && !stale} onClick={() => setRefresh(value => value + 1)}>{t('common.refresh')}</button>
+        {metrics?.reportExport && <button className="primary" disabled={exporting} onClick={() => { void exportReport(); }}>{exporting ? t('admin.exporting') : t('admin.exportReport')}</button>}
       </div>
     </header>
     {error && <p role="alert" className="ops-notice ops-error">Metrics could not be refreshed.{metrics ? ' Showing the last available snapshot.' : ''}</p>}

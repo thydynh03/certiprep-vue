@@ -4,19 +4,22 @@ import { cameraStatus, combineStatuses, measureNetwork, MIC_THRESHOLD, screenSta
 import type { CheckStatus } from './systemtest-helpers';
 import type { LastSystemTest } from './systemtest-helpers';
 import AppChecklist, { APP_NAMES as appNames } from './AppChecklist';
+import { useI18n } from './i18n';
+import type { I18nKey } from './i18n';
+import { GlobalControls } from './theme';
 import './systemtest.css';
 
 const checks = [
-  { id: 'microphone', title: 'Microphone', tip: 'Allow microphone access in your browser, select a working input in your system settings, unmute it, and say something.' },
-  { id: 'webcam', title: 'Webcam', tip: 'Allow camera access, close other camera apps, and select a camera that supports at least 640 × 480.' },
-  { id: 'internet', title: 'Internet connection', tip: 'Use a stable wired connection if possible, stop downloads, turn off your VPN, and run again. Minimum: 6 Mbps download / 2 Mbps upload.' },
-  { id: 'screen', title: 'Screen', tip: 'Use a resolution of at least 1024 × 768 and disconnect extra monitors. If detection is unavailable, verify that only one monitor is connected.' },
-  { id: 'browser', title: 'Browser / operating system', tip: 'This is informational. Use an up-to-date browser; this simulator does not certify browser or OS compatibility.' },
-  { id: 'apps', title: 'Close apps', tip: 'Close each listed app, disconnect VPNs, and shut down virtual machines before confirming below.' },
+  { id: 'microphone', titleKey: 'sys.micTitle' as I18nKey, tipKey: 'sys.micTip' as I18nKey },
+  { id: 'webcam', titleKey: 'sys.camTitle' as I18nKey, tipKey: 'sys.camTip' as I18nKey },
+  { id: 'internet', titleKey: 'sys.netTitle' as I18nKey, tipKey: 'sys.netTip' as I18nKey },
+  { id: 'screen', titleKey: 'sys.scrTitle' as I18nKey, tipKey: 'sys.scrTip' as I18nKey },
+  { id: 'browser', titleKey: 'sys.brwTitle' as I18nKey, tipKey: 'sys.brwTip' as I18nKey },
+  { id: 'apps', titleKey: 'sys.appTitle' as I18nKey, tipKey: 'sys.appTip' as I18nKey },
 ] as const;
 type CheckId = typeof checks[number]['id'];
 type Result = { status: CheckStatus; detail: string };
-const initial = () => Object.fromEntries(checks.map(c => [c.id, { status: 'pending', detail: 'Ready to check.' }])) as Record<CheckId, Result>;
+const initial = (readyLabel: string) => Object.fromEntries(checks.map(c => [c.id, { status: 'pending', detail: readyLabel }])) as Record<CheckId, Result>;
 
 // Each run owns its resources. Aborted permission prompts can resolve later;
 // their tracks must still be stopped rather than attached to a departed page.
@@ -50,9 +53,10 @@ async function media(constraints: MediaStreamConstraints, job: Job) {
   });
   return bounded(request, job, 15000);
 }
-export default function SystemTest({ onDashboard, embedded = false, onContinue }: { onDashboard: () => void; embedded?: boolean; onContinue?: (result: LastSystemTest) => void }) {
+export default function SystemTest({ onDashboard, embedded = false, onContinue, onSkip }: { onDashboard: () => void; embedded?: boolean; onContinue?: (result: LastSystemTest) => void; onSkip?: () => void }) {
+  const { t } = useI18n();
   const { local } = usePracticeStorage();
-  const [results, setResults] = useState(initial);
+  const [results, setResults] = useState(() => initial(t('sys.readyCheck')));
   const [closed, setClosed] = useState<string[]>([]);
   const [level, setLevel] = useState(0);
   const [storageError, setStorageError] = useState('');
@@ -68,7 +72,11 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
     mounted.current = true;
     heading.current?.focus();
     const connection = (navigator as Navigator & { connection?: { type?: string; effectiveType?: string; addEventListener?: EventTarget['addEventListener']; removeEventListener?: EventTarget['removeEventListener'] } }).connection;
-    const update = () => setNetworkInfo(`Browser reports: ${navigator.onLine ? 'online' : 'offline'} · Connection type: ${connection?.type ?? 'unknown'} · Effective type: ${connection?.effectiveType ?? 'unknown'}`);
+    const update = () => setNetworkInfo(t('sys.netInfo', {
+      online: navigator.onLine ? t('sys.online') : t('sys.offline'),
+      type: connection?.type ?? t('sys.unknown'),
+      eff: connection?.effectiveType ?? t('sys.unknown'),
+    }));
     update();
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
@@ -87,8 +95,8 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
     try {
       local.setItem(SYSTEM_TEST_KEY, JSON.stringify({ passed: summary === 'pass', date: new Date().toISOString(), checks: Object.fromEntries(Object.entries(results).map(([key, result]) => [key, result.status])) }));
       setStorageError('');
-    } catch { setStorageError('The result could not be saved in this browser.'); }
-  }, [local, results, summary, finished]);
+    } catch { setStorageError(t('sys.saveError')); }
+  }, [local, results, summary, finished, t]);
 
   async function run(id: CheckId) {
     jobs.current[id]?.stop();
@@ -97,7 +105,7 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
     const publish = (status: CheckStatus, detail: string) => {
       if (mounted.current && jobs.current[id] === job && !job.signal.aborted) setResults(previous => ({ ...previous, [id]: { status, detail } }));
     };
-    publish('running', 'Checking…');
+    publish('running', t('sys.checking'));
     try {
       if (id === 'microphone') {
         setLevel(0);
@@ -113,7 +121,7 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
         source.connect(analyser);
         job.disposers.push(() => { source.disconnect(); analyser.disconnect(); });
         const samples = new Float32Array(analyser.fftSize);
-        publish('running', 'Say something. Listening for up to 10 seconds…');
+        publish('running', t('sys.micListening'));
         const started = performance.now();
         const heard = await bounded(new Promise<boolean>(resolve => {
           const timer = window.setInterval(() => {
@@ -126,7 +134,7 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
           }, 80);
           job.disposers.push(() => clearInterval(timer));
         }), job, 11000);
-        publish(heard ? 'pass' : 'fail', heard ? 'Sound detected. Your microphone is working.' : 'No audible input detected within 10 seconds.');
+        publish(heard ? 'pass' : 'fail', heard ? t('sys.micPass') : t('sys.micFail'));
         job.stop();
       } else if (id === 'webcam') {
         if (video.current) video.current.srcObject = null;
@@ -139,21 +147,21 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
         const track = stream.getVideoTracks()[0];
         const { width = preview.videoWidth, height = preview.videoHeight } = track.getSettings();
         const status = track.readyState === 'live' ? cameraStatus(width, height) : 'fail';
-        publish(status, `${width} × ${height} · ${status === 'pass' ? 'Camera is ready. Preview stays on until you leave.' : 'Camera does not meet the minimum resolution.'}`);
-        track.addEventListener('ended', () => publish('fail', 'Camera disconnected. Reconnect it and run again.'), { once: true });
+        publish(status, `${width} × ${height} · ${status === 'pass' ? t('sys.camPass') : t('sys.camFailRes')}`);
+        track.addEventListener('ended', () => publish('fail', t('sys.camDisconnected')), { once: true });
         if (status === 'fail') job.stop();
       } else if (id === 'internet') {
-        if (!navigator.onLine) throw new Error('Your browser is offline. Reconnect and run again.');
+        if (!navigator.onLine) throw new Error(t('sys.netOffline'));
         const measurement = await measureNetwork(job.signal, import.meta.env.BASE_URL);
         publish(measurement.status, measurement.detail);
       } else if (id === 'screen') {
         const { width, height } = window.screen;
         const extended = (window.screen as Screen & { isExtended?: boolean }).isExtended;
-        publish(screenStatus(width, height, extended), `${width} × ${height} · Monitors: ${extended === true ? 'multiple detected' : extended === false ? 'single monitor detected' : 'unknown (detection not supported)'}.`);
+        publish(screenStatus(width, height, extended), t('sys.scrDetail', { w: width, h: height, monitors: extended === true ? t('sys.monMulti') : extended === false ? t('sys.monSingle') : t('sys.monUnknown') }));
       } else if (id === 'browser') {
-        publish('pass', `Information collected (no compatibility verdict). Platform: ${navigator.platform || 'unknown'} · User agent: ${navigator.userAgent}`);
+        publish('pass', t('sys.brwDetail', { platform: navigator.platform || t('sys.unknown'), ua: navigator.userAgent }));
       } else {
-        publish(closed.length === appNames.length ? 'pass' : 'fail', closed.length === appNames.length ? 'You confirmed that all listed apps are closed.' : 'Confirm that every listed app is closed or not running.');
+        publish(closed.length === appNames.length ? 'pass' : 'fail', closed.length === appNames.length ? t('sys.appPass') : t('sys.appFail'));
       }
     } catch (error) {
       publish('fail', error instanceof Error ? error.message : 'Unable to complete this check. Run again.');
@@ -164,40 +172,40 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue }
   function toggleApp(name: string, checked: boolean) {
     const next = checked ? [...closed, name] : closed.filter(item => item !== name);
     setClosed(next);
-    setResults(previous => ({ ...previous, apps: { status: next.length === appNames.length ? 'pass' : 'fail', detail: next.length === appNames.length ? 'You confirmed that all listed apps are closed.' : 'Confirm that every listed app is closed or not running.' } }));
+    setResults(previous => ({ ...previous, apps: { status: next.length === appNames.length ? 'pass' : 'fail', detail: next.length === appNames.length ? t('sys.appPass') : t('sys.appFail') } }));
   }
 
   const completed = Object.values(results).filter(r => ['pass', 'fail', 'warn'].includes(r.status)).length;
   return <div className={`system-page flex flex-col ${embedded ? 'system-embedded' : 'min-h-dvh'}`}>
-    {!embedded && <><header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">CertiPrep</div><span className="brand-caption">CertiPrep VUE · System test</span></header><div className="portal-bar" /></>}
+    {!embedded && <><header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span className="brand-caption">{t('sys.caption')}</span><GlobalControls /></header><div className="portal-bar" /></>}
     <div className="system-main flex-1">
-      <div className="system-heading"><div><p className="system-eyebrow">BEFORE YOUR PRACTICE EXAM</p><h1 ref={heading} tabIndex={-1}>Test your system</h1></div><button className="secondary" onClick={onDashboard}>Return to Dashboard</button></div>
-      <p>Use the same computer and location you plan to use on exam day. Allow microphone and camera access when prompted.</p>
-      <div className="system-intro"><span>Check your equipment and connection, then confirm your apps are closed.</span><button className="primary" disabled={Object.values(results).some(r => r.status === 'running')} onClick={() => checks.forEach(c => void run(c.id))}>{completed ? 'Run all checks again' : 'Run all checks'}</button></div>
-      <progress className="system-progress" aria-label="Checks completed" value={completed} max={checks.length} />
-      <p className="system-progress-label">{completed} of {checks.length} checks completed</p>
+      <div className="system-heading"><div><p className="system-eyebrow">{t('sys.eyebrow')}</p><h1 ref={heading} tabIndex={-1}>{t('sys.title')}</h1></div><div className="flex flex-wrap gap-2">{onSkip && <button className="secondary" onClick={onSkip}>{t('sys.skipTest')}</button>}<button className="secondary" onClick={onDashboard}>{t('common.returnToDashboard')}</button></div></div>
+      <p>{t('sys.lead')}</p>
+      <div className="system-intro"><span>{t('sys.intro')}</span><button className="primary" disabled={Object.values(results).some(r => r.status === 'running')} onClick={() => checks.forEach(c => void run(c.id))}>{completed ? t('sys.runAllAgain') : t('sys.runAll')}</button></div>
+      <progress className="system-progress" aria-label={t('sys.progressAria')} value={completed} max={checks.length} />
+      <p className="system-progress-label">{t('sys.progressLabel', { completed, total: checks.length })}</p>
       <ol className="system-checks">
         {checks.map((check, index) => <li key={check.id} className={`system-check status-${results[check.id].status}`} aria-labelledby={`${check.id}-title`} data-testid={`check-${check.id}`}>
           <span className="check-symbol" aria-hidden="true">{({ pending: String(index + 1), running: '…', pass: '✓', fail: '×', warn: '!' })[results[check.id].status]}</span>
-          <div className="check-body"><div className="check-heading"><h2 id={`${check.id}-title`}>{check.title}</h2><span className="check-status" role="status">{results[check.id].status}</span></div>
+          <div className="check-body"><div className="check-heading"><h2 id={`${check.id}-title`}>{t(check.titleKey)}</h2><span className="check-status" role="status">{results[check.id].status}</span></div>
             <p className="check-detail">{results[check.id].detail}</p>
-            {check.id === 'microphone' && <div className="mic-meter"><label htmlFor="mic-level">Microphone level <span>(live while listening)</span></label><meter id="mic-level" min={0} max={100} value={level} /></div>}
-            {check.id === 'webcam' && <video ref={video} className="camera-preview" muted autoPlay playsInline aria-label="Live webcam preview" />}
-            {check.id === 'internet' && <><p className="check-note">{networkInfo}</p><p className="check-note">Measures your internet connection against Cloudflare. If unavailable, a local server measurement is shown with a warning. Latency and jitter are informational.</p></>}
+            {check.id === 'microphone' && <div className="mic-meter"><label htmlFor="mic-level">{t('sys.micLevel')} <span>{t('sys.micLive')}</span></label><meter id="mic-level" min={0} max={100} value={level} /></div>}
+            {check.id === 'webcam' && <video ref={video} className="camera-preview" muted autoPlay playsInline aria-label={t('sys.camPreviewAria')} />}
+            {check.id === 'internet' && <><p className="check-note">{networkInfo}</p><p className="check-note">{t('sys.netNote')}</p></>}
             {check.id === 'apps' && <AppChecklist closed={closed} onChange={toggleApp} />}
-            <p className="check-tip"><strong>{check.id === 'browser' ? 'Note:' : 'Fix tip:'}</strong> {check.tip}</p>
+            <p className="check-tip"><strong>{check.id === 'browser' ? t('sys.noteLabel') : t('sys.fixTipLabel')}</strong> {t(check.tipKey)}</p>
           </div>
-          <button className="text-link check-rerun" disabled={results[check.id].status === 'running'} aria-label={`Run again: ${check.title}`} onClick={() => void run(check.id)}>Run again</button>
+          <button className="text-link check-rerun" disabled={results[check.id].status === 'running'} aria-label={t('sys.runAgainAria', { title: t(check.titleKey) })} onClick={() => void run(check.id)}>{t('sys.runAgain')}</button>
         </li>)}
       </ol>
-      <section className={`system-summary ${finished ? summary === 'pass' ? 'summary-pass' : 'summary-fail' : ''}`} aria-label="System test summary" aria-live="polite">
-        <h2>{finished ? summary === 'pass' ? 'Your system meets the requirements' : 'Your system needs attention' : 'Complete all checks to see your result'}</h2>
-        {finished ? <>{summary !== 'pass' && <ul>{checks.filter(c => results[c.id].status !== 'pass').map(c => <li key={c.id}>{c.title}: {results[c.id].status === 'fail' ? 'failed' : 'warning — not fully verified'}</li>)}</ul>}<p>{summary === 'pass' ? 'All checks passed. ' : 'Only a result with every check passed is saved as passed. '}This is a practice check, not official exam approval.</p></> : <p>Allow the running checks to finish and confirm the app checklist. Warnings require attention before a result can pass.</p>}
+      <section className={`system-summary ${finished ? summary === 'pass' ? 'summary-pass' : 'summary-fail' : ''}`} aria-label={t('sys.summaryAria')} aria-live="polite">
+        <h2>{finished ? summary === 'pass' ? t('sys.summaryPass') : t('sys.summaryFail') : t('sys.summaryPending')}</h2>
+        {finished ? <>{summary !== 'pass' && <ul>{checks.filter(c => results[c.id].status !== 'pass').map(c => <li key={c.id}>{t(c.titleKey)}: {results[c.id].status === 'fail' ? t('sys.statusFailed') : t('sys.statusWarning')}</li>)}</ul>}<p>{summary === 'pass' ? t('sys.allPassed') : t('sys.notAllPassed')}{t('sys.practiceDisclaimer')}</p></> : <p>{t('sys.pendingHint')}</p>}
       </section>
       {storageError && <p role="alert" className="storage-warning">{storageError}</p>}
-      {onContinue && <button className="primary" disabled={summary !== 'pass'} onClick={() => onContinue({ passed: true, date: new Date().toISOString(), checks: Object.fromEntries(Object.entries(results).map(([key, result]) => [key, result.status])) })}>Continue check-in</button>}
-      <div className="system-bottom"><button className="secondary" onClick={onDashboard}>Return to Dashboard</button><span>Camera and microphone access stops when you leave this page.</span></div>
+      {onContinue && <button className="primary" disabled={summary !== 'pass'} onClick={() => onContinue({ passed: true, date: new Date().toISOString(), checks: Object.fromEntries(Object.entries(results).map(([key, result]) => [key, result.status])) })}>{t('sys.continueCheckin')}</button>}
+      <div className="system-bottom"><button className="secondary" onClick={onDashboard}>{t('common.returnToDashboard')}</button><span>{t('sys.leaveNote')}</span></div>
     </div>
-    {!embedded && <footer className="portal-footer">Practice simulator - not affiliated with Pearson VUE</footer>}
+    {!embedded && <footer className="portal-footer">{t('app.disclaimer')}</footer>}
   </div>;
 }
