@@ -18,6 +18,20 @@ export class Operations extends DurableObject {
     super(state, env);
     state.storage.sql.exec('CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)');
     state.storage.sql.exec('CREATE INDEX IF NOT EXISTS rate_limits_expiry ON rate_limits(expires)');
+    state.storage.sql.exec(`CREATE TABLE IF NOT EXISTS user_presence (
+      user_id TEXT PRIMARY KEY,
+      email TEXT,
+      display_name TEXT,
+      role TEXT,
+      ip TEXT,
+      country TEXT,
+      region TEXT,
+      city TEXT,
+      device_id TEXT,
+      last_action TEXT,
+      last_seen INTEGER NOT NULL
+    )`);
+    state.storage.sql.exec('CREATE INDEX IF NOT EXISTS user_presence_seen ON user_presence(last_seen DESC)');
   }
 
   rateLimit(key, limit, windowMs = rateWindowMs) {
@@ -82,14 +96,74 @@ export class Operations extends DurableObject {
     return [...this.waiting.values()].filter(entry => entry.login).length;
   }
 
+  touchUser({ userId, email = '', displayName = '', role = 'candidate', ip = '', country = '', region = '', city = '', deviceId = '', action = '', at = Date.now(), offline = false }) {
+    if (!userId) return;
+    const seen = offline ? 0 : at;
+    this.ctx.storage.sql.exec(
+      `INSERT INTO user_presence (user_id, email, display_name, role, ip, country, region, city, device_id, last_action, last_seen)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET
+         email = excluded.email,
+         display_name = excluded.display_name,
+         role = excluded.role,
+         ip = excluded.ip,
+         country = excluded.country,
+         region = excluded.region,
+         city = excluded.city,
+         device_id = excluded.device_id,
+         last_action = excluded.last_action,
+         last_seen = excluded.last_seen`,
+      userId, email, displayName, role, ip, country, region, city, deviceId, action, seen,
+    );
+  }
+
+  presenceSummary(stamp, totalAccounts = 0) {
+    const cutoff = stamp - 5 * 60_000;
+    const rows = this.ctx.storage.sql.exec(
+      'SELECT user_id, email, display_name, role, ip, country, region, city, device_id, last_action, last_seen FROM user_presence ORDER BY last_seen DESC LIMIT 100',
+    ).toArray();
+    const onlineCount = rows.filter(r => r.last_seen >= cutoff).length;
+    const offlineCount = Math.max(0, totalAccounts - onlineCount);
+    const regionMap = new Map();
+    for (const r of rows) {
+      const key = r.country || 'Unknown';
+      regionMap.set(key, (regionMap.get(key) ?? 0) + 1);
+    }
+    const regions = [...regionMap.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([country, count]) => ({ country, count }));
+    return {
+      onlineCount,
+      offlineCount,
+      regions,
+      users: rows.map(r => ({
+        userId: r.user_id,
+        email: r.email,
+        displayName: r.display_name,
+        role: r.role,
+        ip: r.ip,
+        country: r.country,
+        region: r.region,
+        city: r.city,
+        deviceId: r.device_id,
+        lastAction: r.last_action,
+        lastSeen: r.last_seen,
+        online: r.last_seen >= cutoff,
+      })),
+    };
+  }
+
   observe(status, duration) {
     this.monitor.observe(status, duration);
   }
 
   metrics(stamp, source) {
     this.drain();
+    const presence = this.presenceSummary(stamp, source.accounts?.total ?? 0);
     return {
       ...this.monitor.snapshot(stamp, source),
+      presence,
       authentication: { active: this.active.size, waiting: this.waiting.size, waitingLogins: this.waitingLogins(),
         peakWaitingLogins: this.peakWaitingLogins, concurrency, maxWaiting },
     };

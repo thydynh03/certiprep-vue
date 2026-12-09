@@ -2,6 +2,26 @@ import { useEffect, useState } from 'react';
 import { accountRequest } from './account-client';
 import './admin-overview.css';
 
+type PresenceUser = {
+  userId: string;
+  email: string;
+  displayName: string;
+  role: string;
+  ip: string;
+  country: string;
+  region: string;
+  city: string;
+  deviceId: string;
+  lastAction: string;
+  lastSeen: number;
+  online: boolean;
+};
+type Presence = {
+  onlineCount: number;
+  offlineCount: number;
+  regions: { country: string; count: number }[];
+  users: PresenceUser[];
+};
 type Hour = { at: number; registrations: number; starts: number; denied: number };
 type Metrics = {
   generatedAt: number;
@@ -13,6 +33,7 @@ type Metrics = {
   authentication: { active: number; waiting: number; waitingLogins: number; peakWaitingLogins: number; concurrency: number; maxWaiting: number };
   node: { uptimeSeconds: number; residentBytes: number } | null;
   reportExport?: boolean;
+  presence?: Presence;
   timeline: Hour[];
 };
 type Snapshot = { metrics: Metrics; receivedAt: number; monitorMs: number };
@@ -87,6 +108,111 @@ function RuntimePanel({ metrics, monitorMs }: { metrics: Metrics; monitorMs: num
   </section>;
 }
 
+function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
+  const [statusFilter, setStatusFilter] = useState<'all' | 'online' | 'offline'>('all');
+  const totalTracked = Math.max(1, presence.onlineCount + presence.offlineCount);
+  const onlinePct = Math.round((presence.onlineCount / totalTracked) * 100);
+  const maxRegion = Math.max(1, ...presence.regions.map(r => r.count));
+  const filteredUsers = presence.users.filter(u =>
+    statusFilter === 'all' ? true : statusFilter === 'online' ? u.online : !u.online,
+  );
+
+  return (
+    <section className="ops-panel ops-presence" aria-labelledby="presence-geo-title">
+      <header className="ops-panel-heading">
+        <div>
+          <h3 id="presence-geo-title">User presence &amp; IP regions</h3>
+          <p>{formatNumber(presence.onlineCount)} online (last 5m) · {formatNumber(presence.offlineCount)} offline</p>
+        </div>
+        <div className="ops-filter-pills" role="group" aria-label="Filter tracked users">
+          {(['all', 'online', 'offline'] as const).map(f => (
+            <button
+              key={f}
+              type="button"
+              className={statusFilter === f ? 'secondary active-pill' : 'secondary'}
+              onClick={() => setStatusFilter(f)}
+            >
+              {f === 'all' ? `All (${presence.users.length})` : f === 'online' ? `Online (${presence.onlineCount})` : `Offline (${presence.users.filter(u => !u.online).length})`}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <div className="ops-presence-charts">
+        <div className="ops-presence-bar-wrap">
+          <div className="ops-queue-label">
+            <span>Online vs Offline ratio</span>
+            <strong>{onlinePct}% online</strong>
+          </div>
+          <div className="ops-presence-bar" aria-hidden="true">
+            <span className="ops-presence-online" style={{ width: `${onlinePct}%` }} />
+          </div>
+        </div>
+
+        <div className="ops-region-chart">
+          <h4>Users by region / country</h4>
+          {presence.regions.length === 0 ? (
+            <p className="ops-chart-empty" style={{ position: 'static', transform: 'none', textAlign: 'left', padding: '6px 0' }}>
+              No IP/region data recorded yet.
+            </p>
+          ) : (
+            <ul className="ops-region-bars">
+              {presence.regions.map(r => (
+                <li key={r.country}>
+                  <span className="ops-region-name">{r.country}</span>
+                  <span className="ops-region-track" aria-hidden="true">
+                    <span className="ops-region-fill" style={{ width: `${(r.count / maxRegion) * 100}%` }} />
+                  </span>
+                  <strong className="ops-region-count">{formatNumber(r.count)}</strong>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      {filteredUsers.length > 0 && (
+        <div className="admin-table-scroll" style={{ marginTop: '14px' }}>
+          <table className="admin-table">
+            <caption className="sr-only">Tracked user activity, IP addresses, and regions</caption>
+            <thead>
+              <tr>
+                <th scope="col">User</th>
+                <th scope="col">Status</th>
+                <th scope="col">IP</th>
+                <th scope="col">Region</th>
+                <th scope="col">Device</th>
+                <th scope="col">Last action</th>
+                <th scope="col">Last seen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredUsers.map(u => (
+                <tr key={u.userId}>
+                  <th scope="row">
+                    <strong>{u.displayName || u.email}</strong>
+                    <div className="admin-subtext">{u.email} · {u.role}</div>
+                  </th>
+                  <td>
+                    <span className={`presence-badge ${u.online ? 'online' : 'offline'}`}>
+                      {u.online ? 'Online' : 'Offline'}
+                    </span>
+                  </td>
+                  <td><code>{u.ip || '—'}</code></td>
+                  <td>{[u.city, u.region, u.country].filter(Boolean).join(', ') || '—'}</td>
+                  <td><code>{u.deviceId ? u.deviceId.slice(0, 8) : '—'}</code></td>
+                  <td><code>{u.lastAction || '—'}</code></td>
+                  <td>{u.lastSeen ? new Date(u.lastSeen).toLocaleString([], { timeStyle: 'short', dateStyle: 'short' }) : 'Signed out'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function AdminOverview() {
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [clock, setClock] = useState(Date.now);
@@ -129,6 +255,7 @@ export default function AdminOverview() {
   }, [refresh]);
 
   const cards = metrics && [
+    { label: 'Online users', value: metrics.presence?.onlineCount ?? 0, detail: `${formatNumber(metrics.presence?.offlineCount ?? metrics.accounts.total)} offline · 5m window`, tone: 'primary' },
     { label: 'Active exams', value: metrics.activeAttempts, detail: <span><span data-testid="admin-finalized-total">{formatNumber(metrics.finishedAttempts)}</span> finalized in 24 hours</span>, tone: 'primary' },
     { label: 'Login queue', value: metrics.authentication.waitingLogins, detail: `Peak ${formatNumber(metrics.authentication.peakWaitingLogins)} waiting`, tone: 'base' },
     { label: 'Server errors', value: metrics.traffic.errors, detail: `HTTP 5xx · last ${metrics.traffic.minutes} min`, tone: metrics.traffic.errors > 0 ? 'error' : 'base' },
@@ -171,6 +298,7 @@ export default function AdminOverview() {
       <div className="ops-panels">
         <div className="ops-main-panels">
           <ActivityChart hours={metrics.timeline} />
+          {metrics.presence && <PresenceAndGeoPanel presence={metrics.presence} />}
           <section className="ops-panel ops-footprint" aria-labelledby="admin-workload-title">
             <header className="ops-panel-heading"><div><h3 id="admin-workload-title">System workload</h3></div></header>
             <dl>

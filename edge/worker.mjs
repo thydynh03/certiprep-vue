@@ -109,12 +109,20 @@ function guardApiBots(request, pathname, isolated) {
   }
 }
 
-async function dispatch(request, env, url, traceId, operations) {
+async function dispatch(request, env, url, traceId, operations, ctx) {
   const { pathname, searchParams, origin } = url;
   const method = request.method;
   const route = `${method} ${pathname}`;
   const isolated = env.SYNTHETIC_FIXTURE === '1' && url.hostname === '127.0.0.1';
   guardApiBots(request, pathname, isolated);
+  const cf = request.cf ?? {};
+  const clientIp = (isolated && request.headers.get('X-Certiprep-Fixture-Peer')) || request.headers.get('CF-Connecting-IP') || '127.0.0.1';
+  const geo = {
+    ip: clientIp,
+    country: typeof cf.country === 'string' && cf.country ? cf.country : (url.hostname === '127.0.0.1' ? 'Local' : 'Unknown'),
+    region: typeof cf.region === 'string' ? cf.region : '',
+    city: typeof cf.city === 'string' ? cf.city : '',
+  };
   const requestOrigin = request.headers.get('Origin');
   if (!['GET', 'HEAD'].includes(method) && requestOrigin !== origin && !(route === 'POST /__upload' && !requestOrigin)) {
     throw fail(403, 'Request origin is not allowed.');
@@ -148,12 +156,31 @@ async function dispatch(request, env, url, traceId, operations) {
     return { ...snapshot, reportExport: true };
   }
 
+  const track = (user, action = route, offline = false) => {
+    if (!user) return;
+    ctx?.waitUntil(operations.touchUser({
+      userId: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      role: user.role,
+      ip: geo.ip,
+      country: geo.country,
+      region: geo.region,
+      city: geo.city,
+      deviceId: device.id,
+      action,
+      at: Date.now(),
+      offline,
+    }));
+  };
+
   switch (route) {
     case 'GET /api/auth/session': {
       const siteKey = turnstileSiteKey(env);
       const headers = new Headers();
       if (device.needsCookie) headers.append('Set-Cookie', device.setCookie());
       const user = await userFor();
+      if (user) track(user, 'session');
       const examLockMs = user?.role === 'candidate' ? await administration.examLock(user.id) : 0;
       return Response.json({ user, ...(siteKey && { turnstileSiteKey: siteKey }), ...(examLockMs && { examLockMs }) }, { headers });
     }
@@ -177,6 +204,7 @@ async function dispatch(request, env, url, traceId, operations) {
         const headers = new Headers();
         headers.append('Set-Cookie', cookie.set(sessionId, SESSION_TTL_MS / 1000));
         if (device.needsCookie) headers.append('Set-Cookie', device.setCookie());
+        track(user, registration ? 'register' : 'login');
         return Response.json({ user }, { status: registration ? 201 : 200, headers });
       } catch (error) {
         if (!registration && error?.status === 401) {
@@ -188,7 +216,10 @@ async function dispatch(request, env, url, traceId, operations) {
     case 'POST /api/auth/logout': {
       const user = await userFor();
       await accounts.logout(cookie.rawId, traceId);
-      if (user) await cancelCheckInForUser(env, user.id);
+      if (user) {
+        track(user, 'logout', true);
+        await cancelCheckInForUser(env, user.id);
+      }
       return new Response(null, { status: 204, headers: { 'Set-Cookie': cookie.set() } });
     }
     case 'POST /api/auth/devtools-shortcut': {
@@ -277,6 +308,7 @@ async function dispatch(request, env, url, traceId, operations) {
 
   if (!/^\/api\/(?:exams$|attempts(?:\/|$))/.test(pathname)) throw fail(404, 'Endpoint not found.');
   const user = await requireUser();
+  track(user, route);
   if (user.role === 'candidate' && await administration.examLock(user.id)) throw examLockError();
   switch (route) {
     case 'GET /api/exams': return Response.json({ banks: attempts.catalog() });
@@ -342,7 +374,7 @@ export default {
     const operations = env.OPERATIONS.getByName('runtime');
     const started = Date.now();
     let response;
-    try { response = await dispatch(request, env, url, traceId, operations); }
+    try { response = await dispatch(request, env, url, traceId, operations, ctx); }
     catch (error) {
       const status = Number.isInteger(error?.status) && ((error.status >= 400 && error.status < 500) || error.status === 503) ? error.status : 500;
       if (status === 500) console.error('CertiPrep Worker request failed', { traceId, route: apiRoute(url.pathname), type: error?.name });

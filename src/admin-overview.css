@@ -127,6 +127,28 @@
 .ops-footprint dt, .ops-footprint dd:last-child { color: var(--ops-muted); font-size: .73rem; }
 .ops-footprint dd:first-of-type { color: var(--ops-ink); font-size: 1.18rem; font-weight: 700; }
 
+.ops-presence .ops-panel-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ops-filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ops-filter-pills button { padding: 4px 10px; font-size: .78rem; border-radius: 999px; }
+.ops-filter-pills button.active-pill { background: #164f4a; color: #fff; border-color: #164f4a; }
+.ops-presence-charts { display: grid; gap: 14px; }
+.ops-presence-bar-wrap { padding: 10px 12px; border-radius: 8px; background: #edf5f0; }
+.ops-presence-bar { height: 10px; border-radius: 999px; background: #dcebe2; overflow: hidden; margin-top: 6px; }
+.ops-presence-online { display: block; height: 100%; background: #15803d; border-radius: 999px; transition: width .25s ease; }
+.ops-region-chart h4 { margin: 0 0 8px; font-size: .84rem; font-weight: 700; color: var(--ops-ink); }
+.ops-region-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.ops-region-bars li { display: grid; grid-template-columns: minmax(70px, auto) 1fr auto; align-items: center; gap: 10px; font-size: .8rem; }
+.ops-region-name { color: var(--ops-ink); font-weight: 600; }
+.ops-region-track { height: 8px; background: #edf3ef; border-radius: 999px; overflow: hidden; }
+.ops-region-fill { display: block; height: 100%; background: #208280; border-radius: 999px; }
+.ops-region-count { color: var(--ops-muted); font-variant-numeric: tabular-nums; }
+.presence-badge { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 650; }
+.presence-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; }
+.presence-badge.online { background: #dcfce7; color: #166534; }
+.presence-badge.online::before { background: #16a34a; }
+.presence-badge.offline { background: #f1f5f9; color: #475569; }
+.presence-badge.offline::before { background: #94a3b8; }
+
 @container operations (max-width: 720px) {
   .ops-panels { grid-template-columns: minmax(0, 1fr); }
   .ops-runtime { grid-row: 1; }
