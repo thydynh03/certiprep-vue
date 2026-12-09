@@ -39,11 +39,12 @@ async function toCamera(page: Page) {
   await page.getByRole('button', { name: 'Use webcam', exact: true }).click();
 }
 
-test('skipping the embedded system test reaches the exam agreement', async ({ page }) => {
+test('skipping the embedded system test continues check-in', async ({ page }) => {
   await begin(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole('group', { name: 'Display preferences' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Non-Disclosure Agreement' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Accept and Begin Exam' })).toBeDisabled();
+  await expect(page.getByRole('heading', { name: 'Close prohibited applications' })).toBeVisible();
 });
 async function capture(page: Page, retake = false) {
   await page.getByRole('button', { name: 'Capture', exact: true }).click();

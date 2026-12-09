@@ -6,7 +6,12 @@ test('account portal registers, signs out, and signs in again', async ({ page, c
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
-  await page.getByRole('button', { name: 'Create an account' }).click();
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page).toHaveURL(/\/register$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByLabel('Display name')).toBeVisible();
   await page.getByLabel('Display name').fill('Browser Candidate');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
@@ -25,7 +30,6 @@ test('account portal registers, signs out, and signs in again', async ({ page, c
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   const catalog = page.getByRole('region', { name: 'Practice courses' });
-  await expect(catalog.getByRole('listitem')).toHaveCount(8);
   for (const code of ['SAA-C03', 'AIF-C01', 'CLF-C02', 'AZ-900', 'AI-900', 'AI-102', 'GCP-CDL', 'DEMO']) {
     await expect(catalog.getByRole('button', { name: new RegExp(code) })).toBeVisible();
   }

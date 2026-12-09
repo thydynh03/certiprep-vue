@@ -43,7 +43,7 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
         : !entries ? <p role="status">{t('history.loading')}</p> : <>
         <dl className="profile-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         {recent.length ? <div className="profile-progress">
-          <section><h3>{vi ? 'Lượt thi gần đây' : 'Recent attempts'}</h3><ul>{recent.map(entry => <li key={entry.id}><span>{entry.examCode} · {new Date(entry.date).toLocaleDateString(locale)}</span><strong>{entry.percent}%</strong></li>)}</ul></section>
+          <section><h3>{vi ? 'Lượt thi gần đây' : 'Recent attempts'}</h3><ul>{recent.map(entry => <li key={entry.id}><span><a className="text-link" href={`/report/${encodeURIComponent(entry.id)}`}>{entry.examCode}</a> · {new Date(entry.date).toLocaleDateString(locale)}</span><strong>{entry.percent}%</strong></li>)}</ul></section>
           <section><h3>{t('history.weakTitle')}</h3><ul>{weakestDomains(entries).map(domain => <li key={domain.domain}><span>{domain.domain}</span><strong>{domain.accuracy}%</strong></li>)}</ul></section>
         </div> : <p>{t('history.empty')}</p>}
       </>}

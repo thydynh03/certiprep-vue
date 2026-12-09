@@ -24,6 +24,7 @@ export type CheckInEvent =
   | { type: 'GREETER_RETAKE' }
   | { type: 'AGREE'; admission: boolean; privacy: boolean }
   | { type: 'CODE'; code: string; result: LastSystemTest | null; now: number }
+  | { type: 'SYSTEM_SKIP' }
   | { type: 'SYSTEM_PASS'; result: LastSystemTest | null; now: number }
   | { type: 'APPS'; closed: string[] }
   | { type: 'WEBCAM' }
@@ -64,6 +65,7 @@ export function checkInReducer(state: CheckInState, event: CheckInEvent): CheckI
     }
     case 'AGREE': return state.step === 0 && event.admission && event.privacy ? next() : state;
     case 'CODE': return state.step === 1 && event.code.replace(/\D/g, '') === state.code.replace(/-/g, '') ? next(recentSystemPass(event.result, event.now) ? 3 : 2) : state;
+    case 'SYSTEM_SKIP': return state.step === 2 ? next() : state;
     case 'SYSTEM_PASS': return state.step === 2 && recentSystemPass(event.result, event.now) ? next() : state;
     case 'APPS': return state.step === 3 && APP_NAMES.every(name => event.closed.includes(name)) ? next() : state;
     case 'MOBILE_DONE': {

@@ -33,10 +33,10 @@ export function clearAttemptClientCaches() {
   historyInFlight = null;
 }
 
-export async function getExamCatalog(signal?: AbortSignal): Promise<{ banks: { examId: string; count: number }[] }> {
+export async function getExamCatalog(): Promise<{ banks: { examId: string; count: number }[] }> {
   if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.data;
   if (!catalogInFlight) {
-    catalogInFlight = accountRequest<{ banks: { examId: string; count: number }[] }>('/api/exams', { signal })
+    catalogInFlight = accountRequest<{ banks: { examId: string; count: number }[] }>('/api/exams')
       .then(data => {
         catalogCache = { data, at: Date.now() };
         return data;

@@ -37,8 +37,8 @@ test('credentials form waits for verification and obtains a fresh token after a 
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeDisabled();
   await challenge.click();
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: 'Create an account' }).click();
-  const register = page.getByRole('button', { name: 'Create account', exact: true });
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  const register = page.locator('form').getByRole('button', { name: 'Create account', exact: true });
   await expect(register).toBeDisabled();
   await page.getByLabel('Display name').fill('Turnstile Candidate');
   await page.getByLabel('Email').fill(`turnstile-${crypto.randomUUID()}@example.test`);

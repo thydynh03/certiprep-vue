@@ -58,12 +58,18 @@ test('test center check-in → exam with noteboard → report → history', asyn
   await expect(page.locator('.all-explanations li')).toHaveCount(26);
 
   await page.getByRole('button', { name: 'Return to Dashboard' }).click();
-  await page.getByRole('button', { name: 'Practice history' }).click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Practice history' })).toBeVisible();
   const row = page.locator('.history-table tbody tr');
   await expect(row).toHaveCount(1);
   await expect(row).toContainText('CLF-C02');
   await expect(row).toContainText('Test center');
+  await row.getByRole('button', { name: /view CLF-C02 score report/i }).click();
+  await expect(page).toHaveURL(/\/report\/[a-zA-Z0-9-]+$/);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Performance by domain' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Practice history' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Weakest domains' })).toBeVisible();
   expect(errors).toEqual([]);
 });

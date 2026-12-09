@@ -174,6 +174,19 @@ function ScoreReport({ questions, attempt, config, score, onDashboard }: { quest
 
 const viewedAttemptKey = 'certiprep.viewed-attempt';
 type WorkspaceScreen = Screen | 'tutorial' | 'revoked';
+const workspacePaths: Record<WorkspaceScreen, string> = {
+  dashboard: '/', history: '/history', checkin: '/checkin', testcenter: '/test-center',
+  systemtest: '/system-test', nda: '/exam/agreement', tutorial: '/exam/tutorial',
+  exam: '/exam', review: '/exam/review', report: '/report', revoked: '/exam/revoked',
+};
+function readWorkspaceRoute(path: string) {
+  const normalized = path.replace(/\/$/, '') || '/';
+  const report = /^\/report\/([a-zA-Z0-9-]{1,80})$/.exec(normalized);
+  if (report) return { screen: 'report' as const, attemptId: report[1] };
+  const screen = (Object.keys(workspacePaths) as WorkspaceScreen[]).find(key => key !== 'report' && workspacePaths[key] === normalized);
+  return { screen: screen ?? 'dashboard', attemptId: undefined };
+}
+
 
 function caseLocked(snapshot: ExamSnapshot) {
   const key = snapshot.questions[snapshot.attempt.current]?.caseId;
@@ -188,7 +201,8 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const latest = useRef<ExamSnapshot | null>(null);
   const [anchor, setAnchor] = useState(0);
   const [tick, setTick] = useState(0);
-  const [screen, setScreen] = useState<WorkspaceScreen>(() => /^\/history\/?$/.test(location.pathname) ? 'history' : 'dashboard');
+  const [screen, setScreen] = useState<WorkspaceScreen>(() => readWorkspaceRoute(location.pathname).screen);
+  const dashboardPath = useRef(location.pathname === '/exam-details' || history.state?.certiprepDashboard === '/exam-details' ? '/exam-details' : '/');
   const [selected, setSelected] = useState(() => { try { return local.getItem('certiprep.exam') ?? 'saa-c03'; } catch { return 'saa-c03'; } });
   const [delivery, setDelivery] = useState<Delivery>(() => { try { return local.getItem('certiprep.delivery') === 'center' ? 'center' : 'onvue'; } catch { return 'onvue'; } });
   const [mode, setMode] = useState<ExamMode>(() => { try { return local.getItem('certiprep.mode') === 'practice' ? 'practice' : 'exam'; } catch { return 'exam'; } });
@@ -232,14 +246,46 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const warnings = attempt?.incidents?.length ?? 0;
   const latestWarning = attempt?.incidents?.at(-1)?.message;
 
-  function navigate(next: WorkspaceScreen) {
-    if (/^\/history\/?$/.test(location.pathname) && next === 'dashboard') {
-      location.assign('/');
-      return;
-    }
+  function navigate(next: WorkspaceScreen, replace = false) {
+    if (location.pathname === '/' || location.pathname === '/exam-details') dashboardPath.current = location.pathname;
+    const path = next === 'dashboard' ? dashboardPath.current :
+      next === 'report' && latest.current ? `/report/${latest.current.id}` : workspacePaths[next];
+    if (location.pathname !== path) history[replace ? 'replaceState' : 'pushState']({ certiprepDashboard: dashboardPath.current }, '', path);
     setScreen(next);
     try { session.setItem(PRACTICE_VIEW_KEY, next); } catch { /* Resume remains available through the account. */ }
   }
+
+  useEffect(() => {
+    let pending: AbortController | undefined;
+    function sync() {
+      pending?.abort();
+      setConfirmation(0);
+      const route = readWorkspaceRoute(location.pathname);
+      const current = latest.current;
+      if (current?.status === 'active' && (screen === 'exam' || screen === 'review')) {
+        const destination = route.screen === 'review' ? 'review' : route.screen === 'exam' && !caseLocked(current) ? 'exam' : screen;
+        navigate(destination, true);
+        return;
+      }
+      if (route.screen === 'report' && route.attemptId) {
+        const controller = new AbortController();
+        pending = controller;
+        void getAttempt(route.attemptId, controller.signal).then(result => {
+          if (controller.signal.aborted) return;
+          if (result.status === 'active') { navigate('dashboard', true); return; }
+          applySnapshot(result);
+          setScreen('report');
+        }).catch(() => { if (!controller.signal.aborted) navigate('history', true); });
+      } else if ((route.screen === 'exam' || route.screen === 'review') && current?.status !== 'active') {
+        navigate('dashboard', true);
+      } else {
+        setScreen(route.screen);
+        if (route.screen === 'dashboard') dashboardPath.current = location.pathname === '/exam-details' ? '/exam-details' : '/';
+      }
+    }
+    window.addEventListener('popstate', sync);
+    return () => { pending?.abort(); window.removeEventListener('popstate', sync); };
+  }, [screen, session]);
 
   function applySnapshot(next: ExamSnapshot | null) {
     const receivedAt = performance.now();
@@ -317,19 +363,25 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
 
   useEffect(() => {
     const controller = new AbortController();
-    void Promise.all([getExamCatalog(controller.signal), getActiveAttempt(controller.signal)]).then(async ([{ banks }, { attempt: current }]) => {
+    void Promise.all([getExamCatalog(), getActiveAttempt(controller.signal)]).then(async ([{ banks }, { attempt: current }]) => {
       if (controller.signal.aborted) return;
       applySnapshot(current);
       let remembered;
       let previousAttempt;
       try { remembered = session.getItem(PRACTICE_VIEW_KEY); previousAttempt = session.getItem(viewedAttemptKey); } catch { /* Resume remains available on the dashboard. */ }
-      if (current?.status === 'active' && (remembered === 'exam' || remembered === 'review')) setScreen(remembered === 'review' || caseLocked(current) ? 'review' : 'exam');
-      else if (remembered === 'checkin' || remembered === 'testcenter' || remembered === 'systemtest' || remembered === 'history' || remembered === 'nda' || remembered === 'tutorial') setScreen(remembered);
-      else if (!current && previousAttempt && (remembered === 'report' || remembered === 'revoked' || remembered === 'exam' || remembered === 'review')) {
-        const prior = await getAttempt(previousAttempt, controller.signal).catch(() => null);
+      const route = readWorkspaceRoute(location.pathname);
+      const requested = route.screen === 'dashboard' && location.pathname === '/' ? remembered : route.screen;
+      const reportId = route.attemptId ?? previousAttempt;
+      if (current?.status === 'active' && (requested === 'exam' || requested === 'review')) {
+        navigate(requested === 'review' || caseLocked(current) ? 'review' : 'exam', true);
+      } else if (requested === 'checkin' || requested === 'testcenter' || requested === 'systemtest' || requested === 'history' || requested === 'nda' || requested === 'tutorial') {
+        navigate(requested, true);
+      } else if (reportId && (requested === 'report' || requested === 'revoked' || !current && (requested === 'exam' || requested === 'review'))) {
+        const prior = await getAttempt(reportId, controller.signal).catch(() => null);
         if (controller.signal.aborted) return;
-        if (prior && prior.status !== 'active') { applySnapshot(prior); setScreen(remembered === 'revoked' && prior.status === 'revoked' ? 'revoked' : 'report'); }
-      }
+        if (prior && prior.status !== 'active') { applySnapshot(prior); navigate(requested === 'revoked' && prior.status === 'revoked' ? 'revoked' : 'report', true); }
+        else navigate('history', true);
+      } else if (route.screen !== 'dashboard') navigate('dashboard', true);
       setBankSizes(Object.fromEntries(banks.map(bank => [bank.examId, bank.count])));
     }).catch(() => { if (!controller.signal.aborted) setLoadError(true); });
     return () => controller.abort();
@@ -416,7 +468,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     run(current => current ? submitAttempt(current.id, current.revision) : Promise.resolve(null), 'report');
   }
 
-  function beginCheckin(skip = false) {
+  function beginCheckin() {
     const settings = readSettings(local);
     setPractice(settings);
     if (snapshot?.status === 'active') {
@@ -429,7 +481,6 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     setTurnstileReset(n => n + 1);
     checkinStart.current = Date.now();
     checkinMs.current = undefined;
-    if (skip) { navigate('nda'); return; }
     if (delivery === 'center') { navigate('testcenter'); return; }
     try { session.removeItem(CHECKIN_KEY); } catch { /* Check-in reports storage errors. */ }
     navigate('checkin');
@@ -484,7 +535,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   }} /></Suspense>;
   if (screen === 'testcenter') return <Suspense fallback={screenFallback}><TestCenter onDashboard={() => navigate('dashboard')} onLaunch={ms => { checkinMs.current = ms; navigate('nda'); }} /></Suspense>;
   if (screen === 'history') return <>{warning}<Suspense fallback={screenFallback}><HistoryPage onDashboard={() => navigate('dashboard')} onReport={id => run(() => getAttempt(id), 'report')} /></Suspense></>;
-  if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={() => beginCheckin(true)} /></Suspense>;
+  if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={beginCheckin} /></Suspense>;
   if (screen === 'revoked') return <main className="revoked"><h1>{t('exam.revokedTitle')}</h1><p>{t('exam.revokedMsg')}</p><button className="primary" onClick={() => navigate('report')}>{t('dash.viewScoreReport')}</button><button className="primary" onClick={returnFromReport}>{t('common.returnToDashboard')}</button></main>;
   if (screen === 'report' && snapshot && snapshot.status !== 'active') return <>{warning}<ScoreReport questions={snapshot.questions} attempt={snapshot.attempt} config={snapshot.config} score={snapshot.score} onDashboard={returnFromReport} /></>;
   if (screen === 'tutorial') return <ExamTutorial onReturn={() => navigate('nda')} />;
@@ -493,9 +544,8 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   while (previous >= 0 && locked(questions[previous])) previous--;
   const agreement = screen === 'nda';
 
-  return <div className="exam-shell min-h-dvh flex flex-col">
+  return <div className="exam-shell flex flex-col">
     {warning}
-    {takingExam && !atCenter && <><ChatPanel role="Proctor" camera={active ? practice.monitor === 'off' ? 'local' : 'monitor' : undefined} cameraStream={cameraStream} incoming={warnings ? t('exam.warningPrefix', { count: warnings, msg: latestWarning ?? '' }) : t('exam.proctorDefault')} />{warnings > 0 && <div className="proctor-warning" role="alert">{t('exam.proctorWarning', { count: warnings, msg: latestWarning ?? '' })}</div>}</>}
     <header className="exam-header flex items-center justify-between gap-4">
       {takingExam && !atCenter && practice.monitor !== 'off' && active && <ProctorMonitor onIncident={recordIncident} onCameraStream={setCameraStream} />}
       <div><strong>{config.code}</strong> · {config.title}<span className="candidate-name">{user.displayName}</span></div>
@@ -515,6 +565,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
         </div>
       </div>}
     </div>
+    {takingExam && !atCenter && <><ChatPanel role="Proctor" camera={active ? practice.monitor === 'off' ? 'local' : 'monitor' : undefined} cameraStream={cameraStream} incoming={warnings ? t('exam.warningPrefix', { count: warnings, msg: latestWarning ?? '' }) : t('exam.proctorDefault')} />{warnings > 0 && <div className="proctor-warning" role="alert">{t('exam.proctorWarning', { count: warnings, msg: latestWarning ?? '' })}</div>}</>}
     <main className="exam-content flex-1" ref={questionRoot} style={takingExam ? { zoom: zoom / 100 } : undefined}>
       <HighlightContext.Provider value={questionHighlights}>
       {agreement && <section className="nda-content"><h1 ref={headingRef} tabIndex={-1}>{t('exam.ndaTitle')}</h1><p className="nda-subtitle">{t('exam.ndaSubtitle')}</p><h2>{t('exam.ndaHeading')}</h2><ul><li>{t('exam.ndaBullet1')}</li><li>{t('exam.ndaBullet2')}</li><li>{t('exam.ndaBullet3', { count: plan.count, minutes: plan.minutes })}</li><li>{t('exam.ndaBullet4')}</li></ul><button className="secondary" onClick={() => navigate('tutorial')}>{t('exam.openTutorial')}</button><p>{t('exam.candidateLabel', { name: user.displayName })}</p><label className="accept-label"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />{t('exam.acceptCheckbox')}</label>{turnstileSiteKey && <div className="exam-turnstile"><TurnstileChallenge key={`${turnstileSiteKey}:${turnstileReset}`} action="start_exam" disabled={busy} onToken={token => setExamTurnstileToken(token ?? '')} siteKey={turnstileSiteKey} /></div>}</section>}

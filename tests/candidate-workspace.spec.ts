@@ -54,3 +54,20 @@ test('candidate edits the account name and changes password from profile', async
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Updated Practice Candidate' })).toBeVisible();
 });
+
+test('workspace routes support Back, Forward and direct entry', async ({ page }) => {
+  await page.goto('/exam-details');
+  await page.getByRole('button', { name: 'run the system test', exact: true }).click();
+  await expect(page).toHaveURL(/\/system-test$/);
+  await expect(page.getByRole('heading', { name: 'Test your system' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: 'Test your system' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Test your system' })).toBeVisible();
+  await page.goto('/courses/SAA-C03');
+  await expect(page.getByRole('heading', { name: /AWS Certified Solutions Architect/ })).toBeVisible();
+  await page.goto('/history');
+  await expect(page.getByRole('heading', { level: 1, name: /history/i })).toBeVisible();
+});

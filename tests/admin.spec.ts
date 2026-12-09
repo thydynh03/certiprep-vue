@@ -18,8 +18,12 @@ test('admin dashboard manages accounts and shows trace-linked audit history', as
   await page.getByLabel('Email').fill('admin-browser@example.test');
   await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('button', { name: 'Admin dashboard' }).click();
+  await expect(page).toHaveURL(/\/admin-cert$/);
   await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'API and runtime' })).toBeVisible();
+  await page.getByRole('button', { name: 'Return to Dashboard', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Practice courses' })).toBeVisible();
+  await page.goBack();
   await expect(page.getByRole('heading', { name: 'API and runtime' })).toBeVisible();
   await expect(page.getByText('Waiting to sign in', { exact: true }).locator('..').locator('dd')).toHaveText('0');
   await page.setViewportSize({ width: 320, height: 768 });
@@ -30,6 +34,11 @@ test('admin dashboard manages accounts and shows trace-linked audit history', as
   await page.setViewportSize({ width: 1366, height: 900 });
   await page.screenshot({ path: edge ? test.info().outputPath('admin-overview.png') : 'test-results/admin-overview.png', fullPage: true });
   await page.getByRole('button', { name: 'Users', exact: true }).click();
+  await expect(page).toHaveURL(/\/admin-cert\/users$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'API and runtime' })).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL(/\/admin-cert\/users$/);
   await page.getByRole('searchbox', { name: 'Search users' }).fill(email);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await page.setViewportSize({ width: 360, height: 800 });
@@ -69,7 +78,7 @@ test('Edge administrator downloads an R2 report and candidates cannot access the
   await page.getByLabel('Email').fill('admin-browser@example.test');
   await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('button', { name: 'Admin dashboard' }).click();
+  await expect(page).toHaveURL(/\/admin-cert$/);
 
   const exported = page.waitForResponse(response => response.url().endsWith('/api/admin/reports') && response.request().method() === 'POST');
   const received = page.waitForEvent('download');
@@ -104,7 +113,7 @@ test('Edge console filters users, examines an attempt and investigates a trace',
   await page.getByLabel('Email').fill('admin-browser@example.test');
   await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('button', { name: 'Admin dashboard' }).click();
+  await expect(page).toHaveURL(/\/admin-cert$/);
   await expect(page.getByRole('heading', { name: 'API and runtime' })).toBeVisible();
   const accessibility = await new AxeBuilder({ page }).include('.admin-dashboard').analyze();
   expect(accessibility.violations.filter(item => ['critical', 'serious'].includes(item.impact ?? ''))).toEqual([]);

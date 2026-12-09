@@ -23,7 +23,7 @@ function SignedInPractice({ user, turnstileSiteKey }: { user: AccountUser; turns
 
 const mobile = location.pathname.match(/^\/m\/([a-zA-Z0-9-]{16,80})\/?$/);
 const isHome = location.pathname === '/' || location.pathname === '/index.html';
-const isAdmin = /^\/admin-cert\/?$/.test(location.pathname);
+const isAdmin = /^\/admin-cert(?:\/(?:exams|users|activity|audit))?\/?$/.test(location.pathname);
 
 if (isHome && import.meta.env.PROD && 'serviceWorker' in navigator) {
   const workers = navigator.serviceWorker;
@@ -51,7 +51,7 @@ root.render(<React.StrictMode>
     <ThemeProvider>
       {mobile
         ? <ErrorBoundary><Suspense fallback={loading}><MobileCheckIn session={mobile[1]} /></Suspense></ErrorBoundary>
-        : isHome || isAdmin || /^\/(profile|history|exam-details)\/?$/.test(location.pathname)
+        : isHome || isAdmin || /^\/(login|register|courses\/[A-Z0-9-]{1,24}|profile|history|exam-details|checkin|test-center|system-test|exam(?:\/(?:agreement|tutorial|review|revoked))?|report\/[a-zA-Z0-9-]{1,80})\/?$/.test(location.pathname)
           ? <AccountPortal initialAdmin={isAdmin}>{(user, turnstileSiteKey) => <SignedInPractice key={user.id} user={user} turnstileSiteKey={turnstileSiteKey} />}</AccountPortal>
           : <ErrorBoundary><Suspense fallback={loading}><NotFoundPage path={location.pathname} /></Suspense></ErrorBoundary>}
     </ThemeProvider>

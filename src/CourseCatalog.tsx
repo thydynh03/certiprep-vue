@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { examConfigs, examPlan } from './data/exams';
 import type { ExamConfig } from './data/exams';
 import { useI18n } from './i18n';
@@ -172,7 +172,18 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
   const [tier, setTier] = useState<TierFilter>('all');
   const [query, setQuery] = useState('');
   const [plannedPage, setPlannedPage] = useState(1);
-  const [openCertCode, setOpenCertCode] = useState<string | null>(null);
+  const readCourse = () => /^\/courses\/([A-Z0-9-]{1,24})\/?$/.exec(location.pathname)?.[1] ?? null;
+  const [openCertCode, setOpenCertCode] = useState<string | null>(readCourse);
+  function openCourse(code: string | null) {
+    history.pushState(null, '', code ? `/courses/${code}` : '/');
+    setOpenCertCode(code);
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    const sync = () => setOpenCertCode(readCourse());
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
 
   const certGroups = useMemo(() => {
     const map = new Map<string, CertGroup>();
@@ -241,7 +252,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
     return (
       <section aria-labelledby="course-catalog-title" className="course-catalog">
         <div className="cert-detail-header">
-          <button type="button" className="secondary" onClick={() => setOpenCertCode(null)}>
+          <button type="button" className="secondary" onClick={() => openCourse(null)}>
             {t('catalog.allCerts')}
           </button>
           <div className="cert-detail-title">
@@ -362,7 +373,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
               <button
                 type="button"
                 onClick={() => {
-                  if (hasMultiple) setOpenCertCode(group.code);
+                  if (hasMultiple) openCourse(group.code);
                   else onSelect(group.sets[0].config.id);
                 }}
                 disabled={active && !isSelected}

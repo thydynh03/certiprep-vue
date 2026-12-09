@@ -93,9 +93,9 @@ export default function ChatPanel({ incoming, role = 'Greeter', camera, cameraSt
   useEffect(() => { if (incoming) receive(incoming); }, [incoming]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   useEffect(() => { log.current?.scrollTo(0, log.current.scrollHeight); }, [messages, open]);
-  return <aside ref={panel} className="proctor-chat" style={position && { ...position, right: 'auto', bottom: 'auto' }} aria-label={t('chat.ariaLabel', { role: roleLabel })}>
+  return <aside ref={panel} className="proctor-chat" data-floating={Boolean(position)} data-open={open} style={position && { ...position, right: 'auto', bottom: 'auto' }} aria-label={t('chat.ariaLabel', { role: roleLabel })}>
     <div className="chat-header">
-      <button className="chat-toggle" aria-expanded={open} onClick={() => { setOpen(!open); setUnread(0); }}>{t('chat.ariaLabel', { role: roleLabel })} {unread > 0 && <span className="unread">{t('chat.unread', { count: unread })}</span>} {open ? '−' : '+'}</button>
+      <button className="chat-toggle" aria-expanded={open} onClick={() => { setOpen(!open); if (open) setPosition(undefined); setUnread(0); }}>{t('chat.ariaLabel', { role: roleLabel })} {unread > 0 && <span className="unread">{t('chat.unread', { count: unread })}</span>} {open ? '−' : '+'}</button>
       <button type="button" className="chat-move" aria-label={t('chat.move')} title={t('chat.move')}
         onPointerDown={startDrag}
         onPointerMove={event => {
