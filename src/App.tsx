@@ -162,7 +162,9 @@ export default function App({ user }: { user: AccountUser }) {
   const [loadError, setLoadError] = useState(false);
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
-  const pending = useRef<Promise<void> | null>(null);
+  const pending = useRef<Promise<void>>(Promise.resolve());
+  const queueDepth = useRef(0);
+  const offlineActions = useRef<{ change: ExamAction; view?: WorkspaceScreen }[]>([]);
   const [accepted, setAccepted] = useState(false);
   const [leaveCase, setLeaveCase] = useState<{ index?: number; review?: boolean } | null>(null);
   const [filter, setFilter] = useState<'All' | 'Incomplete' | 'Flagged'>('All');
@@ -203,12 +205,12 @@ export default function App({ user }: { user: AccountUser }) {
     }
   }
 
-  function run(work: (current: ExamSnapshot | null) => Promise<ExamSnapshot | null>, view?: WorkspaceScreen) {
-    if (pending.current) return;
+  function run(work: (current: ExamSnapshot | null) => Promise<ExamSnapshot | null>, view?: WorkspaceScreen, offlineChange?: ExamAction) {
+    queueDepth.current += 1;
     setBusy(true);
     setNotice('');
-    const current = latest.current;
-    const operation = (async () => {
+    pending.current = pending.current.then(async () => {
+      const current = latest.current;
       try {
         const next = await work(current);
         applySnapshot(next);
@@ -227,23 +229,42 @@ export default function App({ user }: { user: AccountUser }) {
             else if (caseLocked(updated)) navigate('review');
             setNotice('This attempt changed in another tab. The latest saved progress is shown.');
           } catch { setNotice('Progress could not be reloaded. Check your connection and try again.'); }
-        } else setNotice(error instanceof AccountRequestError ? error.message : 'The server could not save your change. Try again.');
+        } else if (
+          offlineChange
+          && error instanceof AccountRequestError
+          && (error.code === 'network_offline' || error.code === 'request_timeout' || error.code === 'network_error')
+        ) {
+          offlineActions.current.push({ change: offlineChange, view });
+          setNotice(`Connection lost: queued ${offlineActions.current.length} change(s) to sync automatically when reconnected.`);
+        } else {
+          setNotice(error instanceof AccountRequestError ? error.message : 'The server could not save your change. Try again.');
+        }
       } finally {
-        pending.current = null;
-        setBusy(false);
+        queueDepth.current -= 1;
+        if (queueDepth.current === 0) setBusy(false);
       }
-    })();
-    pending.current = operation;
+    });
   }
 
   function action(change: ExamAction, view?: WorkspaceScreen) {
-    run(current => current?.status === 'active' ? changeAttempt(current, change) : Promise.resolve(current), view);
+    run(current => current?.status === 'active' ? changeAttempt(current, change) : Promise.resolve(current), view, change);
   }
 
   function recordIncident(incident: Incident) {
-    if (pending.current) { void pending.current.then(() => recordIncident(incident)); return; }
     if (latest.current?.status === 'active') action({ type: 'incident', kind: incident.kind });
   }
+
+  useEffect(() => {
+    const flushOffline = () => {
+      if (offlineActions.current.length === 0) return;
+      const queued = offlineActions.current.splice(0, offlineActions.current.length);
+      for (const item of queued) {
+        action(item.change, item.view);
+      }
+    };
+    window.addEventListener('online', flushOffline);
+    return () => window.removeEventListener('online', flushOffline);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();

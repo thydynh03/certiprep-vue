@@ -6,6 +6,7 @@ import { createPracticeStorage } from './account-storage';
 import TurnstileChallenge from './TurnstileChallenge';
 import OfflinePage from './OfflinePage';
 import { NetworkBanner } from './network-status';
+import { clearAttemptClientCaches } from './attempt-client';
 import './accounts.css';
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'));
@@ -95,6 +96,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   const showSession = useCallback((user: AccountUser | null) => {
     const prior = currentAccount.current;
     if (prior && prior.id !== user?.id) {
+      clearAttemptClientCaches();
       try { createPracticeStorage(prior.id).session.clear(); } catch { /* Account scopes remain separate. */ }
     }
     if (prior?.id !== user?.id || user?.role !== 'admin') setShowAdmin(initialAdmin && user?.role === 'admin');

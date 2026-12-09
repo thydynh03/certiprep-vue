@@ -25,6 +25,25 @@ export default defineConfig({
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       navigateFallback: '/index.html',
       navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/m\//, /^\/__/, /^\/speedtest/, /^\/relay/, /^\/offline\.html$/],
+      runtimeCaching: [
+        {
+          urlPattern: /^\/logos\/.*/i,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'certiprep-logos',
+            expiration: { maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 },
+          },
+        },
+        {
+          urlPattern: /^\/api\/exams$/i,
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'certiprep-exam-catalog',
+            networkTimeoutSeconds: 3,
+            expiration: { maxEntries: 5, maxAgeSeconds: 24 * 60 * 60 },
+          },
+        },
+      ],
     },
   }), ...(process.env.HTTPS === '1' ? [basicSsl()] : []), {
     name: 'certiprep-api',
