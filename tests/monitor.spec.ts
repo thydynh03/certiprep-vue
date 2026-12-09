@@ -1,6 +1,7 @@
-import { expect, test } from '@playwright/test';
+import { expect, isolateProctorSignals, test } from './browser-fixtures';
 import type { Page } from '@playwright/test';
 
+const edge = process.env.CERTIPREP_BROWSER_RUNTIME === 'edge';
 test.use({ baseURL: 'http://127.0.0.1:4174' });
 
 async function start(page: Page, mode: 'warn' | 'strict') {
@@ -13,7 +14,8 @@ async function start(page: Page, mode: 'warn' | 'strict') {
   await page.getByLabel('I have read and accept this practice agreement.').check();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Monitoring active' })).toBeVisible();
-  await page.waitForFunction(() => typeof window.__proctorObserve === 'function');
+  if (edge) await expect(page.getByText(/Audio monitoring (?:active|unavailable)/)).toBeVisible();
+  else await page.waitForFunction(() => typeof window.__proctorObserve === 'function');
 }
 
 test('tab switch raises a proctor warning', async ({ page }) => {
@@ -24,17 +26,30 @@ test('tab switch raises a proctor warning', async ({ page }) => {
 });
 
 test('leaving fullscreen raises a proctor warning', async ({ page }) => {
+  await isolateProctorSignals(page);
   await start(page, 'warn');
-  await page.evaluate(async () => {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else window.__proctorObserve!({ at: Date.now(), type: 'fullscreen', active: false });
+  await page.evaluate(() => {
+    for (const fullscreenElement of [document.documentElement, null]) {
+      Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: fullscreenElement });
+      document.dispatchEvent(new Event('fullscreenchange'));
+    }
   });
   await expect(page.locator('.proctor-warning')).toContainText('Please return to fullscreen');
 });
 
-test('strict mode revokes after three injected no-face violations and logs incidents', async ({ page }) => {
+test(`strict mode revokes after three ${edge ? 'focus' : 'injected no-face'} violations and logs incidents`, async ({ page }) => {
+  await isolateProctorSignals(page);
   await start(page, 'strict');
-  await page.evaluate(() => {
+  if (edge) {
+    await page.evaluate(() => {
+      for (let episode = 0; episode < 3; episode++) {
+        for (const active of [false, true]) {
+          Object.defineProperty(document, 'hasFocus', { configurable: true, value: () => active });
+          window.dispatchEvent(new Event(active ? 'focus' : 'blur'));
+        }
+      }
+    });
+  } else await page.evaluate(() => {
     let at = Date.now();
     for (let episode = 0; episode < 3; episode++) {
       for (let i = 0; i <= 12; i++) { window.__proctorObserve?.({ at, type: 'face', count: 0 }); at += 500; }
@@ -45,5 +60,5 @@ test('strict mode revokes after three injected no-face violations and logs incid
   await page.getByRole('button', { name: 'View Score Report' }).click();
   const incidents = page.locator('.report-section', { hasText: 'Proctoring incidents' }).locator('li');
   await expect(incidents).toHaveCount(3);
-  await expect(incidents.first()).toContainText('Please keep your face in view of the camera');
+  await expect(incidents.first()).toContainText(edge ? 'Please stay in the exam tab' : 'Please keep your face in view of the camera');
 });

@@ -1,11 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, openPracticeAgreement, test } from './browser-fixtures';
 import type { Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { readFileSync } from 'node:fs';
-import type { Question } from '../src/exam';
-import { createAttempt, STORAGE_KEY } from '../src/exam';
-
-const bank: Question[] = JSON.parse(readFileSync(new URL('../src/data/exams/saa-c03.json', import.meta.url), 'utf8'));
 
 async function expectNoSeriousViolations(page: Page, name: string) {
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -35,24 +30,33 @@ test('check-in step 1 has no serious accessibility violations', async ({ page })
 });
 
 test('exam question, review and report have no serious accessibility violations', async ({ page }) => {
-  const attempt = createAttempt(bank, 'Axe Candidate');
-  await page.addInitScript(({ key, state }) => { if (!sessionStorage.getItem('axe-seeded')) { localStorage.setItem(key, JSON.stringify(state)); sessionStorage.setItem('axe-seeded', '1'); } }, { key: STORAGE_KEY, state: { version: 1, screen: 'exam', attempt } });
   await page.goto('/');
+  await page.getByLabel('Exam', { exact: true }).selectOption('demo');
+  await openPracticeAgreement(page);
+  await page.getByLabel('I have read and accept').check();
+  await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
   await expect(page.getByRole('heading', { name: 'Question 1', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Question 1', exact: true })).toBeFocused();
   await expectNoSeriousViolations(page, 'exam question');
+  for (let question = 1; question < 10; question++) {
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    if (question === 9) await page.getByRole('button', { name: 'Leave section', exact: true }).click();
+  }
   await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Exam Review' })).toBeVisible();
   await expectNoSeriousViolations(page, 'review');
-  await page.evaluate(({ key, state }) => localStorage.setItem(key, JSON.stringify(state)), { key: STORAGE_KEY, state: { version: 1, screen: 'report', attempt: { ...attempt, completedAt: Date.now() } } });
-  await page.reload();
-  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'End Review', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue to Submit' }).click();
+  await page.getByRole('button', { name: 'Submit Exam', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Exam result: FAIL' })).toBeVisible();
   await expectNoSeriousViolations(page, 'report');
 });
 
-test('settings reset asks for confirmation and clears saved data', async ({ page }) => {
+test('settings reset asks for confirmation and clears saved data', async ({ page, candidate }) => {
   await page.goto('/');
-  await page.evaluate(() => localStorage.setItem('certiprep.delivery', 'center'));
+  await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
+  const key = candidate.storageKey('certiprep.delivery');
+  await page.evaluate(key => localStorage.setItem(key, 'center'), key);
   await page.getByRole('button', { name: 'Reset all practice data' }).click();
   const dialog = page.getByRole('alertdialog', { name: 'Reset all practice data?' });
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
@@ -61,11 +65,11 @@ test('settings reset asks for confirmation and clears saved data', async ({ page
   await page.getByRole('button', { name: 'Reset all practice data' }).click();
   await dialog.getByRole('button', { name: 'Yes, reset everything' }).click();
   await expect(page.getByRole('heading', { name: 'Online Exam Details' })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('certiprep.delivery'))).toBeNull();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBeNull();
 });
 
 test('PWA manifest and service worker are served', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
-  expect(manifest.short_name).toBe('P | Sim');
+  expect(manifest.short_name).toBe('CertiPrep');
   expect((await request.get('/sw.js')).ok()).toBe(true);
 });

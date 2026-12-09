@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { chooseAnswer, expect, test } from './browser-fixtures';
 
 test('test center check-in → exam with noteboard → report → history', async ({ page }) => {
   const errors: string[] = [];
@@ -46,7 +46,7 @@ test('test center check-in → exam with noteboard → report → history', asyn
   await page.getByRole('button', { name: 'Erase all' }).click();
   await expect(page.getByLabel('Noteboard notes')).toHaveValue('');
   await page.getByRole('button', { name: 'Close noteboard' }).click();
-  await page.locator('input[type="radio"], input[type="checkbox"]').first().check();
+  await chooseAnswer(page.locator('input[type="radio"], input[type="checkbox"]').first());
 
   await page.getByRole('button', { name: 'End Exam' }).click();
   await page.getByRole('button', { name: 'Continue to Submit' }).click();

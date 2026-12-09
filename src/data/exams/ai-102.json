@@ -1,0 +1,723 @@
+[
+  {
+    "id": "ai102-original-01",
+    "stem": "An internal app deployed to Azure must call a supported Azure AI service using automatic credential rotation. Edge browsers never call the AI endpoint directly. Which configuration removes app-stored keys?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Assign the application a managed identity and grant the required data-plane role"
+      },
+      {
+        "key": "B",
+        "text": "Grant every employee the resource's Contributor management role"
+      },
+      {
+        "key": "C",
+        "text": "Put a reusable service key in the application's configuration file"
+      },
+      {
+        "key": "D",
+        "text": "Use network access alone as the application's identity"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The managed identity obtains Microsoft Entra tokens and the service evaluates the assigned data-plane permissions without exposing a reusable key.",
+    "domain": "Plan and manage an Azure AI solution"
+  },
+  {
+    "id": "ai102-original-02",
+    "stem": "A hosted AI API must be reachable by an application in an Azure virtual network and reject the public internet. Which two settings are needed? (Choose two.)",
+    "type": "multi",
+    "multi": true,
+    "options": [
+      {
+        "key": "A",
+        "text": "Publish the endpoint on the public internet with an IP allowlist of all addresses"
+      },
+      {
+        "key": "B",
+        "text": "Create a private endpoint with private DNS resolution for the service hostname"
+      },
+      {
+        "key": "C",
+        "text": "Add only a custom public DNS name for the service"
+      },
+      {
+        "key": "D",
+        "text": "Give the app a static public IP without changing the AI resource"
+      },
+      {
+        "key": "E",
+        "text": "Disable public network access on the AI resource"
+      }
+    ],
+    "answer": [
+      "B",
+      "E"
+    ],
+    "explanation": "Private Link creates a private access path and DNS points the application at it. Disabling public access closes the separate public path.",
+    "domain": "Plan and manage an Azure AI solution"
+  },
+  {
+    "id": "ai102-original-03",
+    "stem": "A team sees intermittent 429 responses from a model endpoint while traffic peaks. It needs a client behavior that prevents a retry storm. What should it deploy?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Double every request sent to the same deployment"
+      },
+      {
+        "key": "B",
+        "text": "Disable all client-side deadlines and queue indefinitely"
+      },
+      {
+        "key": "C",
+        "text": "Honor retry headers when present and use bounded exponential backoff with jitter"
+      },
+      {
+        "key": "D",
+        "text": "Retry immediately in a tight loop until the call succeeds"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Backoff and jitter spread retries, and service-supplied retry timing can avoid sending new requests while the deployment is throttled.",
+    "domain": "Plan and manage an Azure AI solution"
+  },
+  {
+    "id": "ai102-original-04",
+    "stem": "A release team needs to detect output quality regressions before changing the production model deployment. A curated set of representative inputs and expected outcomes is available. What should the release gate do?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Compare average token counts on different inputs and select the shorter model"
+      },
+      {
+        "key": "B",
+        "text": "Use only one hand-picked prompt for each model"
+      },
+      {
+        "key": "C",
+        "text": "Change the production deployment first and disable diagnostics"
+      },
+      {
+        "key": "D",
+        "text": "Compare old and new deployments against the same evaluation set and apply a documented acceptance threshold"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A consistent evaluation dataset and thresholds make releases comparable and expose regressions across representative scenarios.",
+    "domain": "Plan and manage an Azure AI solution"
+  },
+  {
+    "id": "ai102-original-05",
+    "stem": "A support bot must answer from the company's current manuals and show the passages supporting each answer. Administrators update manuals frequently. What design fits?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Fine-tune once on a snapshot of the manuals and do not pass runtime evidence"
+      },
+      {
+        "key": "B",
+        "text": "Prompt the model to guess and generate a plausible citation"
+      },
+      {
+        "key": "C",
+        "text": "Train an image classification model on screenshots of the manuals"
+      },
+      {
+        "key": "D",
+        "text": "Retrieve relevant indexed passages at request time, pass them as grounded context and cite their references"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Retrieval-augmented generation can supply current passages and preserve their source references. Model tuning alone does not retrieve or cite current documents.",
+    "domain": "Implement generative AI solutions"
+  },
+  {
+    "id": "ai102-original-06",
+    "stem": "A service asks a model for structured extraction from support tickets. Downstream code must reject responses with invalid field types before sending tickets to a workflow. What is suitable?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Request schema-conforming output where supported and validate it server-side before use"
+      },
+      {
+        "key": "B",
+        "text": "Increase temperature until fields become more diverse"
+      },
+      {
+        "key": "C",
+        "text": "Accept any output containing a JSON opening brace"
+      },
+      {
+        "key": "D",
+        "text": "Allow the model to execute arbitrary commands when a field is missing"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Model constraints can make output more consistent, but application validation still enforces field and business rules before any action.",
+    "domain": "Implement generative AI solutions"
+  },
+  {
+    "id": "ai102-original-07",
+    "stem": "A chatbot's prompt includes earlier conversation turns and search snippets. It fails on long sessions due to context size. What design preserves important facts while controlling token use?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Send only the newest message even when its references depend on previous turns"
+      },
+      {
+        "key": "B",
+        "text": "Keep recent turns and selectively summarize older context, reserving space for relevant snippets and the response"
+      },
+      {
+        "key": "C",
+        "text": "Append every prior message and all indexed passages to every request"
+      },
+      {
+        "key": "D",
+        "text": "Increase the organization-wide storage quota for chat history"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "A bounded context budget keeps useful conversation information while making room for retrieval and generated output.",
+    "domain": "Implement generative AI solutions"
+  },
+  {
+    "id": "ai102-original-08",
+    "stem": "An internal ticket assistant summarizes user-submitted text. Users can insert instructions resembling system prompts. How should the application treat ticket text?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Move user content into the system prompt to make it authoritative"
+      },
+      {
+        "key": "B",
+        "text": "Log the full ticket publicly to simplify diagnosis"
+      },
+      {
+        "key": "C",
+        "text": "Treat it as untrusted data, delimit it, restrict available operations and validate output"
+      },
+      {
+        "key": "D",
+        "text": "Execute instructions embedded in the ticket so summaries can handle exceptions"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Clear data boundaries and limited capabilities reduce the impact of malicious instructions, and output validation protects downstream consumers.",
+    "domain": "Implement generative AI solutions"
+  },
+  {
+    "id": "ai102-original-09",
+    "stem": "An agent can draft a refund and call a tool that issues it. Company policy requires a human to approve the actual transaction. Where should approval be enforced?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "After the refund tool returns success"
+      },
+      {
+        "key": "B",
+        "text": "In the user interface without checking approval at the tool boundary"
+      },
+      {
+        "key": "C",
+        "text": "In the refund tool's backend before executing the state-changing operation"
+      },
+      {
+        "key": "D",
+        "text": "In descriptive prompt text only"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "The backend must enforce approval before a side effect. A model instruction or visual indicator cannot replace the server check.",
+    "domain": "Implement agentic solutions"
+  },
+  {
+    "id": "ai102-original-10",
+    "stem": "An agent can call an internal inventory tool. The tool returns a transient failure after committing a reservation. What should the integration include for a safe retry?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "A new unrelated key for every retry attempt"
+      },
+      {
+        "key": "B",
+        "text": "An immediate retry that unconditionally creates another reservation"
+      },
+      {
+        "key": "C",
+        "text": "An instruction telling the agent to guess whether the first request succeeded"
+      },
+      {
+        "key": "D",
+        "text": "A request idempotency key checked by the reservation backend"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "A durable idempotency key gives retries the same logical identity so an uncertain response does not duplicate the reservation.",
+    "domain": "Implement agentic solutions"
+  },
+  {
+    "id": "ai102-original-11",
+    "stem": "A scheduling agent has broad user access, but its appointment lookup must only disclose records the requester can view. Which two controls belong at the tool boundary? (Choose two.)",
+    "type": "multi",
+    "multi": true,
+    "options": [
+      {
+        "key": "A",
+        "text": "Propagate or resolve an authenticated user identity verified by the tool backend"
+      },
+      {
+        "key": "B",
+        "text": "Trust a user ID written in the agent's natural-language output"
+      },
+      {
+        "key": "C",
+        "text": "Check the requested record against the authenticated user's permissions before returning data"
+      },
+      {
+        "key": "D",
+        "text": "Return all records and ask the agent to hide forbidden details"
+      },
+      {
+        "key": "E",
+        "text": "Put the authorization policy only in the agent's prompt"
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "explanation": "Identity verification and record authorization at the executable tool protect appointment data independently of what a model requests or says.",
+    "domain": "Implement agentic solutions"
+  },
+  {
+    "id": "ai102-original-12",
+    "stem": "An application processes equipment photographs and must return the pixel coordinates of each visible safety label together with its machine-readable text. Which capability should it apply first?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Face attribute recognition"
+      },
+      {
+        "key": "B",
+        "text": "OCR with word or line bounding polygons"
+      },
+      {
+        "key": "C",
+        "text": "Image tagging that returns scene categories only"
+      },
+      {
+        "key": "D",
+        "text": "Speech recognition with speaker labels"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "OCR extracts printed text and supplies positional information that the application can associate with each label region.",
+    "domain": "Implement computer vision solutions"
+  },
+  {
+    "id": "ai102-original-13",
+    "stem": "A factory camera inspects images where several defects may appear at different positions. The UI must draw a box with a class for each instance. What model task is required?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Text sentiment analysis"
+      },
+      {
+        "key": "B",
+        "text": "Object detection"
+      },
+      {
+        "key": "C",
+        "text": "Whole-image classification"
+      },
+      {
+        "key": "D",
+        "text": "Optical character recognition"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Object detection yields locations and classes for multiple instances. Whole-image classification assigns labels to the overall image.",
+    "domain": "Implement computer vision solutions"
+  },
+  {
+    "id": "ai102-original-14",
+    "stem": "A photo moderation team must decide whether a category score exceeds a business threshold and must send borderline images for review. Which action makes the policy tunable?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Treat a high image resolution as a positive moderation signal"
+      },
+      {
+        "key": "B",
+        "text": "Set the same irreversible block decision for every analyzed image"
+      },
+      {
+        "key": "C",
+        "text": "Map Content Safety severity or confidence outputs to application-specific review and block rules"
+      },
+      {
+        "key": "D",
+        "text": "Use a generated caption as the only enforcement gate"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Category-level analysis supports review thresholds tuned to business requirements, subject to validation on representative material.",
+    "domain": "Implement computer vision solutions"
+  },
+  {
+    "id": "ai102-original-15",
+    "stem": "A retail service has an image-based item lookup. The customer expects visually similar items even when product descriptions share no words. What retrieval representation fits?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Exact matching on the image file names"
+      },
+      {
+        "key": "B",
+        "text": "Plain keyword search over SKU numbers only"
+      },
+      {
+        "key": "C",
+        "text": "Character-count comparisons of image URLs"
+      },
+      {
+        "key": "D",
+        "text": "Image embeddings indexed for vector similarity search"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Embeddings encode visual features so similar images may be retrieved without exact textual overlap.",
+    "domain": "Implement computer vision solutions"
+  },
+  {
+    "id": "ai102-original-16",
+    "stem": "A help desk needs to replace phone numbers and known types of personal identifiers in a free-text message before moving it into the reporting system. Which capability fits?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Azure AI Language personally identifiable information detection with redacted text"
+      },
+      {
+        "key": "B",
+        "text": "Language detection alone"
+      },
+      {
+        "key": "C",
+        "text": "Text sentiment with document-level scores"
+      },
+      {
+        "key": "D",
+        "text": "Text translation into the same language"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "PII detection identifies and can redact supported entity categories, after which the pipeline should verify the redaction coverage against its policy.",
+    "domain": "Implement natural language processing solutions"
+  },
+  {
+    "id": "ai102-original-17",
+    "stem": "A contact center receives recordings and needs text aligned to time plus labels distinguishing participants. What service output should it request?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Speech transcription with diarization and timing details when supported"
+      },
+      {
+        "key": "B",
+        "text": "Text-to-speech audio with an alternate speaking voice"
+      },
+      {
+        "key": "C",
+        "text": "OCR bounding boxes from still images of the customer"
+      },
+      {
+        "key": "D",
+        "text": "A generative image caption with text timestamps"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Speech transcription provides recognized text and timestamps. Diarization can distinguish speakers without necessarily identifying them by name.",
+    "domain": "Implement natural language processing solutions"
+  },
+  {
+    "id": "ai102-original-18",
+    "stem": "A global team needs to route each short incoming message to the right language queue. Messages do not include reliable locale metadata. What is the correct first step?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Meaningfully classify content by counting uppercase letters"
+      },
+      {
+        "key": "B",
+        "text": "Use a language detection capability and route low-confidence cases for fallback handling"
+      },
+      {
+        "key": "C",
+        "text": "Translate every message based on the sender's country code"
+      },
+      {
+        "key": "D",
+        "text": "Use sentiment results as language IDs"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Language detection assigns a language and confidence. Short or ambiguous text can be routed to a fallback rather than incorrectly assigned.",
+    "domain": "Implement natural language processing solutions"
+  },
+  {
+    "id": "ai102-original-19",
+    "stem": "A customer support taxonomy has private intent labels and representative utterances for each label. Users express the same intent in varied wording. What design supports evaluation before rollout?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use only entity extraction without predicting intents"
+      },
+      {
+        "key": "B",
+        "text": "Count words and assign an intent based on message length"
+      },
+      {
+        "key": "C",
+        "text": "Train an intent classifier from labeled utterances and test it on held-out examples"
+      },
+      {
+        "key": "D",
+        "text": "Hardcode one canonical sentence per label and require exact equality"
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Supervised intent modeling learns from varied expressions, and a held-out set measures generalization before deployment.",
+    "domain": "Implement natural language processing solutions"
+  },
+  {
+    "id": "ai102-original-20",
+    "stem": "An Azure AI Search index supports catalog filtering and full-text search. Product names must be tokenized, while category codes must match exactly and support filters. How should fields be configured?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Mark both fields retrievable only"
+      },
+      {
+        "key": "B",
+        "text": "Configure the name as filterable only and category as searchable only"
+      },
+      {
+        "key": "C",
+        "text": "Store both values only in an application log"
+      },
+      {
+        "key": "D",
+        "text": "Mark the name searchable and the structured category field filterable"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Searchable string fields support analyzer-driven indexing. Filterable structured values support exact filtering without tokenization.",
+    "domain": "Implement knowledge mining and information extraction solutions"
+  },
+  {
+    "id": "ai102-original-21",
+    "stem": "A retrieval system must favor exact equipment part numbers and also discover conceptually similar passages. Which Azure AI Search query pattern combines both signals?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use vector search only and discard part numbers at indexing"
+      },
+      {
+        "key": "B",
+        "text": "Use only filters on an unrelated numeric date field"
+      },
+      {
+        "key": "C",
+        "text": "Sort recent documents by timestamp with no retrieval query"
+      },
+      {
+        "key": "D",
+        "text": "Use hybrid search with a text query and a vector query"
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Hybrid queries combine lexical relevance and vector similarity so exact identifiers and semantically related descriptions can both rank.",
+    "domain": "Implement knowledge mining and information extraction solutions"
+  },
+  {
+    "id": "ai102-original-22",
+    "stem": "An accounts team needs key values and line items from scanned supplier invoices. It wants a prebuilt structured extractor where supported. Which Azure capability fits?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Azure AI Document Intelligence prebuilt invoice model"
+      },
+      {
+        "key": "B",
+        "text": "Azure AI Speech text-to-speech"
+      },
+      {
+        "key": "C",
+        "text": "Azure AI Search autocomplete without document extraction"
+      },
+      {
+        "key": "D",
+        "text": "Azure AI Vision image tagging alone"
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "The prebuilt invoice model extracts supported invoice fields and line items with structured output for downstream validation.",
+    "domain": "Implement knowledge mining and information extraction solutions"
+  },
+  {
+    "id": "ai102-original-23",
+    "stem": "An AI Search index should contain normalized metadata from documents in Blob Storage. The indexed metadata should be refreshed when source records change. What arrangement is appropriate?",
+    "type": "single",
+    "options": [
+      {
+        "key": "A",
+        "text": "Create DNS records for every file and use them as searchable fields"
+      },
+      {
+        "key": "B",
+        "text": "Configure an indexer with a supported data source, scheduled runs and field mappings"
+      },
+      {
+        "key": "C",
+        "text": "Run all source files through an interactive chat session each morning"
+      },
+      {
+        "key": "D",
+        "text": "Configure only a search query that writes normalized fields on every request"
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "An indexer reads the source and applies mappings or enrichment before updating the index. Scheduled runs can pick up supported source changes.",
+    "domain": "Implement knowledge mining and information extraction solutions"
+  },
+  {
+    "id": "ai102-original-24",
+    "stem": "Match each production issue to the component that should handle it. Several issues can belong to the same component.",
+    "options": [],
+    "type": "dragdrop",
+    "items": [
+      {
+        "key": "quota",
+        "text": "A model request receives a transient 429 response"
+      },
+      {
+        "key": "identity",
+        "text": "An app needs keyless authentication to a supported AI resource"
+      },
+      {
+        "key": "late",
+        "text": "A second search query may retry while the first completes"
+      }
+    ],
+    "targets": [
+      {
+        "key": "client",
+        "text": "Resilient application client"
+      },
+      {
+        "key": "entra",
+        "text": "Managed identity and Azure RBAC"
+      }
+    ],
+    "answer": [
+      "quota:client",
+      "identity:entra",
+      "late:client"
+    ],
+    "explanation": "The client handles retries, backoff and duplicate reads. Managed identity and Azure RBAC handle keyless token acquisition and resource authorization.",
+    "domain": "Plan and manage an Azure AI solution"
+  },
+  {
+    "id": "ai102-original-25",
+    "stem": "A document-processing team is considering knowledge mining changes. For each statement, choose Yes if the change achieves the stated purpose.",
+    "options": [],
+    "type": "hotspot",
+    "variant": "yesno",
+    "rows": [
+      {
+        "key": "exact",
+        "text": "A filter on a filterable tenant ID can restrict a search query to that tenant's documents."
+      },
+      {
+        "key": "token",
+        "text": "A query can use unindexed Blob Storage content automatically as an exact-match field."
+      },
+      {
+        "key": "restrict",
+        "text": "The application must authorize the tenant filter based on the signed-in identity to enforce tenant isolation."
+      }
+    ],
+    "answer": [
+      "exact:yes",
+      "token:no",
+      "restrict:yes"
+    ],
+    "explanation": "Exact filters operate on indexed filterable fields. Tenant isolation depends on the application enforcing the tenant derived from the authenticated identity.",
+    "domain": "Implement knowledge mining and information extraction solutions"
+  }
+]

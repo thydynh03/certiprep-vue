@@ -1,4 +1,11 @@
-import { examConfigs, examPlan } from './data/exams';
+import { examConfigs, examPlan } from './data/exams/index.ts';
+import type { ExamConfig } from './data/exams/index.ts';
+
+export interface CaseScenario {
+  title: string;
+  sections: Record<string, string>;
+}
+
 export interface Question {
   id: string;
   stem: string;
@@ -12,17 +19,32 @@ export interface Question {
   rows?: { key: string; text: string; suffix?: string; options?: { key: string; text: string }[] }[];
   variant?: 'yesno' | 'dropdown';
   caseId?: string;
+  scenario?: CaseScenario;
   explanation?: string;
   domain?: string;
 }
 
+export type PresentedQuestion = Omit<Question, 'answer' | 'explanation'> & { requiredAnswers: number };
+
+export function presentQuestion(q: Question): PresentedQuestion {
+  const { id, stem, options, multi, items, targets, ordered, rows, variant, caseId, scenario, domain } = q;
+  const labels = ({ key, text }: { key: string; text: string }) => ({ key, text });
+  return {
+    id, stem, multi, type: questionType(q), ordered, variant, caseId, scenario, domain, requiredAnswers: q.answer.length,
+    options: options.map(labels), items: items?.map(labels), targets: targets?.map(labels),
+    rows: rows?.map(({ key, text, suffix, options }) => ({ key, text, suffix, options: options?.map(labels) })),
+  };
+}
+
 export type Screen = 'dashboard' | 'systemtest' | 'checkin' | 'testcenter' | 'history' | 'nda' | 'exam' | 'review' | 'report';
 export type Delivery = 'onvue' | 'center';
+export type ExamMode = 'exam' | 'practice';
 export interface Attempt {
   incidents?: import('./proctor-rules').Incident[];
   revoked?: boolean;
   examId?: string;
   delivery?: Delivery;
+  mode?: ExamMode;
   checkinMs?: number;
   closedCases?: string[];
   ids: string[];
@@ -51,9 +73,10 @@ export function createAttempt(bank: Question[], candidate: string, now = Date.no
   return { examId: config.id, closedCases: [], ids: ids.slice(0, plan.count), candidate: candidate.trim() || 'Practice Candidate', startedAt: now, deadline: now + plan.minutes * 60000, answers: {}, flagged: [], current: 0 };
 }
 
-export const questionType = (q: Question) => q.type ?? (q.multi || q.answer.length > 1 ? 'multi' : 'single');
-export function validAnswers(q: Question, answer: string[]) {
-  if (new Set(answer).size !== answer.length || answer.length > q.answer.length) return false;
+export const requiredAnswers = (q: Question | PresentedQuestion) => 'answer' in q ? q.answer.length : q.requiredAnswers;
+export const questionType = (q: Question | PresentedQuestion) => q.type ?? (q.multi || requiredAnswers(q) > 1 ? 'multi' : 'single');
+export function validAnswers(q: Question | PresentedQuestion, answer: string[]) {
+  if (!answer.every(key => typeof key === 'string') || new Set(answer).size !== answer.length || answer.length > requiredAnswers(q)) return false;
   const type = questionType(q);
   if (type === 'dragdrop' || type === 'hotspot') {
     const keys = answer.map(a => a.split(':')[0]);
@@ -69,9 +92,9 @@ export function validAnswers(q: Question, answer: string[]) {
   }
   return answer.every(key => q.options.some(o => o.key === key));
 }
-export const isComplete = (q: Question, answer: string[] = []) => answer.length === q.answer.length && validAnswers(q, answer);
+export const isComplete = (q: Question | PresentedQuestion, answer: string[] = []) => answer.length === requiredAnswers(q) && validAnswers(q, answer);
 export const isCorrect = (q: Question, answer: string[] = []) => isComplete(q, answer) && q.answer.every(key => answer.includes(key));
-export function describeAnswer(q: Question, answer: string[] = []) {
+export function describeAnswer(q: Question | PresentedQuestion, answer: string[] = []) {
   return answer.map(a => {
     const [key, value] = a.split(':');
     if (questionType(q) === 'dragdrop') return `${q.items?.find(i => i.key === key)?.text}: ${q.targets?.find(t => t.key === value)?.text}`;
@@ -82,7 +105,7 @@ export function describeAnswer(q: Question, answer: string[] = []) {
 export const remainingSeconds = (attempt: Attempt, now = Date.now()) => Math.max(0, Math.ceil((attempt.deadline - now) / 1000));
 export const formatTime = (seconds: number) => `${Math.floor(seconds / 3600).toString().padStart(2, '0')}:${Math.floor(seconds / 60 % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
 
-export function scoreAttempt(questions: Question[], attempt: Attempt) {
+export function scoreAttempt(questions: Question[], attempt: Attempt, config: ExamConfig = examConfigs.find(c => c.id === attempt.examId) ?? examConfigs[0]) {
   const correct = questions.filter(q => isCorrect(q, attempt.answers[q.id])).length;
   const scaled = Math.round(100 + 900 * correct / questions.length);
   const domains: Record<string, { total: number; correct: number }> = {};
@@ -92,7 +115,6 @@ export function scoreAttempt(questions: Question[], attempt: Attempt) {
     domains[q.domain].total++;
     if (isCorrect(q, attempt.answers[q.id])) domains[q.domain].correct++;
   }
-  const config = examConfigs.find(c => c.id === attempt.examId) ?? examConfigs[0];
   const percent = questions.length ? Math.round(correct / questions.length * 100) : 0;
   return { correct, scaled, passed: config.passPercent ? percent >= config.passPercent : scaled >= config.passScore, domains };
 }

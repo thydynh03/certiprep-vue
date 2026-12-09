@@ -32,8 +32,8 @@ export const warningInterval = (frequency: string) => frequency === 'off' ? 0 : 
 export const isRevoked = (warnings: number, strict: boolean) => strict && warnings >= 3;
 export type PracticeSettings = { scenario: string; frequency: 'off' | 'low' | 'normal'; strict: boolean; monitor: import('./proctor-rules').MonitorMode };
 export const SETTINGS_KEY = 'certiprep.practice.settings';
-export function readSettings(): PracticeSettings {
-  try { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}'); const monitor = ['off', 'warn', 'strict'].includes(s.monitor) ? s.monitor : s.strict === true ? 'strict' : 'off'; return { scenario: s.scenario === 'random' || scenarios.some(x => x.id === s.scenario) ? s.scenario : 'approve', frequency: ['off', 'low', 'normal'].includes(s.frequency) ? s.frequency : 'low', strict: monitor === 'strict', monitor }; }
+export function readSettings(storage?: Pick<Storage, 'getItem'>): PracticeSettings {
+  try { const s = JSON.parse((storage ?? globalThis.localStorage)?.getItem(SETTINGS_KEY) ?? '{}'); const monitor = ['off', 'warn', 'strict'].includes(s.monitor) ? s.monitor : s.strict === true ? 'strict' : 'off'; return { scenario: s.scenario === 'random' || scenarios.some(x => x.id === s.scenario) ? s.scenario : 'approve', frequency: ['off', 'low', 'normal'].includes(s.frequency) ? s.frequency : 'low', strict: monitor === 'strict', monitor }; }
   catch { return { scenario: 'approve', frequency: 'low', strict: false, monitor: 'off' }; }
 }
 

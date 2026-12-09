@@ -1,22 +1,33 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { PRACTICE_VIEW_KEY, usePracticeStorage } from './account-storage';
 import ProctorMonitor, { requestExamFullscreen } from './ProctorMonitor';
 import type { Incident } from './proctor-rules';
 import AdvancedQuestion from './AdvancedQuestion';
+import { HighlightContext, HighlightTools } from './exam-highlights';
+import type { ContextType } from 'react';
 import ExamTools from './ExamTools';
+import ExamTutorial from './ExamTutorial';
+import CourseCatalog from './CourseCatalog';
+import OfflinePage from './OfflinePage';
+import TurnstileChallenge from './TurnstileChallenge';
+import { useI18n } from './i18n';
 import { examConfigs, examPlan } from './data/exams';
 import type { ExamConfig } from './data/exams';
 const loadTestCenter = () => import('./TestCenter');
 const TestCenter = lazy(loadTestCenter);
 const loadHistoryPage = () => import('./HistoryPage');
 const HistoryPage = lazy(loadHistoryPage);
-import { saveHistoryEntry } from './history';
-import type { Delivery } from './exam';
+import { AccountRequestError } from './account-client';
+import type { AccountUser } from './account-client';
+import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, requestExamQuota, startExam, submitAttempt } from './attempt-client';
+import type { ExamAction, ExamSnapshot } from './attempt-client';
+import type { Delivery, ExamMode } from './exam';
 import PracticeSettingsPanel from './PracticeSettings';
 import ChatPanel from './ChatPanel';
-import { readSettings, isRevoked, warningInterval, WARNING_MESSAGES } from './scenarios';
+import { readSettings, warningInterval } from './scenarios';
 import type { ReactNode } from 'react';
-import { createAttempt, describeAnswer, formatTime, isComplete, isCorrect, remainingSeconds, restoreState, scoreAttempt, percentCorrect, STORAGE_KEY } from './exam';
-import type { Attempt, Question, SavedState, Screen } from './exam';
+import { describeAnswer, formatTime, isComplete, isCorrect, percentCorrect } from './exam';
+import type { Attempt, Question, Screen, scoreAttempt } from './exam';
 const loadSystemTest = () => import('./SystemTest');
 const SystemTest = lazy(loadSystemTest);
 const loadCheckIn = () => import('./CheckIn');
@@ -28,7 +39,7 @@ import { readLastSystemTest } from './systemtest-helpers';
 export function preloadScreens() { void Promise.all([loadCheckIn(), loadSystemTest(), loadTestCenter(), loadHistoryPage()]).catch(() => { /* Loaded on demand instead. */ }); }
 const screenFallback = <main className="report-content" role="status"><h1>Loading…</h1></main>;
 
-const disclaimer = 'Practice simulator - not affiliated with Pearson VUE';
+
 type IconName = 'home' | 'user' | 'flag' | 'clock' | 'arrow' | 'grid' | 'help' | 'chevron';
 function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
   const paths: Record<IconName, ReactNode> = {
@@ -58,222 +69,455 @@ function Modal({ title, children, onClose }: { title: string; children: ReactNod
   </dialog>;
 }
 
-function Dashboard({ config, onSelect, state, bankCount, onBegin, onReport, onSystemTest, delivery, onDelivery, onHistory }: { config: ExamConfig; onSelect: (id: string) => void; state: SavedState; bankCount: number; onBegin: () => void; onReport: () => void; onSystemTest: () => void; delivery: Delivery; onDelivery: (d: Delivery) => void; onHistory: () => void }) {
+function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onReport, onSystemTest, delivery, onDelivery, mode, onMode, onHistory, user }: { config: ExamConfig; onSelect: (id: string) => void; snapshot: ExamSnapshot | null; banks: Record<string, number>; bankCount: number; onBegin: () => void; onReport: () => void; onSystemTest: () => void; delivery: Delivery; onDelivery: (d: Delivery) => void; mode: ExamMode; onMode: (m: ExamMode) => void; onHistory: () => void; user: AccountUser }) {
+  const { t } = useI18n();
   const plan = examPlan(config, bankCount);
   const [info, setInfo] = useState<'profile' | 'help' | null>(null);
-  const lastTest = readLastSystemTest();
+  const { local } = usePracticeStorage();
+  const lastTest = readLastSystemTest(local);
   const [expanded, setExpanded] = useState(false);
-  const active = state.attempt && state.attempt.completedAt === undefined;
+  const detailsHeading = useRef<HTMLHeadingElement>(null);
+  const active = snapshot?.status === 'active';
   return <div className="dashboard min-h-dvh flex flex-col">
-    <header className="brand-header flex items-center justify-between"><div className="brand" aria-label="P Sim">P <span>|</span> Sim</div><span className="brand-caption">CertiPrep VUE · Practice portal</span></header>
+    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span className="brand-caption">{t('app.portal')}</span></header>
     <div className="portal-bar" />
     <div className="portal-layout flex flex-1">
       <nav className={`sidebar ${expanded ? 'expanded' : ''}`} aria-label="Portal navigation">
-        <button aria-label="Toggle navigation labels" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><Icon name="chevron" />{expanded && <span>Navigation</span>}</button>
-        <button onClick={() => setInfo('profile')} aria-label="Candidate profile"><Icon name="user" />{expanded && <span>Candidate</span>}</button>
-        <button className="selected" aria-current="page" aria-label="Online exam details" onClick={() => setInfo(null)}><Icon name="grid" />{expanded && <span>Exam details</span>}</button>
-        <button onClick={onHistory} aria-label="Practice history"><Icon name="clock" />{expanded && <span>History</span>}</button>
-        <button onClick={() => setInfo('help')} aria-label="Practice help"><Icon name="help" />{expanded && <span>Help</span>}</button>
+        <button aria-label={t('dash.nav')} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>
+        <button onClick={() => setInfo('profile')} aria-label={t('dash.candidate')}><Icon name="user" />{expanded && <span>{t('dash.candidate')}</span>}</button>
+        <button className="selected" aria-current="page" aria-label={t('dash.examDetails')} onClick={() => setInfo(null)}><Icon name="grid" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
+        <button onClick={onHistory} aria-label={t('dash.history')}><Icon name="clock" />{expanded && <span>{t('dash.history')}</span>}</button>
+        <button onClick={() => setInfo('help')} aria-label={t('dash.help')}><Icon name="help" />{expanded && <span>{t('dash.help')}</span>}</button>
       </nav>
       <main className="portal-main flex-1 min-w-0">
-        <div className="page-title"><h1>Online Exam Details</h1></div>
         <div className="portal-content">
-          <div className="system-banner">We highly recommend that you <button className="text-link" onClick={onSystemTest}>run the system test</button> on the same computer and at the location you will be testing from on exam day to ensure system compatibility. Running the system test helps avoid issues during the exam.</div>
-          {lastTest && <p className={`dashboard-system-result ${lastTest.passed ? 'pass' : 'fail'}`}>System test: {lastTest.passed ? 'passed' : 'failed'} <time dateTime={lastTest.date}>{new Date(lastTest.date).toLocaleString()}</time></p>}
-          <label className="exam-picker">Exam<select aria-label="Exam" value={config.id} disabled={!!active} onChange={e => onSelect(e.target.value)}>{examConfigs.map(c => <option key={c.id} value={c.id}>{c.id === 'demo' ? c.title : `${c.code} – ${c.title}`}</option>)}</select></label>
-          <label className="exam-picker">Delivery<select aria-label="Delivery" value={delivery} disabled={!!active} onChange={e => onDelivery(e.target.value as Delivery)}><option value="onvue">OnVUE online</option><option value="center">Test center</option></select></label>
-          {plan.scaled && <p className="system-banner scaled-note" role="note">This practice bank has {bankCount} questions, fewer than the {config.count} on the real exam. Your attempt uses all {plan.count} questions and the time is scaled proportionally: {plan.minutes} of {config.minutes} minutes.</p>}<section className="details-panel" aria-label="Exam appointment">
+          <CourseCatalog banks={banks} selected={config.id} active={active} onSelect={id => { if (!active) onSelect(id); detailsHeading.current?.focus(); detailsHeading.current?.scrollIntoView({ block: 'start' }); }} />
+          <h2 className="course-exam-heading" ref={detailsHeading} tabIndex={-1}>{t('dash.onlineExamDetails')}</h2>
+          <div className="system-banner">{t('dash.systemBannerBefore')}<button className="text-link" onClick={onSystemTest}>{t('dash.systemBannerLink')}</button>{t('dash.systemBannerAfter')}</div>
+          {lastTest && <p className={`dashboard-system-result ${lastTest.passed ? 'pass' : 'fail'}`}>{t('dash.systemTestResult', { status: lastTest.passed ? t('dash.systemPassed') : t('dash.systemFailed') })} <time dateTime={lastTest.date}>{new Date(lastTest.date).toLocaleString()}</time></p>}
+          <label className="exam-picker">{t('dash.exam')}<select aria-label="Exam" value={config.id} disabled={!!active} onChange={e => onSelect(e.target.value)}>{examConfigs.map(c => <option key={c.id} value={c.id}>{c.id === 'demo' ? c.title : `${c.code} – ${c.title}`}</option>)}</select></label>
+          <label className="exam-picker">{t('dash.delivery')}<select aria-label="Delivery" value={delivery} disabled={!!active} onChange={e => onDelivery(e.target.value as Delivery)}><option value="onvue">{t('dash.deliveryOnvue')}</option><option value="center">{t('dash.deliveryCenter')}</option></select></label>
+          <label className="exam-picker">{t('dash.mode')}<select aria-label="Mode" value={mode} disabled={!!active} onChange={e => onMode(e.target.value as ExamMode)}><option value="exam">{t('dash.modeExam')}</option><option value="practice">{t('dash.modePractice')}</option></select></label>
+          {plan.scaled && <p className="system-banner scaled-note" role="note">{t('dash.scaledNote', { bankCount, configCount: config.count, planCount: plan.count, planMinutes: plan.minutes, configMinutes: config.minutes })}</p>}<section className="details-panel" aria-label="Exam appointment">
             <div className="table-scroll"><table className="details-table">
-              <thead><tr><th>Description</th><th>Details</th><th>Order Information</th></tr></thead>
+              <thead><tr><th>{t('dash.colExam')}</th><th>{t('dash.colDelivery')}</th><th>{t('dash.colStatus')}</th></tr></thead>
               <tbody><tr>
-                <td><strong>Exam</strong><p>{config.code}: {config.title}</p><p className="mt-5">Language: English<br />Exam Length: {plan.minutes} minutes<br />Questions: {plan.count}</p></td>
-                <td><strong>Appointment</strong><p>On-demand practice session</p><p>Start Time: When you begin</p><p className="mt-5"><strong>Delivery</strong><br />{delivery === 'center' ? 'Test center (simulated)' : 'OnVUE online practice exam'}</p></td>
-                <td><strong>Order Number/Invoice</strong><p>SIM-{config.code}</p><strong>Registration ID</strong><p>PRACTICE-001</p><strong>Status</strong><p>{active ? 'In progress' : state.attempt ? 'Completed' : 'Ready to begin'}</p></td>
+                <td><strong>{t('dash.colExam')}</strong><p>{config.code}: {config.title}</p><p className="mt-5">{t('dash.languageEn')}<br />{t('dash.examLength', { minutes: plan.minutes })}<br />{t('dash.questionsCount', { count: plan.count })}</p></td>
+                <td><strong>{t('dash.appointment')}</strong><p>{t('dash.onDemand')}</p><p>{t('dash.startTime')}</p><p className="mt-5"><strong>{t('dash.colDelivery')}</strong><br />{delivery === 'center' ? t('dash.deliveryCenterSim') : t('dash.deliveryOnvueSim')}</p></td>
+                <td><strong>{t('dash.status')}</strong><p>{active ? t('dash.inProgress') : t('dash.readyToBegin')}</p><p className="mt-5">{t('dash.progressSaved')}</p></td>
               </tr></tbody>
             </table></div>
             <div className="panel-actions flex flex-wrap justify-end gap-3">
-              {state.attempt?.completedAt !== undefined && <button className="secondary" onClick={onReport}>View Score Report</button>}
-              <button className="primary" onClick={onBegin}>{active ? 'Resume Exam' : 'Begin Exam'}</button>
+              {snapshot && !active && <button className="secondary" onClick={onReport}>{t('dash.viewScoreReport')}</button>}
+              <button className="primary" onClick={onBegin}>{active ? t('dash.resumeExam') : t('dash.beginExam')}</button>
             </div>
           </section>
-          <PracticeSettingsPanel /><section className="policies-panel"><h2>Practice Testing Policies</h2><p>This practice session contains {plan.count} questions. You have {plan.minutes} minutes to complete the exam. You can flag questions for review. Case study sections cannot be revisited after leaving.</p><p>Your progress is saved in this browser. The timer continues if you close or reload the page. Select Begin Exam to complete check-in, then read and accept the practice agreement.</p><details><summary>About this practice exam</summary><p>Questions come from the selected practice bank ({bankCount.toLocaleString()} questions). Scores use a practice-only calculation and are not an official AWS exam result. System testing is available from the banner above. Desktop webcam check-in is available. Mobile check-in and simulated greeter/proctor practice are available in Practice settings.</p></details></section>
+          <PracticeSettingsPanel /><section className="policies-panel"><h2>{t('dash.policiesTitle')}</h2><p>{t('dash.policiesP1', { count: plan.count, minutes: plan.minutes })}</p><p>{t('dash.policiesP2')}</p><details><summary>{t('dash.aboutTitle')}</summary><p>{t('dash.aboutText')}</p></details></section>
         </div>
       </main>
     </div>
-    <footer className="portal-footer">{disclaimer}</footer>
-    {info && <Modal title={info === 'profile' ? 'Candidate Profile' : 'Practice Help'} onClose={() => setInfo(null)}>
-      {info === 'profile' ? <p>Candidate: {state.attempt?.candidate ?? 'Practice Candidate'}. You can enter your name on the practice agreement screen before starting a new exam.</p> : <p>Begin Exam opens check-in. You can use Skip check-in (practice) to go straight to the practice agreement. During the exam, select your answer, use Next or Previous to navigate, and Flag for Review to mark a question. Review shows all, incomplete, or flagged questions. End Review asks for confirmation twice before scoring.</p>}
-      <div className="dialog-actions"><button className="primary" onClick={() => setInfo(null)}>Close</button></div>
+    <footer className="portal-footer">{t('app.disclaimer')}</footer>
+    {info && <Modal title={info === 'profile' ? t('dash.profileTitle') : t('dash.helpTitle')} onClose={() => setInfo(null)}>
+      {info === 'profile' ? <><p>{user.displayName}</p><p>{user.email}</p></> : <p>{t('dash.helpText')}</p>}
+      <div className="dialog-actions"><button className="primary" onClick={() => setInfo(null)}>{t('common.close')}</button></div>
     </Modal>}
   </div>;
 }
 
-function ScoreReport({ questions, attempt, onDashboard }: { questions: Question[]; attempt: Attempt; onDashboard: () => void }) {
-  const config = examConfigs.find(c => c.id === attempt.examId) ?? examConfigs[0];
-  const score = scoreAttempt(questions, attempt);
+function ScoreReport({ questions, attempt, config, score, onDashboard }: { questions: Question[]; attempt: Attempt; config: ExamConfig; score: ReturnType<typeof scoreAttempt>; onDashboard: () => void }) {
+  const { t } = useI18n();
   const wrong = questions.filter(q => !isCorrect(q, attempt.answers[q.id]));
   return <div className="report-page min-h-dvh">
-    <header className="brand-header flex items-center justify-between"><div className="brand">P <span>|</span> Sim</div><span>Practice Score Report</span></header>
+    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('report.header')}</span></header>
     <main className="report-content">
       <p className="report-code">{config.code} · {attempt.candidate}</p><h1>{config.title}</h1>
-      {attempt.timedOut && <p role="status" className="system-banner">Time expired. Your saved answers were submitted automatically.</p>}
-      <section className="score-summary"><div><h2>Exam result: <span className={score.passed ? 'pass' : 'fail'}>{score.passed ? 'PASS' : 'FAIL'}</span></h2><p>{score.correct} of {questions.length} questions correct</p></div><div className="score-number"><strong>{score.scaled}</strong><span>Scaled score / 1000</span></div></section>
-      <p>Delivery: {attempt.delivery === 'center' ? 'Test center' : 'OnVUE online'} · {percentCorrect(score.correct, questions.length)}% correct</p>
-      {questions.length < config.count && <p className="muted">This attempt used all {questions.length} available questions (real exam: {config.count}); time was scaled proportionally.</p>}
-      <p>{config.passPercent ? <>Passing rule: <strong>{config.passPercent}% correct</strong> · </> : null}Passing score: <strong>{config.passScore}</strong> · Score range: 100–1000</p>
-      <p className="muted">Practice calculation: 100 + (correct answers ÷ {questions.length}) × 900, rounded to the nearest whole number. Multiple-response questions require all correct options; no partial credit. This is not the official AWS scoring model.</p>
-      {attempt.revoked && <p role="alert">Exam revoked — this result is for practice review only.</p>}
-      <section className="report-section"><h2>Proctoring incidents</h2>{attempt.incidents?.length ? <ol>{attempt.incidents.map((incident, index) => <li key={index}><time dateTime={new Date(incident.at).toISOString()}>{new Date(incident.at).toLocaleString()}</time> — {incident.message}</li>)}</ol> : <p>No incidents recorded.</p>}</section>
-      <section className="report-section"><h2>Performance by domain</h2>{Object.keys(score.domains).length ? <table className="domain-table"><thead><tr><th>Domain</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody>{Object.entries(score.domains).map(([domain, value]) => <tr key={domain}><td>{domain}</td><td>{value.correct} / {value.total}</td><td>{Math.round(value.correct / value.total * 100)}%</td></tr>)}</tbody></table> : <p>Domain labels are not provided in the imported question bank.</p>}</section>
-      <section className="report-section"><h2>Incorrect answers ({wrong.length})</h2>{!wrong.length && <p>All questions were answered correctly.</p>}{wrong.map(q => <details className="wrong-answer" key={q.id}><summary>Question {attempt.ids.indexOf(q.id) + 1} — {(attempt.answers[q.id] ?? []).length ? 'Incorrect' : 'Unanswered'}</summary><p className="question-stem">{q.stem}</p><ul className="answer-list">{q.options.map(o => <li key={o.key}><strong>{o.key}.</strong> {o.text}{q.answer.includes(o.key) && <strong className="pass"> (Correct answer)</strong>}{attempt.answers[q.id]?.includes(o.key) && <em> (Your selection)</em>}</li>)}</ul><p><strong>Your answer:</strong> {describeAnswer(q, attempt.answers[q.id])}<br /><strong>Correct answer:</strong> {describeAnswer(q, q.answer)}</p><p><strong>Explanation:</strong> {q.explanation || 'No explanation was supplied in the source question bank.'}</p></details>)}</section>
-      <section className="report-section"><h2>All questions and explanations</h2><details><summary>Show all {questions.length} explanations</summary><ol className="all-explanations">{questions.map(q => <li key={q.id}><p className="question-stem">{q.stem}</p><p><span className={isCorrect(q, attempt.answers[q.id]) ? 'pass' : 'fail'}>{isCorrect(q, attempt.answers[q.id]) ? 'Correct' : 'Incorrect'}</span>{q.domain ? ` · ${q.domain}` : ''}</p><p><strong>Correct answer:</strong> {describeAnswer(q, q.answer)}</p><p><strong>Explanation:</strong> {q.explanation || 'No explanation was supplied.'}</p></li>)}</ol></details></section>
-      <button className="primary" onClick={onDashboard}>Return to Dashboard</button>
-    </main><footer className="portal-footer">{disclaimer}</footer>
+      {attempt.timedOut && <p role="status" className="system-banner">{t('report.timedOut')}</p>}
+      <section className="score-summary"><div><h2>{t('report.examResult')} <span className={score.passed ? 'pass' : 'fail'}>{score.passed ? t('common.pass') : t('common.fail')}</span></h2><p>{t('report.correctOf', { correct: score.correct, total: questions.length })}</p></div><div className="score-number"><strong>{score.scaled}</strong><span>{t('report.scaledScore')}</span></div></section>
+      <p>{t('report.deliveryLine', { delivery: attempt.delivery === 'center' ? t('dash.deliveryCenter') : t('dash.deliveryOnvue'), percent: percentCorrect(score.correct, questions.length) })}</p>
+      {questions.length < config.count && <p className="muted">{t('report.scaledNote', { used: questions.length, total: config.count })}</p>}
+      <p>{config.passPercent ? <>{t('report.passingRule', { percent: config.passPercent })}</> : null}{t('report.passingScore', { score: config.passScore })}</p>
+      <p className="muted">{t('report.calcNote', { total: questions.length })}</p>
+      {attempt.revoked && <p role="alert">{t('report.revokedNote')}</p>}
+      <section className="report-section"><h2>{t('report.incidentsTitle')}</h2>{attempt.incidents?.length ? <ol>{attempt.incidents.map((incident, index) => <li key={index}><time dateTime={new Date(incident.at).toISOString()}>{new Date(incident.at).toLocaleString()}</time> — {incident.message}</li>)}</ol> : <p>{t('report.noIncidents')}</p>}</section>
+      <section className="report-section"><h2>{t('report.domainPerfTitle')}</h2>{Object.keys(score.domains).length ? <table className="domain-table"><thead><tr><th>{t('report.colDomain')}</th><th>{t('report.colCorrect')}</th><th>{t('report.colAccuracy')}</th></tr></thead><tbody>{Object.entries(score.domains).map(([domain, value]) => <tr key={domain}><td>{domain}</td><td>{value.correct} / {value.total}</td><td>{Math.round(value.correct / value.total * 100)}%</td></tr>)}</tbody></table> : <p>{t('report.noDomains')}</p>}</section>
+      <section className="report-section"><h2>{t('report.wrongTitle', { count: wrong.length })}</h2>{!wrong.length && <p>{t('report.allCorrect')}</p>}{wrong.map(q => <details className="wrong-answer" key={q.id}><summary>{t('exam.questionNum', { num: attempt.ids.indexOf(q.id) + 1 })} — {(attempt.answers[q.id] ?? []).length ? t('common.incorrect') : t('common.unanswered')}</summary><p className="question-stem">{q.stem}</p><ul className="answer-list">{q.options.map(o => <li key={o.key}><strong>{o.key}.</strong> {o.text}{q.answer.includes(o.key) && <strong className="pass"> ({t('common.correct')})</strong>}{attempt.answers[q.id]?.includes(o.key) && <em> ({t('report.yourAnswer')})</em>}</li>)}</ul><p><strong>{t('report.yourAnswer')}</strong> {describeAnswer(q, attempt.answers[q.id])}<br /><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><p><strong>{t('exam.explanationLabel')}</strong> {q.explanation || t('report.noExp')}</p></details>)}</section>
+      <section className="report-section"><h2>{t('report.allExpTitle')}</h2><details><summary>{t('report.showAllExp', { count: questions.length })}</summary><ol className="all-explanations">{questions.map(q => <li key={q.id}><p className="question-stem">{q.stem}</p><p><span className={isCorrect(q, attempt.answers[q.id]) ? 'pass' : 'fail'}>{isCorrect(q, attempt.answers[q.id]) ? t('common.correct') : t('common.incorrect')}</span>{q.domain ? ` · ${q.domain}` : ''}</p><p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><p><strong>{t('exam.explanationLabel')}</strong> {q.explanation || t('report.noExp')}</p></li>)}</ol></details></section>
+      <button className="primary" onClick={onDashboard}>{t('common.returnToDashboard')}</button>
+    </main><footer className="portal-footer">{t('app.disclaimer')}</footer>
   </div>;
 }
 
-export default function App({ banks }: { banks: Record<string, Question[]> }) {
-  const saaBank = banks['saa-c03'];
-  useEffect(() => { const id = window.setTimeout(preloadScreens, 300); return () => window.clearTimeout(id); }, []);
-  const allBank = Object.values(banks).flat();
-  const bankSizes = Object.fromEntries(Object.entries(banks).map(([id, b]) => [id, b.length]));
-  const [selected, setSelected] = useState(() => { try { return localStorage.getItem('certiprep.exam') ?? 'saa-c03'; } catch { return 'saa-c03'; } });
-  const [delivery, setDelivery] = useState<Delivery>(() => { try { return localStorage.getItem('certiprep.delivery') === 'center' ? 'center' : 'onvue'; } catch { return 'onvue'; } });
-  const byId = new Map(allBank.map(q => [q.id, q]));
-  const [state, setState] = useState<SavedState>(() => {
-    try { return restoreState(localStorage.getItem(STORAGE_KEY), allBank, Date.now(), bankSizes); }
-    catch { return { version: 1, screen: 'dashboard', attempt: null }; }
-  });
-  const config = examConfigs.find(c => c.id === (state.attempt ? state.attempt.examId ?? 'saa-c03' : selected)) ?? examConfigs[0];
-  const bank = banks[config.id] ?? saaBank;
-  const atCenter = (state.attempt?.delivery ?? delivery) === 'center';
-  const checkinMs = useRef<number | undefined>(undefined);
-  const checkinStart = useRef<number | undefined>(undefined);
-  const [leaveCase, setLeaveCase] = useState<{index?: number; review?: boolean} | null>(null);
-  const [practice, setPractice] = useState(readSettings);
-  const [warnings, setWarnings] = useState(() => { try { return Number(sessionStorage.getItem('certiprep.proctor.warnings')) || 0; } catch { return 0; } });
-  useEffect(() => { try { sessionStorage.setItem('certiprep.proctor.warnings', String(warnings)); } catch { /* Current session still works. */ } }, [warnings]);
-  const [now, setNow] = useState(Date.now());
-  const [storageWarning, setStorageWarning] = useState('');
-  const [candidate, setCandidate] = useState('Practice Candidate');
+const viewedAttemptKey = 'certiprep.viewed-attempt';
+type WorkspaceScreen = Screen | 'tutorial' | 'revoked';
+
+function caseLocked(snapshot: ExamSnapshot) {
+  const key = snapshot.questions[snapshot.attempt.current]?.caseId;
+  return !!key && !!snapshot.attempt.closedCases?.includes(key);
+}
+
+export default function App({ user, turnstileSiteKey }: { user: AccountUser; turnstileSiteKey?: string }) {
+  const { t } = useI18n();
+  const { local, session } = usePracticeStorage();
+  const [bankSizes, setBankSizes] = useState<Record<string, number>>();
+  const [snapshot, setSnapshot] = useState<ExamSnapshot | null>(null);
+  const latest = useRef<ExamSnapshot | null>(null);
+  const [anchor, setAnchor] = useState(0);
+  const [tick, setTick] = useState(0);
+  const [screen, setScreen] = useState<WorkspaceScreen>('dashboard');
+  const [selected, setSelected] = useState(() => { try { return local.getItem('certiprep.exam') ?? 'saa-c03'; } catch { return 'saa-c03'; } });
+  const [delivery, setDelivery] = useState<Delivery>(() => { try { return local.getItem('certiprep.delivery') === 'center' ? 'center' : 'onvue'; } catch { return 'onvue'; } });
+  const [mode, setMode] = useState<ExamMode>(() => { try { return local.getItem('certiprep.mode') === 'practice' ? 'practice' : 'exam'; } catch { return 'exam'; } });
+  const [examTurnstileToken, setExamTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  const [notice, setNotice] = useState('');
+  const [quotaBlocked, setQuotaBlocked] = useState(false);
+  const [requestingQuota, setRequestingQuota] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const pending = useRef<Promise<void>>(Promise.resolve());
+  const queueDepth = useRef(0);
+  const offlineActions = useRef<{ change: ExamAction; view?: WorkspaceScreen }[]>([]);
   const [accepted, setAccepted] = useState(false);
+  const [leaveCase, setLeaveCase] = useState<{ index?: number; review?: boolean } | null>(null);
   const [filter, setFilter] = useState<'All' | 'Incomplete' | 'Flagged'>('All');
   const [confirmation, setConfirmation] = useState<0 | 1 | 2>(0);
+  const [practice, setPractice] = useState(() => readSettings(local));
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const [zoom, setZoom] = useState(100);
+  const [reviewUnlocked, setReviewUnlocked] = useState<string>();
+  const [highlights, setHighlights] = useState<Record<string, ContextType<typeof HighlightContext>>>({});
+  const questionRoot = useRef<HTMLElement>(null);
+  const checkinMs = useRef<number | undefined>(undefined);
+  const checkinStart = useRef<number | undefined>(undefined);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const { screen, attempt } = state;
-  const questions = attempt?.ids.map(id => byId.get(id)!) ?? [];
+
+  const active = snapshot?.status === 'active';
+  const attempt = snapshot?.attempt;
+  const questions = snapshot?.questions ?? [];
   const question = attempt ? questions[attempt.current] : undefined;
-  const seconds = attempt ? remainingSeconds(attempt, now) : 7800;
-  const incomplete = questions.filter(q => !isComplete(q, attempt?.answers[q.id])).length;
+  const config = active ? snapshot.config : examConfigs.find(item => item.id === selected) ?? examConfigs[0];
+  const bankCount = bankSizes?.[config.id] ?? config.count;
+  const plan = examPlan(config, bankCount);
+  const actualDelivery = active ? attempt?.delivery ?? delivery : delivery;
+  const atCenter = actualDelivery === 'center';
+  const seconds = snapshot ? Math.max(0, Math.ceil((snapshot.attempt.deadline - snapshot.serverNow - Math.max(0, tick - anchor)) / 1000)) : 0;
+  const incomplete = questions.filter(item => !isComplete(item, attempt?.answers[item.id])).length;
   const flagged = attempt?.flagged.length ?? 0;
+  const warnings = attempt?.incidents?.length ?? 0;
+  const latestWarning = attempt?.incidents?.at(-1)?.message;
+
+  function navigate(next: WorkspaceScreen) {
+    setScreen(next);
+    try { session.setItem(PRACTICE_VIEW_KEY, next); } catch { /* Resume remains available through the account. */ }
+  }
+
+  function applySnapshot(next: ExamSnapshot | null) {
+    const receivedAt = performance.now();
+    latest.current = next;
+    setSnapshot(next);
+    setAnchor(receivedAt);
+    setTick(receivedAt);
+    if (next) {
+      try { session.setItem(viewedAttemptKey, next.id); } catch { /* History still offers the report. */ }
+    }
+  }
+
+  function run(work: (current: ExamSnapshot | null) => Promise<ExamSnapshot | null>, view?: WorkspaceScreen, offlineChange?: ExamAction) {
+    queueDepth.current += 1;
+    setBusy(true);
+    setNotice('');
+    setQuotaBlocked(false);
+    pending.current = pending.current.then(async () => {
+      const current = latest.current;
+      try {
+        const next = await work(current);
+        applySnapshot(next);
+        if (view === 'dashboard') navigate(view);
+        else if (next && next.status !== 'active') {
+          setConfirmation(0);
+          navigate(next.status === 'revoked' && view !== 'report' ? 'revoked' : 'report');
+        } else if (view) navigate(view === 'exam' && next && caseLocked(next) ? 'review' : view);
+      } catch (error) {
+        if (error instanceof AccountRequestError && error.code === 'revision_conflict' && current) {
+          try {
+            const updated = await getAttempt(current.id);
+            applySnapshot(updated);
+            setConfirmation(0);
+            if (updated.status !== 'active') navigate(updated.status === 'revoked' ? 'revoked' : 'report');
+            else if (caseLocked(updated)) navigate('review');
+            setNotice('This attempt changed in another tab. The latest saved progress is shown.');
+          } catch { setNotice('Progress could not be reloaded. Check your connection and try again.'); }
+        } else if (
+          offlineChange
+          && error instanceof AccountRequestError
+          && (error.code === 'network_offline' || error.code === 'request_timeout' || error.code === 'network_error')
+        ) {
+          offlineActions.current.push({ change: offlineChange, view });
+          setNotice(`Connection lost: queued ${offlineActions.current.length} change(s) to sync automatically when reconnected.`);
+        } else {
+          setQuotaBlocked(error instanceof AccountRequestError && error.code === 'daily_limit_reached');
+          setNotice(error instanceof AccountRequestError ? error.message : 'The server could not save your change. Try again.');
+        }
+      } finally {
+        queueDepth.current -= 1;
+        if (queueDepth.current === 0) setBusy(false);
+      }
+    });
+  }
+
+  function action(change: ExamAction, view?: WorkspaceScreen) {
+    run(current => current?.status === 'active' ? changeAttempt(current, change) : Promise.resolve(current), view, change);
+  }
+
+  function recordIncident(incident: Incident) {
+    if (latest.current?.status === 'active') action({ type: 'incident', kind: incident.kind });
+  }
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); setStorageWarning(''); }
-    catch { setStorageWarning('Progress could not be saved in this browser. Keep this tab open to finish your exam.'); }
-  }, [state]);
+    const flushOffline = () => {
+      if (offlineActions.current.length === 0) return;
+      const queued = offlineActions.current.splice(0, offlineActions.current.length);
+      for (const item of queued) {
+        action(item.change, item.view);
+      }
+    };
+    window.addEventListener('online', flushOffline);
+    return () => window.removeEventListener('online', flushOffline);
+  }, []);
+
   useEffect(() => {
-    if (!attempt || attempt.completedAt === undefined || !questions.length) return;
-    const s = scoreAttempt(questions, attempt);
-    saveHistoryEntry({ id: `${attempt.examId ?? 'saa-c03'}-${attempt.startedAt}`, examId: attempt.examId ?? 'saa-c03', examCode: config.code, delivery: attempt.delivery ?? 'onvue', date: attempt.completedAt, score: s.scaled, percent: percentCorrect(s.correct, questions.length), passed: s.passed, timeUsedMs: attempt.completedAt - attempt.startedAt, checkinMs: attempt.checkinMs ?? 0, incidents: attempt.incidents?.length ?? 0, domains: s.domains });
-  }, [attempt?.completedAt]);
+    const controller = new AbortController();
+    void Promise.all([getExamCatalog(controller.signal), getActiveAttempt(controller.signal)]).then(async ([{ banks }, { attempt: current }]) => {
+      if (controller.signal.aborted) return;
+      applySnapshot(current);
+      let remembered;
+      let previousAttempt;
+      try { remembered = session.getItem(PRACTICE_VIEW_KEY); previousAttempt = session.getItem(viewedAttemptKey); } catch { /* Resume remains available on the dashboard. */ }
+      if (current?.status === 'active' && (remembered === 'exam' || remembered === 'review')) setScreen(remembered === 'review' || caseLocked(current) ? 'review' : 'exam');
+      else if (remembered === 'checkin' || remembered === 'testcenter' || remembered === 'systemtest' || remembered === 'history' || remembered === 'nda' || remembered === 'tutorial') setScreen(remembered);
+      else if (!current && previousAttempt && (remembered === 'report' || remembered === 'revoked' || remembered === 'exam' || remembered === 'review')) {
+        const prior = await getAttempt(previousAttempt, controller.signal).catch(() => null);
+        if (controller.signal.aborted) return;
+        if (prior && prior.status !== 'active') { applySnapshot(prior); setScreen(remembered === 'revoked' && prior.status === 'revoked' ? 'revoked' : 'report'); }
+      }
+      setBankSizes(Object.fromEntries(banks.map(bank => [bank.examId, bank.count])));
+    }).catch(() => { if (!controller.signal.aborted) setLoadError(true); });
+    return () => controller.abort();
+  }, [retry, session]);
+
   useEffect(() => {
-    if (!attempt || attempt.completedAt !== undefined) return;
-    const tick = () => setNow(Date.now());
-    const timer = window.setInterval(tick, 1000);
-    window.addEventListener('focus', tick);
-    document.addEventListener('visibilitychange', tick);
-    return () => { clearInterval(timer); window.removeEventListener('focus', tick); document.removeEventListener('visibilitychange', tick); };
-  }, [attempt?.deadline, attempt?.completedAt]);
+    if (!active) return;
+    const timer = window.setInterval(() => setTick(performance.now()), 1000);
+    const refreshElapsed = () => setTick(performance.now());
+    document.addEventListener('visibilitychange', refreshElapsed);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refreshElapsed); };
+  }, [active]);
+
   useEffect(() => {
-    if (attempt && attempt.completedAt === undefined && seconds === 0) {
-      setConfirmation(0);
-      setState(previous => previous.attempt ? { ...previous, screen: 'report', attempt: { ...previous.attempt, completedAt: previous.attempt.deadline, timedOut: true } } : previous);
+    if (!active || seconds !== 0 || busy) return;
+    const timer = window.setTimeout(() => run(current => current ? getAttempt(current.id) : Promise.resolve(null)), 1200);
+    return () => window.clearTimeout(timer);
+  }, [active, seconds, busy]);
+
+  const takingExam = screen === 'exam' || screen === 'review';
+  const next = questions.findIndex((item, index) => index > (attempt?.current ?? 0) && !locked(item));
+  const highlightKey = snapshot && question ? `${snapshot.id}:${question.id}` : '';
+  const questionHighlights = highlights[highlightKey] ?? [];
+  function adjustZoom(delta: number) {
+    setZoom(value => delta === 0 ? 100 : Math.min(160, Math.max(80, value + delta)));
+  }
+  useEffect(() => {
+    if (!takingExam) return;
+    function keydown(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input:not([type="radio"]):not([type="checkbox"]), textarea, select'))) return;
+      const controls: Record<string, number> = { '+': 10, '=': 10, '-': -10, '_': -10, '0': 0 };
+      const delta = controls[event.key];
+      if (delta === undefined) return;
+      event.preventDefault();
+      adjustZoom(delta);
     }
-  }, [seconds, attempt]);
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [takingExam]);
   useEffect(() => {
-    document.title = screen === 'exam' && attempt ? `Question ${attempt.current + 1} | CertiPrep VUE` : `${screen === 'dashboard' ? 'Online Exam Details' : screen === 'systemtest' ? 'System Test' : screen === 'checkin' ? 'Check-in' : screen === 'testcenter' ? 'Test Center Check-in' : screen === 'history' ? 'Practice History' : screen === 'nda' ? 'Practice Agreement' : screen === 'review' ? 'Exam Review' : 'Score Report'} | CertiPrep VUE`;
+    if (snapshot?.status === 'active' && (screen === 'review' || (screen === 'exam' && next < 0))) setReviewUnlocked(snapshot.id);
+  }, [snapshot?.id, snapshot?.status, screen, next]);
+  useEffect(() => {
+    const interval = warningInterval(practice.frequency);
+    if (!interval || atCenter || !takingExam || !active) return;
+    const timer = window.setInterval(() => recordIncident({ at: Date.now(), kind: 'reminder', message: '' }), interval);
+    return () => clearInterval(timer);
+  }, [takingExam, atCenter, active, practice.frequency]);
+
+  useEffect(() => {
+    const title = screen === 'exam' ? `Question ${(attempt?.current ?? 0) + 1}` : screen === 'dashboard' ? 'Practice courses' : screen.replace(/^./, char => char.toUpperCase());
+    document.title = `${title} | CertiPrep`;
     if (headingRef.current) headingRef.current.focus();
     else {
-      // Lazy screens mount after Suspense resolves; move focus to their main heading for screen readers.
-      const timer = window.setTimeout(() => { const h = document.querySelector<HTMLElement>('main h1, h1'); if (h && !h.contains(document.activeElement) && (document.activeElement === document.body || !document.activeElement)) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }, 120);
+      const timer = window.setTimeout(() => {
+        const heading = document.querySelector<HTMLElement>('main h1');
+        if (heading && document.activeElement === document.body) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+      }, 120);
       window.scrollTo(0, 0);
       return () => window.clearTimeout(timer);
     }
     window.scrollTo(0, 0);
   }, [screen, attempt?.current]);
 
-  const navigate = (next: Screen) => setState(previous => ({ ...previous, screen: next }));
-  const updateAttempt = (change: (a: Attempt) => Attempt) => setState(previous => {
-    if (!previous.attempt || previous.attempt.completedAt !== undefined) return previous;
-    if (Date.now() >= previous.attempt.deadline) return { ...previous, screen: 'report', attempt: { ...previous.attempt, completedAt: previous.attempt.deadline, timedOut: true } };
-    return { ...previous, attempt: change(previous.attempt) };
-  });
-  const locked = (q?: Question) => !!q?.caseId && !!attempt?.closedCases?.includes(q.caseId);
-  const go = (index?: number, review = false, confirmed = false) => {
+  function locked(item?: { caseId?: string }) { return !!item?.caseId && !!attempt?.closedCases?.includes(item.caseId); }
+
+  function go(index?: number, review = false, confirmed = false) {
     if (index !== undefined && locked(questions[index])) return;
-    if (!confirmed && screen === 'exam' && question?.caseId && (review || questions[index ?? -1]?.caseId !== question.caseId)) { setLeaveCase({index, review}); return; }
-    updateAttempt(a => ({ ...a, current: index ?? a.current, closedCases: confirmed && question?.caseId ? [...new Set([...(a.closedCases ?? []), question.caseId])] : a.closedCases }));
-    setLeaveCase(null); navigate(review ? 'review' : 'exam');
-  };
-  const jump = (index: number) => go(index);
-  const finish = () => {
-    setConfirmation(0);
-    setState(previous => previous.attempt ? { ...previous, screen: 'report', attempt: { ...previous.attempt, completedAt: Math.min(Date.now(), previous.attempt.deadline), timedOut: Date.now() >= previous.attempt.deadline } } : previous);
-  };
+    if (!confirmed && screen === 'exam' && question?.caseId && (review || questions[index ?? -1]?.caseId !== question.caseId)) {
+      setLeaveCase({ index, review });
+      return;
+    }
+    setLeaveCase(null);
+    action({ type: 'navigate', current: index, review, leaveCase: confirmed }, review ? 'review' : 'exam');
+  }
 
-  const revoked = !atCenter && (!!attempt?.revoked || isRevoked(warnings, practice.strict));
-  const recordIncident = (incident: Incident) => {
-    setWarnings(n => n + 1);
-    setState(previous => {
-      if (!previous.attempt || previous.attempt.completedAt !== undefined || previous.attempt.revoked) return previous;
-      const incidents = [...(previous.attempt.incidents ?? []), incident];
-      return { ...previous, attempt: { ...previous.attempt, incidents, revoked: practice.strict && incidents.length >= 3 } };
-    });
-  };
-  const latestWarning = attempt?.incidents?.at(-1)?.message ?? WARNING_MESSAGES[(warnings - 1) % 2];
-  useEffect(() => {
-    const interval = warningInterval(practice.frequency);
-    if (!interval || atCenter || !['exam', 'review'].includes(screen) || revoked || attempt?.completedAt !== undefined) return;
-    const timer = setInterval(() => recordIncident({ at: Date.now(), kind: 'reminder', message: WARNING_MESSAGES[Math.floor(Date.now() / interval) % 2] }), interval);
-    return () => clearInterval(timer);
-  }, [screen === 'exam' || screen === 'review', practice.frequency, revoked, attempt?.completedAt]);
-  if (revoked && ['exam', 'review'].includes(screen)) return <main className="revoked"><h1>Exam revoked (simulation)</h1><p>Three proctor warnings ended this strict-mode practice session. This is a simulation only.</p><button className="primary" onClick={finish}>View Score Report</button><button className="primary" onClick={() => { setWarnings(0); setState({ version: 1, screen: 'dashboard', attempt: null }); }}>Return to Dashboard</button></main>;
+  function openReview() {
+    setFilter('All');
+    go(undefined, true);
+  }
 
-  const warning = storageWarning && <div role="alert" className="storage-warning">{storageWarning}</div>;
-  if (screen === 'checkin') return <>{warning}<Suspense fallback={screenFallback}><CheckIn onDashboard={() => navigate('dashboard')} onLaunch={() => { checkinMs.current = checkinStart.current ? Date.now() - checkinStart.current : undefined; setAccepted(false); navigate('nda'); }} /></Suspense></>;
-  if (screen === 'testcenter') return <>{warning}<Suspense fallback={screenFallback}><TestCenter onDashboard={() => navigate('dashboard')} onLaunch={ms => { checkinMs.current = ms; setAccepted(false); navigate('nda'); }} /></Suspense></>;
-  if (screen === 'history') return <>{warning}<Suspense fallback={screenFallback}><HistoryPage onDashboard={() => navigate('dashboard')} /></Suspense></>;
-  if (screen === 'systemtest') return <>{warning}<Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} /></Suspense></>;
-  if (screen === 'dashboard') return <>{warning}<Dashboard config={config} onSelect={id => { setSelected(id); try {localStorage.setItem('certiprep.exam',id);} catch { /* Selection remains usable. */ } setState({version:1,screen:'dashboard',attempt:null}); }} delivery={delivery} onDelivery={d => { setDelivery(d); try { localStorage.setItem('certiprep.delivery', d); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} state={state} bankCount={bank.length} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={() => {
-    setPractice(readSettings());
-    if (attempt && attempt.completedAt === undefined) { if (readSettings().monitor !== 'off') requestExamFullscreen(); setNow(Date.now()); navigate('exam'); }
-    else { setWarnings(0); setAccepted(false); setCandidate(attempt?.candidate ?? 'Practice Candidate'); checkinStart.current = Date.now(); checkinMs.current = undefined; if (delivery === 'center') { navigate('testcenter'); return; } try { sessionStorage.removeItem(CHECKIN_KEY); } catch { /* Check-in reports storage errors. */ } navigate('checkin'); }
-  }} /></>;
-  if (screen === 'report' && attempt) return <>{warning}<ScoreReport questions={questions} attempt={attempt} onDashboard={() => navigate('dashboard')} /></>;
+  function finish() {
+    run(current => current ? submitAttempt(current.id, current.revision) : Promise.resolve(null), 'report');
+  }
+
+  function beginCheckin(skip = false) {
+    const settings = readSettings(local);
+    setPractice(settings);
+    if (snapshot?.status === 'active') {
+      if (!atCenter && settings.monitor !== 'off') requestExamFullscreen();
+      run(() => getAttempt(snapshot.id), caseLocked(snapshot) ? 'review' : 'exam');
+      return;
+    }
+    setAccepted(false);
+    setExamTurnstileToken('');
+    setTurnstileReset(n => n + 1);
+    checkinStart.current = Date.now();
+    checkinMs.current = undefined;
+    if (skip) { navigate('nda'); return; }
+    if (delivery === 'center') { navigate('testcenter'); return; }
+    try { session.removeItem(CHECKIN_KEY); } catch { /* Check-in reports storage errors. */ }
+    navigate('checkin');
+  }
+
+  function beginExam() {
+    if (practice.monitor !== 'off' && delivery !== 'center') requestExamFullscreen();
+    setFilter('All');
+    setHighlights({});
+    setZoom(100);
+    const token = examTurnstileToken;
+    setExamTurnstileToken('');
+    setTurnstileReset(n => n + 1);
+    run(() => startExam({ examId: config.id, delivery, mode, agreement: accepted, strict: practice.strict, checkinMs: checkinMs.current, ...(token ? { turnstileToken: token } : {}) }), 'exam');
+  }
+
+  function returnFromReport() {
+    run(async current => (await getActiveAttempt()).attempt ?? current, 'dashboard');
+  }
+
+  if (loadError) return <OfflinePage title={t('dash.unableToLoadTitle')} message={t('dash.unableToLoadMsg')} onRetry={() => { setLoadError(false); setRetry(value => value + 1); }} />;
+  if (!bankSizes) return screenFallback;
+
+  const warning = notice && <div role="alert" className="storage-warning">
+    <span>{notice}</span>
+    {quotaBlocked && (
+      <button
+        type="button"
+        className="secondary"
+        style={{ marginLeft: '12px' }}
+        disabled={requestingQuota}
+        onClick={() => {
+          setRequestingQuota(true);
+          void requestExamQuota('Requesting additional daily exam attempts')
+            .then(() => { setQuotaBlocked(false); setNotice(t('dash.requestSent')); })
+            .catch(err => setNotice(err instanceof AccountRequestError ? err.message : t('dash.requestFailed')))
+            .finally(() => setRequestingQuota(false));
+        }}
+      >
+        {requestingQuota ? t('dash.sending') : t('dash.requestMore')}
+      </button>
+    )}
+  </div>;
+  if (screen === 'dashboard') return <>{warning}<Dashboard user={user} config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} mode={active ? (attempt?.mode ?? mode) : mode} onMode={value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={() => beginCheckin()} /></>;
+  if (screen === 'checkin') return <Suspense fallback={screenFallback}><CheckIn onDashboard={() => navigate('dashboard')} onLaunch={() => {
+    checkinMs.current = checkinStart.current ? Date.now() - checkinStart.current : undefined;
+    try { session.removeItem(CHECKIN_KEY); } catch { /* Closing the account also clears temporary media. */ }
+    navigate('nda');
+  }} /></Suspense>;
+  if (screen === 'testcenter') return <Suspense fallback={screenFallback}><TestCenter onDashboard={() => navigate('dashboard')} onLaunch={ms => { checkinMs.current = ms; navigate('nda'); }} /></Suspense>;
+  if (screen === 'history') return <>{warning}<Suspense fallback={screenFallback}><HistoryPage onDashboard={() => navigate('dashboard')} onReport={id => run(() => getAttempt(id), 'report')} /></Suspense></>;
+  if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={() => beginCheckin(true)} /></Suspense>;
+  if (screen === 'revoked') return <main className="revoked"><h1>{t('exam.revokedTitle')}</h1><p>{t('exam.revokedMsg')}</p><button className="primary" onClick={() => navigate('report')}>{t('dash.viewScoreReport')}</button><button className="primary" onClick={returnFromReport}>{t('common.returnToDashboard')}</button></main>;
+  if (screen === 'report' && snapshot && snapshot.status !== 'active') return <>{warning}<ScoreReport questions={snapshot.questions} attempt={snapshot.attempt} config={snapshot.config} score={snapshot.score} onDashboard={returnFromReport} /></>;
+  if (screen === 'tutorial') return <ExamTutorial onReturn={() => navigate('nda')} />;
+
+  let previous = (attempt?.current ?? 0) - 1;
+  while (previous >= 0 && locked(questions[previous])) previous--;
+  const agreement = screen === 'nda';
 
   return <div className="exam-shell min-h-dvh flex flex-col">
     {warning}
-    {screen !== 'nda' && !atCenter && <><ChatPanel role="Proctor" incoming={warnings ? `Warning ${warnings}: ${latestWarning}` : 'Your simulated proctor is available if you need help.'} />{warnings > 0 && <div className="proctor-warning" role="alert">Proctor warning {warnings}: {latestWarning}</div>}</>}
+    {takingExam && !atCenter && <><ChatPanel role="Proctor" camera={active ? practice.monitor === 'off' ? 'local' : 'monitor' : undefined} cameraStream={cameraStream} incoming={warnings ? t('exam.warningPrefix', { count: warnings, msg: latestWarning ?? '' }) : t('exam.proctorDefault')} />{warnings > 0 && <div className="proctor-warning" role="alert">{t('exam.proctorWarning', { count: warnings, msg: latestWarning ?? '' })}</div>}</>}
     <header className="exam-header flex items-center justify-between gap-4">
-      {screen !== 'nda' && !atCenter && practice.monitor !== 'off' && !revoked && attempt?.completedAt === undefined && <ProctorMonitor onIncident={recordIncident} />}
-      <div><strong>{config.code}</strong> · {config.title}<span className="candidate-name">{screen === 'nda' ? candidate : attempt?.candidate}</span></div>
-      <div className={`exam-progress ${seconds <= 300 ? 'time-low' : ''}`}><span className="flex items-center justify-end gap-2"><Icon name="clock" /> Time Remaining <strong role="timer" aria-label="Time remaining">{screen === 'nda' ? formatTime(examPlan(config, bank.length).minutes * 60) : formatTime(seconds)}</strong></span><span>{screen === 'exam' ? `Question ${(attempt?.current ?? 0) + 1} of ${questions.length}` : screen === 'nda' ? 'Practice agreement' : 'Exam Review'}</span></div>
+      {takingExam && !atCenter && practice.monitor !== 'off' && active && <ProctorMonitor onIncident={recordIncident} onCameraStream={setCameraStream} />}
+      <div><strong>{config.code}</strong> · {config.title}<span className="candidate-name">{user.displayName}</span></div>
+      <div className={`exam-progress ${!agreement && seconds <= 300 ? 'time-low' : ''}`}><span className="flex items-center justify-end gap-2"><Icon name="clock" /> {t('exam.timeRemaining')} <strong role="timer" aria-label={t('exam.timeRemaining')}>{formatTime(agreement ? plan.minutes * 60 : seconds)}</strong></span><span>{screen === 'exam' ? t('exam.questionOf', { current: (attempt?.current ?? 0) + 1, total: questions.length }) : agreement ? t('exam.practiceAgreement') : t('exam.examReview')}</span></div>
     </header>
     <div className="exam-toolbar flex items-center justify-between">
-      <span>{screen === 'nda' ? 'Read and accept before continuing' : screen === 'review' ? `${questions.length - incomplete} of ${questions.length} complete` : 'Select the best answer'}</span>
-      {screen === 'exam' && question && <button className="flag-button" aria-pressed={attempt?.flagged.includes(question.id)} onClick={() => updateAttempt(a => ({ ...a, flagged: a.flagged.includes(question.id) ? a.flagged.filter(id => id !== question.id) : [...a.flagged, question.id] }))}><Icon name="flag" filled={attempt?.flagged.includes(question.id)} /> Flag for Review</button>}
+      <span>{agreement ? t('exam.readAndAccept') : screen === 'review' ? t('exam.completeCount', { done: questions.length - incomplete, total: questions.length }) : t('exam.selectYourAnswer')}</span>
+      {takingExam && <div className="exam-view-controls">
+        {screen === 'exam' && question && <>
+          <HighlightTools key={highlightKey} root={questionRoot} ranges={questionHighlights} onChange={ranges => setHighlights(current => ({ ...current, [highlightKey]: ranges }))} />
+          <button className="flag-button" aria-pressed={attempt?.flagged.includes(question.id)} disabled={busy} onClick={() => action({ type: 'flag', questionId: question.id, flagged: !attempt?.flagged.includes(question.id) })}><Icon name="flag" filled={attempt?.flagged.includes(question.id)} /> {t('exam.flagForReview')}</button>
+        </>}
+        <div className="exam-zoom">
+          <button className="exam-tool-button" aria-label={t('exam.zoomOut')} disabled={zoom === 80} onClick={() => adjustZoom(-10)}>−</button>
+          <button className="exam-tool-button" aria-label={`${zoom}% · ${t('exam.zoomReset')}`} onClick={() => adjustZoom(0)}>{zoom}%</button>
+          <button className="exam-tool-button" aria-label={t('exam.zoomIn')} disabled={zoom === 160} onClick={() => adjustZoom(10)}>+</button>
+        </div>
+      </div>}
     </div>
-    <main className="exam-content flex-1">
-      {screen === 'nda' ? <section className="nda-content"><h1 ref={headingRef} tabIndex={-1}>Non-Disclosure Agreement</h1><p className="nda-subtitle">Practice simulation agreement</p><p>This screen simulates the agreement step before a computer-based exam. It is not an official AWS or Pearson VUE agreement.</p><h2>Please read before you begin</h2><ul><li>This is a practice session for learning the exam interface.</li><li>Use only study content you are permitted to use. Do not upload or share confidential questions from a live certification exam.</li><li>The exam contains {examPlan(config, bank.length).count} questions and allows {examPlan(config, bank.length).minutes} minutes{examPlan(config, bank.length).scaled ? ' (all available practice questions; time scaled proportionally)' : ''}. The timer starts after you accept this agreement and continues while this page is closed.</li><li>You may review answers until submission, except case study sections that you have left. Submission is final for this attempt.</li></ul><label className="candidate-field" htmlFor="candidate">Candidate name<input id="candidate" maxLength={80} value={candidate} onChange={e => setCandidate(e.target.value)} autoComplete="name" /></label><label className="accept-label"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />I have read and accept this practice agreement.</label></section> : screen === 'review' && attempt ? <section className="review-content"><h1 ref={headingRef} tabIndex={-1}>Exam Review</h1><div className="section-bar">Instructions</div><p>Select a question to review or change your answer. Incomplete questions have fewer than the required number of answers selected. You may continue reviewing while time remains.</p><p>Select <strong>End Review</strong> when you are ready to submit your exam.</p><div className="review-summary flex flex-wrap justify-between gap-3"><strong>Response Summary</strong><span>{incomplete} incomplete · {flagged} flagged</span></div><div className="review-filters flex flex-wrap gap-2" aria-label="Filter questions">{(['All', 'Incomplete', 'Flagged'] as const).map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value} ({value === 'All' ? questions.length : value === 'Incomplete' ? incomplete : flagged})</button>)}</div><div className="review-grid">{questions.map((q, index) => ({ q, index })).filter(({ q }) => filter === 'All' || (filter === 'Flagged' ? attempt.flagged.includes(q.id) : !isComplete(q, attempt.answers[q.id]))).map(({ q, index }) => <button key={q.id} className="review-question" disabled={locked(q)} onClick={() => jump(index)}><span className={attempt.flagged.includes(q.id) ? 'flag-mark active' : 'flag-mark'}><Icon name="flag" filled={attempt.flagged.includes(q.id)} /><span className="sr-only">{attempt.flagged.includes(q.id) ? 'Flagged, ' : ''}</span></span><span>Question {index + 1}{locked(q) ? ' (Section closed)' : ''}</span><span className={!isComplete(q, attempt.answers[q.id]) ? 'incomplete' : 'complete'}>{isComplete(q, attempt.answers[q.id]) ? 'Complete' : 'Incomplete'}</span></button>)}</div>{(filter === 'Incomplete' && incomplete === 0 || filter === 'Flagged' && flagged === 0) && <p role="status" className="empty-state">No {filter.toLowerCase()} questions.</p>}</section> : question && attempt ? <section className="question-content"><h1 className="question-heading" ref={headingRef} tabIndex={-1}>Question {attempt.current + 1}</h1><AdvancedQuestion key={question.id} question={question} answer={attempt.answers[question.id] ?? []} onChange={value => { if (!locked(question)) updateAttempt(a => ({...a,answers:{...a.answers,[question.id]:value}})); }} /></section> : null}
+    <main className="exam-content flex-1" ref={questionRoot} style={takingExam ? { zoom: zoom / 100 } : undefined}>
+      <HighlightContext.Provider value={questionHighlights}>
+      {agreement && <section className="nda-content"><h1 ref={headingRef} tabIndex={-1}>{t('exam.ndaTitle')}</h1><p className="nda-subtitle">{t('exam.ndaSubtitle')}</p><h2>{t('exam.ndaHeading')}</h2><ul><li>{t('exam.ndaBullet1')}</li><li>{t('exam.ndaBullet2')}</li><li>{t('exam.ndaBullet3', { count: plan.count, minutes: plan.minutes })}</li><li>{t('exam.ndaBullet4')}</li></ul><button className="secondary" onClick={() => navigate('tutorial')}>{t('exam.openTutorial')}</button><p>{t('exam.candidateLabel', { name: user.displayName })}</p><label className="accept-label"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />{t('exam.acceptCheckbox')}</label>{turnstileSiteKey && <div className="exam-turnstile"><TurnstileChallenge key={`${turnstileSiteKey}:${turnstileReset}`} action="start_exam" disabled={busy} onToken={token => setExamTurnstileToken(token ?? '')} siteKey={turnstileSiteKey} /></div>}</section>}
+      {screen === 'review' && attempt && <section className="review-content"><h1 ref={headingRef} tabIndex={-1}>{t('exam.reviewTitle')}</h1><div className="section-bar">{t('exam.instructions')}</div><p>{t('exam.reviewP1')}</p><p>{t('exam.reviewP2')}</p><div className="review-summary flex flex-wrap justify-between gap-3"><strong>{t('exam.responseSummary')}</strong><span>{t('exam.summaryCounts', { incomplete, flagged })}</span></div><div className="review-filters flex flex-wrap gap-2" aria-label="Filter questions">{(['All', 'Incomplete', 'Flagged'] as const).map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === 'All' ? t('exam.filterAll') : value === 'Incomplete' ? t('exam.filterIncomplete') : t('exam.filterFlagged')} ({value === 'All' ? questions.length : value === 'Incomplete' ? incomplete : flagged})</button>)}</div><div className="review-grid">{questions.map((item, index) => ({ item, index })).filter(({ item }) => filter === 'All' || (filter === 'Flagged' ? attempt.flagged.includes(item.id) : !isComplete(item, attempt.answers[item.id]))).map(({ item, index }) => {
+        const marked = attempt.flagged.includes(item.id);
+        const complete = isComplete(item, attempt.answers[item.id]);
+        return <button key={item.id} className="review-question" disabled={busy || locked(item)} onClick={() => go(index)}><span className={marked ? 'flag-mark active' : 'flag-mark'}><Icon name="flag" filled={marked} /><span className="sr-only">{marked ? 'Flagged, ' : ''}</span></span><span>{t('exam.questionNum', { num: index + 1 })}{locked(item) ? t('exam.sectionClosed') : ''}</span><span className={complete ? 'complete' : 'incomplete'}>{complete ? t('exam.statusComplete') : t('exam.statusIncomplete')}</span></button>;
+      })}</div>{((filter === 'Incomplete' && incomplete === 0) || (filter === 'Flagged' && flagged === 0)) && <p role="status" className="empty-state">{t('exam.noFiltered', { filter: filter === 'Incomplete' ? t('exam.filterIncomplete') : t('exam.filterFlagged') })}</p>}</section>}
+      {screen === 'exam' && question && attempt && <section className="question-content"><h1 className="question-heading" ref={headingRef} tabIndex={-1}>{t('exam.questionNum', { num: attempt.current + 1 })}{attempt.mode === 'practice' ? ` · ${t('exam.practiceModeTag')}` : ''}</h1><fieldset className="question-interaction" disabled={busy}><AdvancedQuestion key={question.id} question={question} answer={attempt.answers[question.id] ?? []} onChange={choices => action({ type: 'answer', questionId: question.id, choices })} /></fieldset>{attempt.mode === 'practice' && snapshot?.status === 'active' && snapshot.revealed?.[question.id] && (() => {
+        const revealed = snapshot.revealed[question.id];
+        const ok = isCorrect({ ...question, answer: revealed.answer } as Question, attempt.answers[question.id]);
+        return <aside className={`practice-feedback ${ok ? 'pass-box' : 'fail-box'}`} role="status">
+          <p><strong className={ok ? 'pass' : 'fail'}>{ok ? t('exam.correctBang') : t('common.incorrect')}</strong>{question.domain ? ` · ${question.domain}` : ''}</p>
+          <p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(question, revealed.answer)}</p>
+          {revealed.explanation && <p className="practice-explanation"><strong>{t('exam.explanationLabel')}</strong> {revealed.explanation}</p>}
+        </aside>;
+      })()}</section>}
+      </HighlightContext.Provider>
     </main>
     <div className="exam-bottom flex items-center justify-between gap-3">
-      {screen === 'nda' ? <><button onClick={() => navigate('dashboard')}>Decline / Return</button><button disabled={!accepted || !candidate.trim()} onClick={() => {
-        if (practice.monitor !== 'off' && delivery !== 'center') requestExamFullscreen();
-        const next = { ...createAttempt(bank, candidate, Date.now(), config), delivery, ...(checkinMs.current !== undefined ? { checkinMs: checkinMs.current } : {}) }; setNow(next.startedAt); setFilter('All'); setState({ version: 1, screen: 'exam', attempt: next });
-      }}>Accept and Begin Exam <Icon name="arrow" /></button></> : screen === 'review' ? <><button onClick={() => setConfirmation(1)}>End Review</button><button disabled={locked(question)} onClick={() => navigate('exam')}>Return to Question <Icon name="arrow" /></button></> : <><div className="flex gap-2"><button onClick={() => { setFilter('All'); go(undefined, true); }}><Icon name="grid" /> Review</button><button onClick={() => setConfirmation(1)}>End Exam</button></div><div className="flex gap-2"><button disabled={attempt?.current === 0 || locked(questions[(attempt?.current ?? 0) - 1])} onClick={() => jump((attempt?.current ?? 1) - 1)}><span className="reverse"><Icon name="arrow" /></span> Previous</button><button onClick={() => attempt && attempt.current < questions.length - 1 ? jump(attempt.current + 1) : (setFilter('All'), go(undefined, true))}>Next <Icon name="arrow" /></button></div></>}
-      {screen !== 'nda' && attempt && <ExamTools attemptId={String(attempt.startedAt)} noteboard={atCenter} />}
-    </div><footer className="exam-disclaimer">{disclaimer}</footer>
-    {leaveCase && <Modal title="Leave case study?" onClose={() => setLeaveCase(null)}><p>Once you leave this case study section, you cannot return or change its answers, including unanswered questions.</p><div className="dialog-actions"><button className="secondary" autoFocus onClick={() => setLeaveCase(null)}>Stay in case study</button><button className="primary" onClick={() => go(leaveCase.index, leaveCase.review, true)}>Leave section</button></div></Modal>}
-    {confirmation > 0 && <Modal key={confirmation} title={confirmation === 1 ? 'End Exam — Confirmation 1 of 2' : 'Submit Exam — Confirmation 2 of 2'} onClose={() => setConfirmation(0)}>{confirmation === 1 ? <><p>You have chosen to end this exam.</p><p><strong>{incomplete} incomplete question{incomplete === 1 ? '' : 's'}</strong> and <strong>{flagged} flagged question{flagged === 1 ? '' : 's'}</strong> remain. Incomplete answers will be scored as incorrect.</p><p>Do you want to continue to final confirmation?</p></> : <><p><strong>Are you sure you want to submit your exam?</strong></p><p>You will not be able to return to these questions or change your answers after submitting.</p></>}<div className="dialog-actions"><button className="secondary" autoFocus onClick={() => setConfirmation(0)}>Return to Exam</button><button className="primary" onClick={() => confirmation === 1 ? setConfirmation(2) : finish()}>{confirmation === 1 ? 'Continue to Submit' : 'Submit Exam'}</button></div></Modal>}
+      {agreement ? <><button onClick={() => navigate('dashboard')}>{t('exam.declineReturn')}</button><button disabled={busy || !accepted || (!!turnstileSiteKey && !examTurnstileToken)} onClick={beginExam}>{t('exam.acceptBegin')} <Icon name="arrow" /></button></> : screen === 'review' ? <><button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endReview')}</button><button disabled={busy || locked(question)} onClick={() => navigate('exam')}>{t('exam.returnToQuestion')} <Icon name="arrow" /></button></> : null}
+      {screen === 'review' && snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
+      {!agreement && screen !== 'review' && <>
+        <button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endExam')}</button>
+        {snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
+        <nav className="exam-navigation" aria-label={t('exam.navigation')}>
+          {next >= 0 && snapshot && reviewUnlocked === snapshot.id && <button disabled={busy} onClick={openReview}><Icon name="grid" /> {t('exam.reviewBtn')}</button>}
+          <button disabled={busy || previous < 0} onClick={() => go(previous)}><span className="reverse"><Icon name="arrow" /></span> {t('common.previous')}</button>
+          {next >= 0
+            ? <button disabled={busy} onClick={() => go(next)}>{t('common.next')} <Icon name="arrow" /></button>
+            : <button disabled={busy} onClick={openReview}><Icon name="grid" /> {t('exam.reviewBtn')}</button>}
+        </nav>
+      </>}
+    </div><footer className="exam-disclaimer">{t('app.disclaimer')}</footer>
+    {leaveCase && <Modal title={t('exam.leaveCaseTitle')} onClose={() => setLeaveCase(null)}><p>{t('exam.leaveCaseMsg')}</p><div className="dialog-actions"><button className="secondary" autoFocus onClick={() => setLeaveCase(null)}>{t('exam.stayCase')}</button><button className="primary" onClick={() => go(leaveCase.index, leaveCase.review, true)}>{t('exam.leaveSection')}</button></div></Modal>}
+    {confirmation > 0 && <Modal key={confirmation} title={confirmation === 1 ? t('exam.endConfirm1Title') : t('exam.endConfirm2Title')} onClose={() => setConfirmation(0)}>{confirmation === 1 ? <><p>{t('exam.endConfirm1P1')}</p><p>{t('exam.endConfirm1P2', { incomplete, flagged })}</p><p>{t('exam.endConfirm1P3')}</p></> : <><p><strong>{t('exam.endConfirm2P1')}</strong></p><p>{t('exam.endConfirm2P2')}</p></>}<div className="dialog-actions"><button className="secondary" disabled={busy} autoFocus onClick={() => setConfirmation(0)}>{t('exam.returnToExam')}</button><button className="primary" disabled={busy} onClick={() => confirmation === 1 ? setConfirmation(2) : finish()}>{confirmation === 1 ? t('exam.continueSubmit') : t('exam.submitExam')}</button></div></Modal>}
   </div>;
 }

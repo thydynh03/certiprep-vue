@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    image: ${CERTIPREP_IMAGE:-certiprep:local}
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=16m
+    ports:
+      - "127.0.0.1:${CERTIPREP_PORT:-8787}:8787"
+    environment:
+      CERTIPREP_ORIGIN: ${CERTIPREP_ORIGIN:-http://127.0.0.1:8787}
+      CERTIPREP_POSTGRES_URL: ${CERTIPREP_POSTGRES_URL:-}
+      CERTIPREP_TRACE_HTTP_ENDPOINT: ${CERTIPREP_TRACE_HTTP_ENDPOINT:-}
+      CERTIPREP_TRACE_LOG: ${CERTIPREP_TRACE_LOG:-0}
+      CERTIPREP_TRUST_PROXY_ADDRESS: ${CERTIPREP_TRUST_PROXY_ADDRESS:-}
+    volumes:
+      - certiprep-data:/app/data
+
+volumes:
+  certiprep-data:

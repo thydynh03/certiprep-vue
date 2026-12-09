@@ -1,0 +1,20 @@
+# Include only source inputs used by the image build.
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.ts
+!public/icon.svg
+!scripts/generate-speedtest.mjs
+!server/*.mjs
+!server/*.mts
+!server/*.ts
+!server/package.json
+!server/package-lock.json
+!src/**/*.ts
+!src/**/*.tsx
+!src/**/*.css
+!src/data/exams/*.json
+!data/scenarios.json

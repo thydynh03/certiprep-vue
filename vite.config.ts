@@ -3,28 +3,75 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { mobileRelay } from './server/mobile-relay';
+import { createApi } from './server/runtime.mjs';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  server: { host: true },
+  server: { host: process.env.HTTPS === '1' ? true : '127.0.0.1' },
   plugins: [react(), tailwindcss(), mobileRelay(), VitePWA({
     injectRegister: false,
     registerType: 'autoUpdate',
-    includeAssets: ['icon.svg'],
+    includeAssets: ['icon.svg', 'offline.html'],
     manifest: {
-      name: 'CertiPrep VUE practice simulator', short_name: 'P | Sim', description: 'Practice simulator - not affiliated with Pearson VUE',
-      start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], background_color: '#ffffff', theme_color: '#0b4f8a',
+      name: 'CertiPrep VUE practice simulator', short_name: 'CertiPrep', description: 'Practice simulator - not affiliated with Pearson VUE',
+      start_url: '/', scope: '/', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], background_color: '#ffffff', theme_color: '#164f4a',
       icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
     },
     workbox: {
-      // Exam UI and banks work offline; speed test, upload and the mobile relay always need the network.
-      globPatterns: ['**/*.{js,css,html,svg,json,woff2}'],
-      globIgnores: ['**/speedtest*'],
+      // Leave entry HTML out of the precache so returning tabs can fetch the current release.
+      cleanupOutdatedCaches: true,
+      inlineWorkboxRuntime: true,
+      skipWaiting: true,
+      clientsClaim: true,
+      globPatterns: ['**/*.{js,css,html,svg,woff2}'],
+      globIgnores: ['index.html', '**/speedtest*'],
       maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-      navigateFallback: '/index.html',
-      navigateFallbackDenylist: [/^\/m\//, /^\/__/, /^\/speedtest/, /^\/relay/],
+      navigateFallback: null,
+      runtimeCaching: [
+        {
+          urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate'
+            && (url.pathname === '/' || url.pathname === '/index.html'),
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'certiprep-home-v1',
+            fetchOptions: { cache: 'no-cache' },
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 5, maxAgeSeconds: 7 * 24 * 60 * 60 },
+            precacheFallback: { fallbackURL: '/offline.html' },
+          },
+        },
+        {
+          urlPattern: /^\/logos\/.*/i,
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'certiprep-logos',
+            expiration: { maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 },
+          },
+        },
+        {
+          urlPattern: /^\/api\/exams$/i,
+          handler: 'NetworkFirst',
+          options: {
+            cacheName: 'certiprep-exam-catalog',
+            networkTimeoutSeconds: 3,
+            expiration: { maxEntries: 5, maxAgeSeconds: 24 * 60 * 60 },
+          },
+        },
+      ],
     },
   }), ...(process.env.HTTPS === '1' ? [basicSsl()] : []), {
+    name: 'certiprep-api',
+    async configureServer(server) {
+      const api = await createApi();
+      const stopRelay = server.httpServer ? api.attachRelay(server.httpServer) : undefined;
+      server.httpServer?.once('close', () => { stopRelay?.(); api.close(); });
+      server.middlewares.use((req, res, next) => {
+        const pathname = req.url?.split('?')[0] ?? '/';
+        if (!pathname.startsWith('/api/')) { next(); return; }
+        void api.handle(req, res, pathname).catch(next);
+      });
+    },
+  }, {
     name: 'system-test-upload',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
