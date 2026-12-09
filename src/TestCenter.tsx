@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useI18n } from './i18n';
 import type { I18nKey } from './i18n';
-import { GlobalControls } from './theme';
 
 const ARRIVAL_KEYS: I18nKey[] = ['tc.arrival1', 'tc.arrival2', 'tc.arrival3', 'tc.arrival4'];
 const RULE_KEYS: I18nKey[] = ['tc.rule1', 'tc.rule2', 'tc.rule3', 'tc.rule4', 'tc.rule5'];
@@ -27,7 +26,7 @@ function SignaturePad({ onSigned }: { onSigned: (signed: boolean) => void }) {
     <canvas ref={ref} width={500} height={140} aria-label={t('tc.sigPadAria')} onPointerDown={e => { drawing.current = true; e.currentTarget.setPointerCapture(e.pointerId); const c = e.currentTarget.getContext('2d')!; const p = point(e); c.lineWidth = 2.5; c.lineCap = 'round'; c.strokeStyle = '#1b2a4a'; c.beginPath(); c.moveTo(p.x, p.y); }}
       onPointerMove={e => { if (!drawing.current) return; const p = point(e); const c = e.currentTarget.getContext('2d')!; c.lineTo(p.x, p.y); c.stroke(); onSigned(true); }}
       onPointerUp={() => { drawing.current = false; }} onPointerCancel={() => { drawing.current = false; }} />
-    <button type="button" onClick={() => { ref.current?.getContext('2d')?.clearRect(0, 0, 500, 140); onSigned(false); }}>{t('tc.sigClear')}</button>
+    <button type="button" className="secondary" onClick={() => { ref.current?.getContext('2d')?.clearRect(0, 0, 500, 140); onSigned(false); }}>{t('tc.sigClear')}</button>
   </div>;
 }
 
@@ -43,7 +42,7 @@ function OptionalPhoto() {
   const capture = () => { const v = video.current; if (!v) return; const c = document.createElement('canvas'); c.width = v.videoWidth || 320; c.height = v.videoHeight || 240; c.getContext('2d')?.drawImage(v, 0, 0, c.width, c.height); setPhoto(c.toDataURL('image/jpeg', .7)); stream?.getTracks().forEach(t => t.stop()); setStream(null); };
   return <div className="tc-photo">
     {photo ? <img src={photo} alt={t('tc.photoAlt')} /> : stream ? <video ref={video} autoPlay muted playsInline aria-label={t('tc.photoCamAria')} /> : null}
-    <div className="flex gap-2 flex-wrap">{!stream && <button type="button" onClick={() => void start()}>{photo ? t('tc.photoRetake') : t('tc.photoTake')}</button>}{stream && <button type="button" onClick={capture}>{t('tc.photoCapture')}</button>}</div>
+    <div className="flex gap-2 flex-wrap">{!stream && <button type="button" className="secondary" onClick={() => void start()}>{photo ? t('tc.photoRetake') : t('tc.photoTake')}</button>}{stream && <button type="button" className="secondary" onClick={capture}>{t('tc.photoCapture')}</button>}</div>
     {error && <p role="status">{error}</p>}
   </div>;
 }
@@ -61,14 +60,14 @@ export default function TestCenter({ onDashboard, onLaunch }: { onDashboard: () 
   useEffect(() => { if (palm !== 'scanning') return; const timer = setTimeout(() => setPalm('done'), 900); return () => clearTimeout(timer); }, [palm]);
   const titles = [t('tc.step1'), t('tc.step2'), t('tc.step3'), t('tc.step4')];
   return <div className="testcenter min-h-dvh flex flex-col">
-    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('tc.header')}</span><GlobalControls /></header>
+    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('tc.header')}</span></header>
     <main className="report-content tc-main">
       <ol className="tc-steps" aria-label={t('tc.progressAria')}>{titles.map((title, i) => <li key={i} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : i === step ? 'current' : ''}>{title}</li>)}</ol>
       <h1 ref={heading} tabIndex={-1}>{titles[step]}</h1>
       {step === 0 && <section>
         <p>{t('tc.arrivalLead')}</p>
         <ul className="tc-checklist">{ARRIVAL_KEYS.map((key, i) => <li key={key}><label><input type="checkbox" checked={checked[i]} onChange={e => setChecked(c => c.map((v, j) => j === i ? e.target.checked : v))} />{t(key)}</label></li>)}</ul>
-        <div className="dialog-actions"><button onClick={onDashboard}>{t('common.returnToDashboard')}</button><button className="primary" disabled={!checked.every(Boolean)} onClick={() => setStep(1)}>{t('tc.continueReception')}</button></div>
+        <div className="dialog-actions"><button className="secondary" onClick={onDashboard}>{t('common.returnToDashboard')}</button><button className="primary" disabled={!checked.every(Boolean)} onClick={() => setStep(1)}>{t('tc.continueReception')}</button></div>
       </section>}
       {step === 1 && <section>
         <p>{t('tc.receptionLead')}</p>
@@ -78,10 +77,10 @@ export default function TestCenter({ onDashboard, onLaunch }: { onDashboard: () 
         <h2>{t('tc.palmHeading')}</h2>
         <div className="tc-palm"><PalmIllustration /><div>
           <p>{t('tc.palmDesc')}</p>
-          <button onClick={() => setPalm('scanning')} disabled={palm !== 'idle'}>{palm === 'idle' ? t('tc.palmIdle') : palm === 'scanning' ? t('tc.palmScanning') : t('tc.palmDone')}</button>
+          <button className="secondary" onClick={() => setPalm('scanning')} disabled={palm !== 'idle'}>{palm === 'idle' ? t('tc.palmIdle') : palm === 'scanning' ? t('tc.palmScanning') : t('tc.palmDone')}</button>
           <p role="status">{palm === 'done' ? t('tc.palmCaptured') : ''}</p>
         </div></div>
-        <div className="dialog-actions"><button onClick={() => setStep(0)}>{t('tc.back')}</button><button className="primary" disabled={!signed || palm !== 'done'} onClick={() => setStep(2)}>{t('tc.completeSignIn')}</button></div>
+        <div className="dialog-actions"><button className="secondary" onClick={() => setStep(0)}>{t('tc.back')}</button><button className="primary" disabled={!signed || palm !== 'done'} onClick={() => setStep(2)}>{t('tc.completeSignIn')}</button></div>
       </section>}
       {step === 2 && <section>
         <p>{t('tc.rulesLead')}</p>

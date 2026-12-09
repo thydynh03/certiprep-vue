@@ -4,6 +4,7 @@ test('skip system test, local camera, text highlights, zoom, and movable chat', 
   await page.goto('/exam-details');
   await page.getByRole('button', { name: 'run the system test', exact: true }).click();
   await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip check-in (practice)', exact: true }).click();
   const begin = page.getByRole('button', { name: 'Accept and Begin Exam' });
   await expect(begin).toBeDisabled();
   await page.getByLabel('I have read and accept').check();
@@ -71,6 +72,24 @@ test('skip system test, local camera, text highlights, zoom, and movable chat', 
     const box = (await chat.boundingBox())!;
     return box.x + box.width;
   }).toBeLessThanOrEqual(390);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/exam$/);
+  await expectExamQuestion(page, 1);
+  await page.getByRole('button', { name: 'Calculator', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Calculator' })).toBeVisible();
+  const lcd = page.getByRole('dialog', { name: 'Calculator' }).locator('output');
+  await expect(lcd).toHaveCSS('color', 'rgb(20, 39, 53)');
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(lcd).toHaveCSS('color', 'rgb(20, 39, 53)');
+  await expect(lcd).toHaveCSS('background-color', 'rgb(219, 228, 200)');
+
+  await expect(chat).toBeHidden();
+  await page.getByRole('button', { name: 'Whiteboard', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Calculator' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Whiteboard' })).toBeVisible();
+  await page.getByRole('button', { name: /close whiteboard/i }).click();
+  await expect(chat).toBeVisible();
 
   await page.getByRole('button', { name: 'End Exam', exact: true }).click();
   await page.getByRole('button', { name: 'Continue to Submit' }).click();

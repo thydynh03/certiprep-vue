@@ -1,5 +1,11 @@
 # Progress
 
+## Browser navigation and exam tools
+
+- Added routes for authentication, course sets, workspace screens, score reports, and admin sections. Browser Back/Forward restores views, and in-progress exams remain active during attempts to navigate away.
+- Docked chat so it leaves check-in and exam actions reachable, kept the camera preview compact, and limited tools to one open panel. Improved contrast in check-in and exam tools.
+- Removed duplicate workspace display controls and made skipping the embedded system test advance to the next check-in step.
+
 ## Candidate account management
 
 - Added self-service display name and password changes. A successful password change preserves the current session and revokes other sessions atomically.

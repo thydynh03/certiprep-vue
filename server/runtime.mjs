@@ -389,7 +389,7 @@ export async function createRuntime(options = {}) {
         json(res, 200, { status: 'ok' });
         return;
       }
-      const spa = pathname === '/' || /^\/(profile|history|exam-details|admin-cert)\/?$/.test(pathname) || /^\/m\/[a-zA-Z0-9-]{16,80}\/?$/.test(pathname);
+      const spa = pathname === '/' || /^\/(login|register|courses\/[A-Z0-9-]{1,24}|profile|history|exam-details|checkin|test-center|system-test|exam(?:\/(?:agreement|tutorial|review|revoked))?|report\/[a-zA-Z0-9-]{1,80}|admin-cert(?:\/(?:exams|users|activity|audit))?)\/?$/.test(pathname) || /^\/m\/[a-zA-Z0-9-]{16,80}\/?$/.test(pathname);
       const key = spa ? '/index.html' : decodeURIComponent(pathname);
       const file = resolve(dist, `.${key}`);
       if (!file.startsWith(`${dist}${sep}`) || !types[extname(file)]) { res.writeHead(404).end(); return; }

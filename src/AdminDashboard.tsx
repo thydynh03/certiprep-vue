@@ -251,10 +251,18 @@ function Filters({ section, value, edgeConsole, onApply }: { section: ListSectio
   </form>;
 }
 
+const adminRoutes: Record<Section, string> = {
+  Overview: '/admin-cert', Exams: '/admin-cert/exams', Users: '/admin-cert/users',
+  Activity: '/admin-cert/activity', 'Audit log': '/admin-cert/audit',
+};
+function sectionFromPath(): Section {
+  const path = location.pathname.replace(/\/$/, '');
+  return (Object.keys(adminRoutes) as Section[]).find(section => adminRoutes[section] === path) ?? 'Overview';
+}
 export default function AdminDashboard({ onDashboard }: { onDashboard: () => void }) {
   const { t } = useI18n();
   const heading = useRef<HTMLHeadingElement>(null);
-  const [section, setSection] = useState<Section>('Overview');
+  const [section, setSection] = useState<Section>(sectionFromPath);
   const [edgeConsole, setEdgeConsole] = useState(false);
   const [filtersBySection, setFiltersBySection] = useState<Partial<Record<ListSection, ListFilters>>>({});
   const [pages, setPages] = useState(['']);
@@ -296,10 +304,24 @@ export default function AdminDashboard({ onDashboard }: { onDashboard: () => voi
     return () => controller.abort();
   }, [path, requestKey]);
 
+  useEffect(() => {
+    function sync() {
+      setSection(sectionFromPath());
+      setPages(['']);
+      setNotice('');
+      setAccount(undefined);
+      setAttempt(undefined);
+      setEventDetail(undefined);
+    }
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+
   function switchSection(next: Section) {
     if (next === section) return;
     setPages(['']);
     setNotice('');
+    history.pushState(null, '', adminRoutes[next]);
     setSection(next);
   }
 

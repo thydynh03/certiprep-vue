@@ -5,6 +5,18 @@ import { useI18n } from './i18n';
 function Calculator({ close }: { close: () => void }) {
   const { t } = useI18n();
   const [position, setPosition] = useState({ x: 30, y: 120 });
+  const windowRef = useRef<HTMLElement>(null);
+  function fit(x: number, y: number) {
+    const element = windowRef.current;
+    return { x: Math.max(0, Math.min(x, innerWidth - (element?.offsetWidth ?? 270))),
+      y: Math.max(0, Math.min(y, innerHeight - (element?.offsetHeight ?? 120))) };
+  }
+  useEffect(() => {
+    const resize = () => setPosition(previous => fit(previous.x, previous.y));
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
   const drag = useRef<{x:number;y:number} | null>(null);
   const [display, setDisplay] = useState('0');
   const [stored, setStored] = useState<number | null>(null);
@@ -30,7 +42,7 @@ function Calculator({ close }: { close: () => void }) {
       setStored(key === '=' ? null : result); setOperator(key === '=' ? '' : key); setReplace(true);
     }
   };
-  return <section role="dialog" aria-label={t('tools.calculator')} className="calculator tool-window" style={{left:position.x,top:position.y}} onKeyDown={e => { const k = ({Enter:'=',Escape:'C','*':'×','/':'÷','-':'−'} as Record<string,string>)[e.key] ?? e.key; if ('0123456789.+−×÷='.includes(k) || k === 'C') {e.preventDefault(); press(k);} }}><header tabIndex={0} aria-label={t('tools.moveCalcAria')} onKeyDown={e => {if(e.key.startsWith('Arrow')) { e.preventDefault(); setPosition(p => ({x:Math.max(0,p.x+(e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0)),y:Math.max(0,p.y+(e.key==='ArrowDown'?10:e.key==='ArrowUp'?-10:0))}));}}} onPointerDown={e => {if ((e.target as HTMLElement).closest('button')) return; drag.current={x:e.clientX-position.x,y:e.clientY-position.y};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e => {if(drag.current) setPosition({x:Math.max(0,Math.min(innerWidth-270,e.clientX-drag.current.x)),y:Math.max(0,Math.min(innerHeight-80,e.clientY-drag.current.y))});}} onPointerUp={() => {drag.current=null;}}><strong>{t('tools.calculator')}</strong><button onClick={close} aria-label={t('tools.closeCalcAria')}>×</button></header><p>{t('tools.standard')}</p><output aria-label={t('tools.calcDisplayAria')}>{display}</output><small>{memory ? 'M' : ' '}</small><div className="calculator-keys">{['MC','MR','M−','M+','√','%','CE','C','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','±','+','='].map(k => <button key={k} onClick={() => press(k)}>{k}</button>)}</div></section>;
+  return <section ref={windowRef} role="dialog" aria-label={t('tools.calculator')} className="calculator tool-window" style={{left:position.x,top:position.y}} onKeyDown={e => { const k = ({Enter:'=',Escape:'C','*':'×','/':'÷','-':'−'} as Record<string,string>)[e.key] ?? e.key; if ('0123456789.+−×÷='.includes(k) || k === 'C') {e.preventDefault(); press(k);} }}><header tabIndex={0} aria-label={t('tools.moveCalcAria')} onKeyDown={e => {if(e.key.startsWith('Arrow')) { e.preventDefault(); setPosition(p => fit(p.x+(e.key==='ArrowRight'?10:e.key==='ArrowLeft'?-10:0),p.y+(e.key==='ArrowDown'?10:e.key==='ArrowUp'?-10:0)));}}} onPointerDown={e => {if ((e.target as HTMLElement).closest('button')) return; drag.current={x:e.clientX-position.x,y:e.clientY-position.y};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e => {if(drag.current) setPosition(fit(e.clientX-drag.current.x,e.clientY-drag.current.y));}} onPointerUp={() => {drag.current=null;}}><strong>{t('tools.calculator')}</strong><button onClick={close} aria-label={t('tools.closeCalcAria')}>×</button></header><p>{t('tools.standard')}</p><output aria-label={t('tools.calcDisplayAria')}>{display}</output><small>{memory ? 'M' : ' '}</small><div className="calculator-keys">{['MC','MR','M−','M+','√','%','CE','C','7','8','9','÷','4','5','6','×','1','2','3','−','0','.','±','+','='].map(k => <button key={k} onClick={() => press(k)}>{k}</button>)}</div></section>;
 }
 function Whiteboard({ attemptId, close }: { attemptId: string; close: () => void }) {
   const { t } = useI18n();
@@ -55,6 +67,12 @@ function Noteboard({ attemptId, close }: { attemptId: string; close: () => void 
 }
 export default function ExamTools({ attemptId, noteboard = false }: { attemptId: string; noteboard?: boolean }) {
   const { t } = useI18n();
-  const [calculator,setCalculator]=useState(false);const [whiteboard,setWhiteboard]=useState(false);
-  return <div className="exam-tools"><button onClick={()=>setCalculator(!calculator)}>{t('tools.calculator')}</button><button onClick={()=>setWhiteboard(!whiteboard)}>{noteboard ? t('tools.noteboard') : t('tools.whiteboard')}</button>{calculator&&<Calculator close={()=>setCalculator(false)}/ >}{whiteboard&&(noteboard ? <Noteboard attemptId={attemptId} close={()=>setWhiteboard(false)}/> : <Whiteboard attemptId={attemptId} close={()=>setWhiteboard(false)}/>)}</div>;
+  const [tool, setTool] = useState<'calculator' | 'board' | null>(null);
+  const close = () => setTool(null);
+  return <div className="exam-tools">
+    <button aria-expanded={tool === 'calculator'} onClick={() => setTool(tool === 'calculator' ? null : 'calculator')}>{t('tools.calculator')}</button>
+    <button aria-expanded={tool === 'board'} onClick={() => setTool(tool === 'board' ? null : 'board')}>{noteboard ? t('tools.noteboard') : t('tools.whiteboard')}</button>
+    {tool === 'calculator' && <Calculator close={close} />}
+    {tool === 'board' && (noteboard ? <Noteboard attemptId={attemptId} close={close} /> : <Whiteboard attemptId={attemptId} close={close} />)}
+  </div>;
 }
