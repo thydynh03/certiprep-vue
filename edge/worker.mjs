@@ -12,7 +12,13 @@ import { turnstileSiteKey, verifyTurnstile } from './turnstile.mjs';
 export { CheckIn } from './checkin.mjs';
 export { Operations } from './operations.mjs';
 
-const defaultHeaders = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
+const defaultHeaders = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
 const reportId = /^[a-f0-9-]{36}$/;
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
