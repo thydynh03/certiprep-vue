@@ -135,7 +135,12 @@
 
 .account-session-bar span { overflow-wrap: anywhere; }
 .account-session-bar button { min-height: 36px; text-decoration: underline; white-space: nowrap; }
-.account-workspace .exam-shell { height: calc(100dvh - 42px); }
+.account-workspace:has(> .exam-shell) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.account-workspace > .exam-shell { flex: 1; height: auto; }
 .practice-lock {
   width: min(32rem, calc(100vw - 2rem));
   margin: auto;

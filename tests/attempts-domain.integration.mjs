@@ -24,6 +24,18 @@ async function fixtures({ database = ':memory:', now = Date.now } = {}) {
   }
 }
 
+test('practice attempts reveal feedback only after answering', async t => {
+  const { accounts, candidate, attempts } = await fixtures();
+  t.after(() => accounts.close());
+  const snapshot = attempts.start(candidate, { ...exam, mode: 'practice' });
+  const { id, answer, explanation } = demo[0];
+  assert.deepEqual(snapshot.revealed, {});
+  const updated = attempts.act(candidate.id, snapshot.id, {
+    revision: snapshot.revision, type: 'answer', questionId: id, choices: answer,
+  });
+  assert.deepEqual(updated.revealed, { [id]: { answer, explanation } });
+});
+
 test('keeps answers private before submission and validates choices for each supported format', async t => {
   const { accounts, candidate, other, attempts } = await fixtures();
   t.after(() => accounts.close());

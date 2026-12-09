@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { caseStudies, examConfigs } from '../src/data/exams/index.ts';
-import { createAttempt, percentCorrect, presentQuestion, scoreAttempt, validAnswers } from '../src/exam.ts';
+import { createAttempt, isComplete, percentCorrect, presentQuestion, scoreAttempt, validAnswers } from '../src/exam.ts';
 import { HISTORY_CAP, isEntry } from '../src/history.ts';
 import { incidentMessages } from '../src/proctor-rules.ts';
 

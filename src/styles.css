@@ -237,7 +237,7 @@
   color: #e2e8f0;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 360px; }
+body { margin: 0; }
 button, input { font: inherit; }
 button, summary { cursor: pointer; }
 button { transition: background-color .12s; }
@@ -502,9 +502,9 @@ input:disabled { opacity: .5; }
 .calculator {width:270px;padding-bottom:12px;}
 .calculator header {cursor:move;}
 .calculator>p,.calculator>small {margin:8px 15px;display:block;}
-.calculator output {display:block;background:#dbe4c8;border:2px inset #a1ad9b;margin:8px 15px;padding:12px 8px;text-align:right;font:24px monospace;overflow:hidden;}
+.calculator output {display:block;background:#dbe4c8;color:#142735;border:2px inset #a1ad9b;margin:8px 15px;padding:12px 8px;text-align:right;font:24px monospace;overflow:hidden;}
 .calculator-keys {display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 15px;}
-.exam-bottom .calculator-keys button {display:block;background:#fff;color:#142735;border:1px solid #8b9ba7;padding:8px;}
+.calculator .calculator-keys button {display:block;background:#fff;color:#142735;border:1px solid #8b9ba7;padding:8px;}
 .calculator-keys button:last-child {grid-column:span 4;}
 .whiteboard {left:5vw;top:12vh;width:90vw;max-width:940px;}
 .whiteboard-tools {display:flex;gap:10px;padding:10px;}
@@ -514,7 +514,7 @@ input:disabled { opacity: .5; }
 .review-question:disabled {opacity:.65;cursor:not-allowed;}
 @media(max-width:600px){.exam-picker{align-items:start;flex-direction:column}.exam-picker select{width:100%}.move-controls label{width:100%}}
 .calculator {background:#086d98;color:white;}
-.exam-bottom .calculator-keys button:nth-child(-n+8),.exam-bottom .calculator-keys button:nth-child(4n),.exam-bottom .calculator-keys button:last-child {background:#a72e42;color:white;border-color:#681c2a;}
+.calculator .calculator-keys button:nth-child(-n+8),.calculator .calculator-keys button:nth-child(4n),.calculator .calculator-keys button:last-child {background:#a72e42;color:white;border-color:#681c2a;}
 
 /* M9: test center, history, noteboard */
 .tc-main { max-width: 900px; }
