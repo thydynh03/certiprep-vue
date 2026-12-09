@@ -14,9 +14,24 @@ export class AccountRequestError extends Error {
   }
 }
 
+const DEVICE_KEY = 'certiprep.device-id';
+
+function getDeviceId(): string {
+  try {
+    const existing = localStorage.getItem(DEVICE_KEY);
+    if (existing && /^[a-f0-9-]{36}$/i.test(existing)) return existing;
+    const created = crypto.randomUUID();
+    localStorage.setItem(DEVICE_KEY, created);
+    return created;
+  } catch {
+    return '';
+  }
+}
+
 export async function accountRequest<T>(path: string, options: { body?: object; signal?: AbortSignal } = {}): Promise<T> {
   const hex = (size: number) => Array.from(crypto.getRandomValues(new Uint8Array(size)), byte => byte.toString(16).padStart(2, '0')).join('');
   const traceparent = `00-${hex(16)}-${hex(8)}-01`;
+  const deviceId = getDeviceId();
   const start = performance.now();
   const timeoutSignal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(15000) : undefined;
   const signal = options.signal && timeoutSignal && 'any' in AbortSignal
@@ -29,7 +44,11 @@ export async function accountRequest<T>(path: string, options: { body?: object; 
       credentials: 'same-origin',
       cache: 'no-store',
       signal,
-      headers: { traceparent, ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      headers: {
+        traceparent,
+        ...(deviceId ? { 'X-Certiprep-Device': deviceId } : {}),
+        ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
       ...(options.body === undefined ? {} : {
         method: 'POST',
         body: JSON.stringify(options.body),

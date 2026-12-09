@@ -68,6 +68,27 @@ function cookieFor(request, secure) {
   };
 }
 
+const uuidPattern = /^[a-f0-9-]{36}$/i;
+const DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function deviceFor(request, secure) {
+  const name = secure ? '__Host-certiprep-device' : 'certiprep-device';
+  const rawCookie = request.headers.get('Cookie')?.split(';').map(part => part.trim()).find(part => part.startsWith(`${name}=`))?.slice(name.length + 1);
+  const cookieId = rawCookie && uuidPattern.test(rawCookie) ? rawCookie : '';
+  const rawHeader = request.headers.get('X-Certiprep-Device') ?? '';
+  const headerId = uuidPattern.test(rawHeader) ? rawHeader : '';
+  const id = cookieId || headerId || crypto.randomUUID();
+  return {
+    id,
+    cookieId,
+    headerId,
+    needsCookie: !cookieId,
+    setCookie() {
+      return `${name}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${secure ? '; Secure' : ''}`;
+    },
+  };
+}
+
 function traceFrom(request) {
   const parent = /^00-([a-f0-9]{32})-([a-f0-9]{16})-[a-f0-9]{2}$/.exec(request.headers.get('traceparent') ?? '');
   return parent && !/^0+$/.test(parent[1]) && !/^0+$/.test(parent[2]) ? parent[1] : crypto.randomUUID().replaceAll('-', '');
@@ -107,7 +128,9 @@ async function dispatch(request, env, url, traceId, operations) {
     if (method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
     return Response.json({ bytes: await readStream(request, 10 * 1024 * 1024) });
   }
-  const cookie = cookieFor(request, url.protocol === 'https:');
+  const secure = url.protocol === 'https:';
+  const cookie = cookieFor(request, secure);
+  const device = deviceFor(request, secure);
   const accounts = openEdgeAccounts(env.DB, { security: edgeSecurity(operations), ...(isolated && { registrationLimit: 250 }) });
   const administration = openEdgeAdministration(env.DB);
   const attempts = openEdgeAttempts(env.DB);
@@ -127,14 +150,20 @@ async function dispatch(request, env, url, traceId, operations) {
   switch (route) {
     case 'GET /api/auth/session': {
       const siteKey = turnstileSiteKey(env);
-      return Response.json({ user: await userFor(), ...(siteKey && { turnstileSiteKey: siteKey }) });
+      const headers = new Headers();
+      if (device.needsCookie) headers.append('Set-Cookie', device.setCookie());
+      return Response.json({ user: await userFor(), ...(siteKey && { turnstileSiteKey: siteKey }) }, { headers });
     }
     case 'POST /api/auth/register':
     case 'POST /api/auth/login': {
       const registration = pathname.endsWith('/register');
       const input = await readJson(request);
       const address = (isolated && request.headers.get('X-Certiprep-Fixture-Peer')) || request.headers.get('CF-Connecting-IP');
+      const security = edgeSecurity(operations);
       try {
+        if (registration && !isolated) {
+          await security.rateLimit(`register:device:${device.id}`, 3, DAY_WINDOW_MS);
+        }
         await verifyTurnstile(env, {
           token: input.turnstileToken, action: registration ? 'register' : 'login',
           hostname: url.hostname, ip: address && isIP(address) ? address : undefined,
@@ -142,7 +171,10 @@ async function dispatch(request, env, url, traceId, operations) {
         const { user, sessionId } = await accounts[registration ? 'register' : 'login'](
           input, address && isIP(address) ? address : 'unknown', cookie.rawId, request.signal, traceId,
         );
-        return Response.json({ user }, { status: registration ? 201 : 200, headers: { 'Set-Cookie': cookie.set(sessionId, SESSION_TTL_MS / 1000) } });
+        const headers = new Headers();
+        headers.append('Set-Cookie', cookie.set(sessionId, SESSION_TTL_MS / 1000));
+        if (device.needsCookie) headers.append('Set-Cookie', device.setCookie());
+        return Response.json({ user }, { status: registration ? 201 : 200, headers });
       } catch (error) {
         if (!registration && error?.status === 401) {
           try { await audit('auth.sign_in_denied', undefined, undefined, 'denied'); } catch { /* Preserve the authentication response. */ }
@@ -252,10 +284,21 @@ async function dispatch(request, env, url, traceId, operations) {
     }
     case 'POST /api/attempts': {
       const current = await requireUser();
-      if (current.role !== 'admin' && !isolated) {
-        await edgeSecurity(operations).rateLimit(`attempt:start:${current.id}`, 10);
-      }
       const input = await readJson(request);
+      const existing = await attempts.active(current.id, traceId);
+      if (existing) return Response.json(existing, { status: 201 });
+      if (current.role !== 'admin' && !isolated) {
+        const security = edgeSecurity(operations);
+        const address = request.headers.get('CF-Connecting-IP');
+        await security.rateLimit(`attempt:start:${current.id}`, 10);
+        await security.rateLimit(`attempt:daily:device:${device.id}`, 10, DAY_WINDOW_MS);
+        if (device.headerId && device.headerId !== device.id) {
+          await security.rateLimit(`attempt:daily:device:${device.headerId}`, 10, DAY_WINDOW_MS);
+        }
+        if (address && isIP(address)) {
+          await security.rateLimit(`attempt:daily:ip:${address}`, 15, DAY_WINDOW_MS);
+        }
+      }
       return Response.json(await attempts.start(current, input, traceId), { status: 201 });
     }
   }

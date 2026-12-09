@@ -20,7 +20,7 @@ export class Operations extends DurableObject {
     state.storage.sql.exec('CREATE INDEX IF NOT EXISTS rate_limits_expiry ON rate_limits(expires)');
   }
 
-  rateLimit(key, limit) {
+  rateLimit(key, limit, windowMs = rateWindowMs) {
     const sql = this.ctx.storage.sql;
     const now = Date.now();
     const current = sql.exec('SELECT count, expires FROM rate_limits WHERE key = ?', key).toArray()[0];
@@ -30,7 +30,7 @@ export class Operations extends DurableObject {
     } else {
       sql.exec('DELETE FROM rate_limits WHERE expires <= ?', now);
       if (sql.exec('SELECT count(*) AS total FROM rate_limits').one().total >= 10_000) return false;
-      sql.exec('INSERT INTO rate_limits (key, count, expires) VALUES (?, 1, ?)', key, now + rateWindowMs);
+      sql.exec('INSERT INTO rate_limits (key, count, expires) VALUES (?, 1, ?)', key, now + windowMs);
     }
     return true;
   }
@@ -102,9 +102,9 @@ function authError(message, code) {
 
 export function edgeSecurity(operations) {
   return {
-    async rateLimit(key, limit) {
+    async rateLimit(key, limit, windowMs) {
       const digest = createHash('sha256').update(key).digest('hex');
-      if (!await operations.rateLimit(digest, limit)) throw authError('Too many attempts. Try again later.', 'rate_limit');
+      if (!await operations.rateLimit(digest, limit, windowMs)) throw authError('Too many attempts. Try again later.', 'rate_limit');
     },
     async runHash(work, { login = false, signal } = {}) {
       signal?.throwIfAborted();
