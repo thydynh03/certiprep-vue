@@ -18,6 +18,7 @@ const defaultHeaders = {
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Cross-Origin-Resource-Policy': 'same-origin',
+  'X-Robots-Tag': 'noindex, nofollow',
 };
 const reportId = /^[a-f0-9-]{36}$/;
 
@@ -224,8 +225,12 @@ async function dispatch(request, env, url, traceId, operations) {
       return Response.json(result);
     }
     case 'POST /api/attempts': {
+      const current = await requireUser();
+      if (current.role !== 'admin' && !isolated) {
+        await edgeSecurity(operations).rateLimit(`attempt:start:${current.id}`, 10);
+      }
       const input = await readJson(request);
-      return Response.json(await attempts.start(await requireUser(), input, traceId), { status: 201 });
+      return Response.json(await attempts.start(current, input, traceId), { status: 201 });
     }
   }
   const match = /^\/api\/attempts\/([\w-]{1,80})(?:\/(actions|submit))?$/.exec(pathname);
