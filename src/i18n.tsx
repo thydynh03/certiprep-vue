@@ -38,7 +38,7 @@ const en = {
   // Theme & language controls
   'controls.switchToDark': 'Switch to dark mode',
   'controls.switchToLight': 'Switch to light mode',
-  'controls.switchLang': 'Switch language to Vietnamese',
+  'controls.switchLang': 'EN · Switch language to Vietnamese',
   'controls.langLabel': 'EN',
 
   // Network & error pages
@@ -171,6 +171,17 @@ const en = {
   'exam.readAndAccept': 'Read and accept before continuing',
   'exam.completeCount': '{done} of {total} complete',
   'exam.selectYourAnswer': 'Select your answer',
+  'exam.zoomIn': 'Zoom in',
+  'exam.navigation': 'Exam navigation',
+  'exam.zoomOut': 'Zoom out',
+  'exam.zoomReset': 'Reset zoom',
+  'exam.highlight': 'Highlight selection',
+  'exam.clearHighlight': 'Clear highlights',
+  'exam.highlightColor': 'Highlight color',
+  'exam.yellow': 'Yellow',
+  'exam.green': 'Green',
+  'exam.blue': 'Blue',
+  'exam.pink': 'Pink',
   'exam.flagForReview': 'Flag for Review',
   'exam.ndaTitle': 'Non-Disclosure Agreement',
   'exam.ndaSubtitle': 'Practice simulation agreement',
@@ -411,6 +422,11 @@ const en = {
 
   // Chat & Proctor monitor
   'chat.defaultRole': 'Greeter',
+  'chat.proctorRole': 'Proctor',
+  'chat.move': 'Move chat with the mouse or arrow keys',
+  'chat.cameraPreview': 'Local camera preview',
+  'chat.cameraStarting': 'Waiting for camera permission…',
+  'chat.cameraUnavailable': 'Camera unavailable',
   'chat.ariaLabel': '{role} chat',
   'chat.unread': '{count} unread',
   'chat.typing': '{role} is typing…',
@@ -726,6 +742,7 @@ const en = {
   'sys.pendingHint': 'Allow the running checks to finish and confirm the app checklist. Warnings require attention before a result can pass.',
   'sys.saveError': 'The result could not be saved in this browser.',
   'sys.continueCheckin': 'Continue check-in',
+  'sys.skipTest': 'Skip system test',
   'sys.leaveNote': 'Camera and microphone access stops when you leave this page.',
 
   // Turnstile & Admin details
@@ -821,7 +838,7 @@ const vi: Record<I18nKey, string> = {
   // Theme & language controls
   'controls.switchToDark': 'Chuyển sang giao diện tối',
   'controls.switchToLight': 'Chuyển sang giao diện sáng',
-  'controls.switchLang': 'Switch language to English',
+  'controls.switchLang': 'VI · Chuyển ngôn ngữ sang tiếng Anh',
   'controls.langLabel': 'VI',
 
   // Network & error pages
@@ -954,6 +971,17 @@ const vi: Record<I18nKey, string> = {
   'exam.readAndAccept': 'Đọc và đồng ý trước khi tiếp tục',
   'exam.completeCount': 'Đã hoàn thành {done} / {total} câu',
   'exam.selectYourAnswer': 'Chọn đáp án của bạn',
+  'exam.zoomIn': 'Phóng to',
+  'exam.navigation': 'Điều hướng bài thi',
+  'exam.zoomOut': 'Thu nhỏ',
+  'exam.zoomReset': 'Đặt lại mức thu phóng',
+  'exam.highlight': 'Tô sáng đoạn đã chọn',
+  'exam.clearHighlight': 'Xóa phần tô sáng',
+  'exam.highlightColor': 'Màu tô sáng',
+  'exam.yellow': 'Vàng',
+  'exam.green': 'Xanh lá',
+  'exam.blue': 'Xanh dương',
+  'exam.pink': 'Hồng',
   'exam.flagForReview': 'Gắn cờ xem lại',
   'exam.ndaTitle': 'Thỏa thuận bảo mật (NDA)',
   'exam.ndaSubtitle': 'Thỏa thuận mô phỏng luyện thi',
@@ -1194,6 +1222,11 @@ const vi: Record<I18nKey, string> = {
 
   // Chat & Proctor monitor
   'chat.defaultRole': 'Tiếp đón',
+  'chat.proctorRole': 'Giám thị',
+  'chat.move': 'Di chuyển khung chat bằng chuột hoặc phím mũi tên',
+  'chat.cameraPreview': 'Xem trước camera trên thiết bị',
+  'chat.cameraStarting': 'Đang chờ cấp quyền camera…',
+  'chat.cameraUnavailable': 'Camera không khả dụng',
   'chat.ariaLabel': 'Trò chuyện với {role}',
   'chat.unread': '{count} chưa đọc',
   'chat.typing': '{role} đang nhập…',
@@ -1509,6 +1542,7 @@ const vi: Record<I18nKey, string> = {
   'sys.pendingHint': 'Chờ các kiểm tra đang chạy hoàn tất và xác nhận danh sách ứng dụng. Mục cảnh báo cần xử lý trước khi đạt.',
   'sys.saveError': 'Không thể lưu kết quả trên trình duyệt này.',
   'sys.continueCheckin': 'Tiếp tục check-in',
+  'sys.skipTest': 'Bỏ qua kiểm tra hệ thống',
   'sys.leaveNote': 'Quyền camera và micro sẽ tự dừng khi bạn rời trang này.',
 
   // Turnstile & Admin details

@@ -1,5 +1,12 @@
 # Progress
 
+## Exam simulator controls (2026-12-09)
+
+- Added a System Test skip action in the standalone and check-in screens. Both paths still require the exam agreement and configured Turnstile before creating an attempt.
+- Added a local camera preview to the remote simulator chat. The preview shares the monitoring stream when monitoring is enabled, and the camera tracks stop when the candidate leaves the exam.
+- Added four highlight colors, per-question highlights within the open tab, content zoom with keyboard and toolbar controls, and a movable chat panel. Exam navigation sits on the lower right. Reaching the final question unlocks Review.
+- Production build passed. Vitest passed 152 tests. Playwright passed 27 selected tests against local Cloudflare bindings, including the complete 65-question flow, fake-camera playback and cleanup, narrow layouts, and accessibility checks.
+
 ## 2026-12-07
 - Tạo dự án, viết `docs/PLAN.md`.
 - Thu thập tài liệu tham chiếu: 5 PDF chính thức/hướng dẫn, 57 ảnh trang PDF có screenshot, text trích ở `docs/reference/pdf/_text.txt`.

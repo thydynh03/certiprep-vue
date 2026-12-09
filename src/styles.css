@@ -360,6 +360,17 @@ strong { font-weight: 600; }
 .exam-progress strong { min-width: 66px; font-variant-numeric: tabular-nums; }
 .time-low { color: #fff0ab; }
 .exam-toolbar { min-height: 39px; padding: 0 20px; background: #d4e5f5; color: #234f6b; border-bottom: 1px solid #9bbbd5; font-size: 13px; }
+.exam-toolbar, .exam-view-controls, .highlight-tools { flex-wrap: wrap; gap: 6px; }
+.exam-view-controls, .highlight-tools, .exam-zoom, .exam-navigation { display: flex; align-items: center; }
+.exam-view-controls { margin-inline-start: auto; padding-block: 4px; justify-content: flex-end; }
+.highlight-tools select, .exam-tool-button { border: 1px solid currentColor; border-radius: 4px; padding: 3px 7px; }
+.exam-zoom { gap: 3px; }
+.exam-navigation { margin-inline-start: auto; gap: 4px; }
+.exam-content mark[data-highlight-color] { color: #18232a; }
+.exam-content mark[data-highlight-color="yellow"] { background: #ffe68d; }
+.exam-content mark[data-highlight-color="green"] { background: #bdf1b0; }
+.exam-content mark[data-highlight-color="blue"] { background: #bce8ff; }
+.exam-content mark[data-highlight-color="pink"] { background: #ffd0e7; }
 .flag-button { display: flex; align-items: center; gap: 8px; padding: 7px 9px; }
 .flag-button:hover, .flag-button[aria-pressed=true] { background: #b0cde5; }
 .exam-content { padding: 30px 36px 60px; min-height: 0; overflow-y: auto; }

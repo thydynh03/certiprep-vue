@@ -9,7 +9,7 @@ import type { Incident, Observation, RuleState } from './proctor-rules';
 declare global { interface Window { __proctorObserve?: (observation: Observation) => void; __proctorFakeDetector?: boolean } }
 export function requestExamFullscreen() { try { void document.documentElement.requestFullscreen?.().catch(() => {}); } catch { /* Button remains available. */ } }
 
-export default function ProctorMonitor({ onIncident }: { onIncident: (incident: Incident) => void }) {
+export default function ProctorMonitor({ onIncident, onCameraStream }: { onIncident: (incident: Incident) => void; onCameraStream: (stream: MediaStream | null) => void }) {
   const { t } = useI18n();
   const callback = useRef(onIncident); callback.current = onIncident;
   const video = useRef<HTMLVideoElement>(null);
@@ -26,10 +26,12 @@ export default function ProctorMonitor({ onIncident }: { onIncident: (incident: 
     const acceptStream = (stream: MediaStream) => { if (stopped) { stream.getTracks().forEach(t => t.stop()); return false; } streams.push(stream); return true; };
     const fake = import.meta.env.DEV && window.__proctorFakeDetector;
     if (fake) setFace('monitor.faceSimulated');
-    if (!fake) void (async () => {
+    void (async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
         if (!acceptStream(stream)) return;
+        onCameraStream(stream);
+        if (fake) return;
         preview.srcObject = stream; await preview.play();
         if (stopped) return;
         const loaded = await createFaceDetector();
@@ -71,6 +73,7 @@ export default function ProctorMonitor({ onIncident }: { onIncident: (incident: 
     size();
     return () => {
       stopped = true; clearInterval(timer); detector?.close(); streams.forEach(s => s.getTracks().forEach(t => t.stop()));
+      onCameraStream(null);
       preview.srcObject = null; void context?.close().catch(() => {});
       if (import.meta.env.DEV && window.__proctorObserve === emit) delete window.__proctorObserve;
       document.removeEventListener('visibilitychange', focus); window.removeEventListener('blur', focus); window.removeEventListener('focus', focus);
@@ -79,7 +82,7 @@ export default function ProctorMonitor({ onIncident }: { onIncident: (incident: 
       document.removeEventListener('keydown', key); document.removeEventListener('keyup', key);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     };
-  }, []);
+  }, [onCameraStream]);
   return <div className="monitor-status"><span role="status">{t('monitor.active')}</span><small>{t(face)} · {t(audio)}</small>
     {!fullscreen && <button onClick={requestExamFullscreen}>{t('monitor.enterFullscreen')}</button>}
     <button aria-pressed={selfView} onClick={() => setSelfView(v => !v)}>{selfView ? t('monitor.hideSelfView') : t('monitor.showSelfView')}</button>

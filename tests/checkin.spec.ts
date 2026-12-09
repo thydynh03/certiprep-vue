@@ -38,6 +38,13 @@ async function toCamera(page: Page) {
   await page.screenshot({ path: 'test-results/checkin-method.png', fullPage: true });
   await page.getByRole('button', { name: 'Use webcam', exact: true }).click();
 }
+
+test('skipping the embedded system test reaches the exam agreement', async ({ page }) => {
+  await begin(page);
+  await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Non-Disclosure Agreement' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Accept and Begin Exam' })).toBeDisabled();
+});
 async function capture(page: Page, retake = false) {
   await page.getByRole('button', { name: 'Capture', exact: true }).click();
   await stopped(page);

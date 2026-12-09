@@ -35,10 +35,14 @@ test('advanced demo, keyboard move, tools, case lock and score report',async({pa
     }else if(q.type==='hotspot'){
       for(const a of q.answer){const [key,value]=a.split(':');const row=q.rows!.find(r=>r.key===key)!;if(q.variant==='dropdown')await page.getByLabel(row.text,{exact:true}).selectOption(value);else await chooseAnswer(page.getByRole('group',{name:row.text,exact:true}).getByRole('radio',{name:value==='yes'?'Yes':'No',exact:true}));}
     }else{for(const key of q.answer)await chooseAnswer(page.locator(`input[value="${key}"]`));}
-    if(i===6){await page.getByRole('tab',{name:'Requirements',exact:true}).click();await expect(page.getByRole('tabpanel')).toContainText('Keep blob data private');await page.getByRole('button',{name:'Review',exact:true}).click();await expect(page.getByRole('dialog',{name:'Leave case study?'})).toBeVisible();await page.getByRole('button',{name:'Stay in case study'}).click();await page.screenshot({path:'test-results/advanced-case.png',fullPage:true});}
+    if(i===6){await page.getByRole('tab',{name:'Requirements',exact:true}).click();await expect(page.getByRole('tabpanel')).toContainText('Keep blob data private');await expect(page.getByRole('button',{name:'Review',exact:true})).toHaveCount(0);await page.screenshot({path:'test-results/advanced-case.png',fullPage:true});}
     if(i===4){await page.reload();await expectExamQuestion(page,5);}
-    await page.getByRole('button',{name:'Next',exact:true}).click();
+    const next = page.getByRole('button', { name: i === questions.length - 1 ? 'Review' : 'Next', exact: true });
+    await next.click();
     if (i === 8) {
+      await expect(page.getByRole('dialog', { name: 'Leave case study?' })).toBeVisible();
+      await page.getByRole('button', { name: 'Stay in case study' }).click();
+      await next.click();
       await page.getByRole('button', { name: 'Leave section', exact: true }).click();
       await expectExamQuestion(page, 10);
       await page.reload();

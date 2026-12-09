@@ -37,7 +37,7 @@ test('dashboard → NDA → all 65 questions → review → double confirmation 
       await expect(page.getByRole('button', { name: 'Flag for Review' })).toHaveAttribute('aria-pressed', 'true');
       for (const key of question.answer) await expect(page.locator(`input[value="${key}"]`)).toBeChecked();
     }
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByRole('button', { name: i === ids.length - 1 ? 'Review' : 'Next', exact: true }).click();
   }
   await expect(page.getByRole('heading', { name: 'Exam Review' })).toBeVisible();
   await expect(page.getByText('0 incomplete · 1 flagged')).toBeVisible();
@@ -80,6 +80,11 @@ test('multi-select limit, partial answers, incorrect report and server-owned dea
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expectExamQuestion(page, 2);
   await chooseAnswer(page.locator(`input[value="${multi.answer[0]}"]`));
+  await expect(page.getByRole('button', { name: 'Review', exact: true })).toHaveCount(0);
+  for (let question = 2; question < demo.length; question++) {
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    if (question === 9) await page.getByRole('button', { name: 'Leave section', exact: true }).click();
+  }
   await page.getByRole('button', { name: 'Review', exact: true }).click();
   await expect(page.getByText('10 incomplete · 0 flagged')).toBeVisible();
   await page.getByRole('button', { name: 'Question 2 Incomplete', exact: true }).click();

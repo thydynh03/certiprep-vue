@@ -3,6 +3,8 @@ import { PRACTICE_VIEW_KEY, usePracticeStorage } from './account-storage';
 import ProctorMonitor, { requestExamFullscreen } from './ProctorMonitor';
 import type { Incident } from './proctor-rules';
 import AdvancedQuestion from './AdvancedQuestion';
+import { HighlightContext, HighlightTools } from './exam-highlights';
+import type { ContextType } from 'react';
 import ExamTools from './ExamTools';
 import ExamTutorial from './ExamTutorial';
 import CourseCatalog from './CourseCatalog';
@@ -181,6 +183,11 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const [filter, setFilter] = useState<'All' | 'Incomplete' | 'Flagged'>('All');
   const [confirmation, setConfirmation] = useState<0 | 1 | 2>(0);
   const [practice, setPractice] = useState(() => readSettings(local));
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const [zoom, setZoom] = useState(100);
+  const [reviewUnlocked, setReviewUnlocked] = useState<string>();
+  const [highlights, setHighlights] = useState<Record<string, ContextType<typeof HighlightContext>>>({});
+  const questionRoot = useRef<HTMLElement>(null);
   const checkinMs = useRef<number | undefined>(undefined);
   const checkinStart = useRef<number | undefined>(undefined);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -314,6 +321,29 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   }, [active, seconds, busy]);
 
   const takingExam = screen === 'exam' || screen === 'review';
+  const next = questions.findIndex((item, index) => index > (attempt?.current ?? 0) && !locked(item));
+  const highlightKey = snapshot && question ? `${snapshot.id}:${question.id}` : '';
+  const questionHighlights = highlights[highlightKey] ?? [];
+  function adjustZoom(delta: number) {
+    setZoom(value => delta === 0 ? 100 : Math.min(160, Math.max(80, value + delta)));
+  }
+  useEffect(() => {
+    if (!takingExam) return;
+    function keydown(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input:not([type="radio"]):not([type="checkbox"]), textarea, select'))) return;
+      const controls: Record<string, number> = { '+': 10, '=': 10, '-': -10, '_': -10, '0': 0 };
+      const delta = controls[event.key];
+      if (delta === undefined) return;
+      event.preventDefault();
+      adjustZoom(delta);
+    }
+    window.addEventListener('keydown', keydown);
+    return () => window.removeEventListener('keydown', keydown);
+  }, [takingExam]);
+  useEffect(() => {
+    if (snapshot?.status === 'active' && (screen === 'review' || (screen === 'exam' && next < 0))) setReviewUnlocked(snapshot.id);
+  }, [snapshot?.id, snapshot?.status, screen, next]);
   useEffect(() => {
     const interval = warningInterval(practice.frequency);
     if (!interval || atCenter || !takingExam || !active) return;
@@ -348,11 +378,16 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     action({ type: 'navigate', current: index, review, leaveCase: confirmed }, review ? 'review' : 'exam');
   }
 
+  function openReview() {
+    setFilter('All');
+    go(undefined, true);
+  }
+
   function finish() {
     run(current => current ? submitAttempt(current.id, current.revision) : Promise.resolve(null), 'report');
   }
 
-  function beginCheckin() {
+  function beginCheckin(skip = false) {
     const settings = readSettings(local);
     setPractice(settings);
     if (snapshot?.status === 'active') {
@@ -365,6 +400,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     setTurnstileReset(n => n + 1);
     checkinStart.current = Date.now();
     checkinMs.current = undefined;
+    if (skip) { navigate('nda'); return; }
     if (delivery === 'center') { navigate('testcenter'); return; }
     try { session.removeItem(CHECKIN_KEY); } catch { /* Check-in reports storage errors. */ }
     navigate('checkin');
@@ -373,6 +409,8 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   function beginExam() {
     if (practice.monitor !== 'off' && delivery !== 'center') requestExamFullscreen();
     setFilter('All');
+    setHighlights({});
+    setZoom(100);
     const token = examTurnstileToken;
     setExamTurnstileToken('');
     setTurnstileReset(n => n + 1);
@@ -406,7 +444,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
       </button>
     )}
   </div>;
-  if (screen === 'dashboard') return <>{warning}<Dashboard user={user} config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} mode={active ? (attempt?.mode ?? mode) : mode} onMode={value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={beginCheckin} /></>;
+  if (screen === 'dashboard') return <>{warning}<Dashboard user={user} config={config} banks={bankSizes} onSelect={id => { setSelected(id); try { local.setItem('certiprep.exam', id); } catch { /* Selection remains usable. */ } }} delivery={actualDelivery} onDelivery={value => { setDelivery(value); try { local.setItem('certiprep.delivery', value); } catch { /* Selection remains usable. */ } }} mode={active ? (attempt?.mode ?? mode) : mode} onMode={value => { setMode(value); try { local.setItem('certiprep.mode', value); } catch { /* Selection remains usable. */ } }} onHistory={() => navigate('history')} snapshot={snapshot} bankCount={bankCount} onSystemTest={() => navigate('systemtest')} onReport={() => navigate('report')} onBegin={() => beginCheckin()} /></>;
   if (screen === 'checkin') return <Suspense fallback={screenFallback}><CheckIn onDashboard={() => navigate('dashboard')} onLaunch={() => {
     checkinMs.current = checkinStart.current ? Date.now() - checkinStart.current : undefined;
     try { session.removeItem(CHECKIN_KEY); } catch { /* Closing the account also clears temporary media. */ }
@@ -414,29 +452,39 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   }} /></Suspense>;
   if (screen === 'testcenter') return <Suspense fallback={screenFallback}><TestCenter onDashboard={() => navigate('dashboard')} onLaunch={ms => { checkinMs.current = ms; navigate('nda'); }} /></Suspense>;
   if (screen === 'history') return <>{warning}<Suspense fallback={screenFallback}><HistoryPage onDashboard={() => navigate('dashboard')} onReport={id => run(() => getAttempt(id), 'report')} /></Suspense></>;
-  if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} /></Suspense>;
+  if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={() => beginCheckin(true)} /></Suspense>;
   if (screen === 'revoked') return <main className="revoked"><h1>{t('exam.revokedTitle')}</h1><p>{t('exam.revokedMsg')}</p><button className="primary" onClick={() => navigate('report')}>{t('dash.viewScoreReport')}</button><button className="primary" onClick={returnFromReport}>{t('common.returnToDashboard')}</button></main>;
   if (screen === 'report' && snapshot && snapshot.status !== 'active') return <>{warning}<ScoreReport questions={snapshot.questions} attempt={snapshot.attempt} config={snapshot.config} score={snapshot.score} onDashboard={returnFromReport} /></>;
   if (screen === 'tutorial') return <ExamTutorial onReturn={() => navigate('nda')} />;
 
   let previous = (attempt?.current ?? 0) - 1;
   while (previous >= 0 && locked(questions[previous])) previous--;
-  const next = questions.findIndex((item, index) => index > (attempt?.current ?? 0) && !locked(item));
   const agreement = screen === 'nda';
 
   return <div className="exam-shell min-h-dvh flex flex-col">
     {warning}
-    {!agreement && !atCenter && <><ChatPanel role="Proctor" incoming={warnings ? t('exam.warningPrefix', { count: warnings, msg: latestWarning ?? '' }) : t('exam.proctorDefault')} />{warnings > 0 && <div className="proctor-warning" role="alert">{t('exam.proctorWarning', { count: warnings, msg: latestWarning ?? '' })}</div>}</>}
+    {takingExam && !atCenter && <><ChatPanel role="Proctor" camera={active ? practice.monitor === 'off' ? 'local' : 'monitor' : undefined} cameraStream={cameraStream} incoming={warnings ? t('exam.warningPrefix', { count: warnings, msg: latestWarning ?? '' }) : t('exam.proctorDefault')} />{warnings > 0 && <div className="proctor-warning" role="alert">{t('exam.proctorWarning', { count: warnings, msg: latestWarning ?? '' })}</div>}</>}
     <header className="exam-header flex items-center justify-between gap-4">
-      {!agreement && !atCenter && practice.monitor !== 'off' && active && <ProctorMonitor onIncident={recordIncident} />}
+      {takingExam && !atCenter && practice.monitor !== 'off' && active && <ProctorMonitor onIncident={recordIncident} onCameraStream={setCameraStream} />}
       <div><strong>{config.code}</strong> · {config.title}<span className="candidate-name">{user.displayName}</span></div>
       <div className={`exam-progress ${!agreement && seconds <= 300 ? 'time-low' : ''}`}><span className="flex items-center justify-end gap-2"><Icon name="clock" /> {t('exam.timeRemaining')} <strong role="timer" aria-label={t('exam.timeRemaining')}>{formatTime(agreement ? plan.minutes * 60 : seconds)}</strong></span><span>{screen === 'exam' ? t('exam.questionOf', { current: (attempt?.current ?? 0) + 1, total: questions.length }) : agreement ? t('exam.practiceAgreement') : t('exam.examReview')}</span></div>
     </header>
     <div className="exam-toolbar flex items-center justify-between">
       <span>{agreement ? t('exam.readAndAccept') : screen === 'review' ? t('exam.completeCount', { done: questions.length - incomplete, total: questions.length }) : t('exam.selectYourAnswer')}</span>
-      {screen === 'exam' && question && <button className="flag-button" aria-pressed={attempt?.flagged.includes(question.id)} disabled={busy} onClick={() => action({ type: 'flag', questionId: question.id, flagged: !attempt?.flagged.includes(question.id) })}><Icon name="flag" filled={attempt?.flagged.includes(question.id)} /> {t('exam.flagForReview')}</button>}
+      {takingExam && <div className="exam-view-controls">
+        {screen === 'exam' && question && <>
+          <HighlightTools key={highlightKey} root={questionRoot} ranges={questionHighlights} onChange={ranges => setHighlights(current => ({ ...current, [highlightKey]: ranges }))} />
+          <button className="flag-button" aria-pressed={attempt?.flagged.includes(question.id)} disabled={busy} onClick={() => action({ type: 'flag', questionId: question.id, flagged: !attempt?.flagged.includes(question.id) })}><Icon name="flag" filled={attempt?.flagged.includes(question.id)} /> {t('exam.flagForReview')}</button>
+        </>}
+        <div className="exam-zoom">
+          <button className="exam-tool-button" aria-label={t('exam.zoomOut')} disabled={zoom === 80} onClick={() => adjustZoom(-10)}>−</button>
+          <button className="exam-tool-button" aria-label={`${zoom}% · ${t('exam.zoomReset')}`} onClick={() => adjustZoom(0)}>{zoom}%</button>
+          <button className="exam-tool-button" aria-label={t('exam.zoomIn')} disabled={zoom === 160} onClick={() => adjustZoom(10)}>+</button>
+        </div>
+      </div>}
     </div>
-    <main className="exam-content flex-1">
+    <main className="exam-content flex-1" ref={questionRoot} style={takingExam ? { zoom: zoom / 100 } : undefined}>
+      <HighlightContext.Provider value={questionHighlights}>
       {agreement && <section className="nda-content"><h1 ref={headingRef} tabIndex={-1}>{t('exam.ndaTitle')}</h1><p className="nda-subtitle">{t('exam.ndaSubtitle')}</p><h2>{t('exam.ndaHeading')}</h2><ul><li>{t('exam.ndaBullet1')}</li><li>{t('exam.ndaBullet2')}</li><li>{t('exam.ndaBullet3', { count: plan.count, minutes: plan.minutes })}</li><li>{t('exam.ndaBullet4')}</li></ul><button className="secondary" onClick={() => navigate('tutorial')}>{t('exam.openTutorial')}</button><p>{t('exam.candidateLabel', { name: user.displayName })}</p><label className="accept-label"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />{t('exam.acceptCheckbox')}</label>{turnstileSiteKey && <div className="exam-turnstile"><TurnstileChallenge key={`${turnstileSiteKey}:${turnstileReset}`} action="start_exam" disabled={busy} onToken={token => setExamTurnstileToken(token ?? '')} siteKey={turnstileSiteKey} /></div>}</section>}
       {screen === 'review' && attempt && <section className="review-content"><h1 ref={headingRef} tabIndex={-1}>{t('exam.reviewTitle')}</h1><div className="section-bar">{t('exam.instructions')}</div><p>{t('exam.reviewP1')}</p><p>{t('exam.reviewP2')}</p><div className="review-summary flex flex-wrap justify-between gap-3"><strong>{t('exam.responseSummary')}</strong><span>{t('exam.summaryCounts', { incomplete, flagged })}</span></div><div className="review-filters flex flex-wrap gap-2" aria-label="Filter questions">{(['All', 'Incomplete', 'Flagged'] as const).map(value => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value === 'All' ? t('exam.filterAll') : value === 'Incomplete' ? t('exam.filterIncomplete') : t('exam.filterFlagged')} ({value === 'All' ? questions.length : value === 'Incomplete' ? incomplete : flagged})</button>)}</div><div className="review-grid">{questions.map((item, index) => ({ item, index })).filter(({ item }) => filter === 'All' || (filter === 'Flagged' ? attempt.flagged.includes(item.id) : !isComplete(item, attempt.answers[item.id]))).map(({ item, index }) => {
         const marked = attempt.flagged.includes(item.id);
@@ -452,10 +500,22 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
           {revealed.explanation && <p className="practice-explanation"><strong>{t('exam.explanationLabel')}</strong> {revealed.explanation}</p>}
         </aside>;
       })()}</section>}
+      </HighlightContext.Provider>
     </main>
     <div className="exam-bottom flex items-center justify-between gap-3">
-      {agreement ? <><button onClick={() => navigate('dashboard')}>{t('exam.declineReturn')}</button><button disabled={busy || !accepted || (!!turnstileSiteKey && !examTurnstileToken)} onClick={beginExam}>{t('exam.acceptBegin')} <Icon name="arrow" /></button></> : screen === 'review' ? <><button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endReview')}</button><button disabled={busy || locked(question)} onClick={() => navigate('exam')}>{t('exam.returnToQuestion')} <Icon name="arrow" /></button></> : <><div className="flex gap-2"><button disabled={busy} onClick={() => { setFilter('All'); go(undefined, true); }}><Icon name="grid" /> {t('exam.reviewBtn')}</button><button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endExam')}</button></div><div className="flex gap-2"><button disabled={busy || previous < 0} onClick={() => go(previous)}><span className="reverse"><Icon name="arrow" /></span> {t('common.previous')}</button><button disabled={busy} onClick={() => { if (next >= 0) go(next); else { setFilter('All'); go(undefined, true); } }}>{t('common.next')} <Icon name="arrow" /></button></div></>}
-      {!agreement && snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
+      {agreement ? <><button onClick={() => navigate('dashboard')}>{t('exam.declineReturn')}</button><button disabled={busy || !accepted || (!!turnstileSiteKey && !examTurnstileToken)} onClick={beginExam}>{t('exam.acceptBegin')} <Icon name="arrow" /></button></> : screen === 'review' ? <><button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endReview')}</button><button disabled={busy || locked(question)} onClick={() => navigate('exam')}>{t('exam.returnToQuestion')} <Icon name="arrow" /></button></> : null}
+      {screen === 'review' && snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
+      {!agreement && screen !== 'review' && <>
+        <button disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endExam')}</button>
+        {snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
+        <nav className="exam-navigation" aria-label={t('exam.navigation')}>
+          {next >= 0 && snapshot && reviewUnlocked === snapshot.id && <button disabled={busy} onClick={openReview}><Icon name="grid" /> {t('exam.reviewBtn')}</button>}
+          <button disabled={busy || previous < 0} onClick={() => go(previous)}><span className="reverse"><Icon name="arrow" /></span> {t('common.previous')}</button>
+          {next >= 0
+            ? <button disabled={busy} onClick={() => go(next)}>{t('common.next')} <Icon name="arrow" /></button>
+            : <button disabled={busy} onClick={openReview}><Icon name="grid" /> {t('exam.reviewBtn')}</button>}
+        </nav>
+      </>}
     </div><footer className="exam-disclaimer">{t('app.disclaimer')}</footer>
     {leaveCase && <Modal title={t('exam.leaveCaseTitle')} onClose={() => setLeaveCase(null)}><p>{t('exam.leaveCaseMsg')}</p><div className="dialog-actions"><button className="secondary" autoFocus onClick={() => setLeaveCase(null)}>{t('exam.stayCase')}</button><button className="primary" onClick={() => go(leaveCase.index, leaveCase.review, true)}>{t('exam.leaveSection')}</button></div></Modal>}
     {confirmation > 0 && <Modal key={confirmation} title={confirmation === 1 ? t('exam.endConfirm1Title') : t('exam.endConfirm2Title')} onClose={() => setConfirmation(0)}>{confirmation === 1 ? <><p>{t('exam.endConfirm1P1')}</p><p>{t('exam.endConfirm1P2', { incomplete, flagged })}</p><p>{t('exam.endConfirm1P3')}</p></> : <><p><strong>{t('exam.endConfirm2P1')}</strong></p><p>{t('exam.endConfirm2P2')}</p></>}<div className="dialog-actions"><button className="secondary" disabled={busy} autoFocus onClick={() => setConfirmation(0)}>{t('exam.returnToExam')}</button><button className="primary" disabled={busy} onClick={() => confirmation === 1 ? setConfirmation(2) : finish()}>{confirmation === 1 ? t('exam.continueSubmit') : t('exam.submitExam')}</button></div></Modal>}
