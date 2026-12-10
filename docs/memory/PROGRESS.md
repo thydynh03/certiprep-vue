@@ -1,5 +1,10 @@
 # Progress
 
+## Account mistake review progress
+
+- Candidates can retry each missed question using the same controls as the exam. A correct retry records completion for the owned, graded attempt. Incorrect retries do not alter completion or exam scores.
+- The review page shows the saved count and filters remaining questions across devices.
+- Skipping the system test now requires confirmation and opens the exam agreement directly.
 ## Public certification catalog
 
 - The homepage and certification set lists are available to visitors. Selecting a set or opening a protected practice feature takes visitors to sign-in. After authentication the portal returns them to the requested feature and remembers the selected exam in account-scoped storage.

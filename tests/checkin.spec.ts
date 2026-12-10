@@ -39,12 +39,20 @@ async function toCamera(page: Page) {
   await page.getByRole('button', { name: 'Use webcam', exact: true }).click();
 }
 
-test('skipping the embedded system test continues check-in', async ({ page }) => {
+test('embedded system test requires confirmation before skipping to the agreement', async ({ page }) => {
   await begin(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByRole('group', { name: 'Display preferences' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Close prohibited applications' })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Skip the system test?' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/checkin$/);
+  await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Go to exam' }).click();
+  await expect(page).toHaveURL(/\/exam\/agreement$/);
+  await expect(page.getByRole('button', { name: 'Accept and Begin Exam' })).toBeDisabled();
 });
 async function capture(page: Page, retake = false) {
   await page.getByRole('button', { name: 'Capture', exact: true }).click();

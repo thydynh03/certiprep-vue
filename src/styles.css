@@ -798,3 +798,9 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
 .study-questions summary { cursor: pointer; font-weight: 650; }
 :root[data-theme="dark"] .study-list > li { background: var(--dark-panel); border-color: var(--dark-line); }
 :root[data-theme="dark"] .study-questions summary { color: var(--dark-link); }
+
+.study-review-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }
+.study-retry { min-width: 0; margin-block: 12px; }
+.study-retry > .primary { margin-top: 12px; }
+.reviewed-status { display: inline-block; margin-inline-start: 8px; color: #24633f; font-size: .85rem; }
+:root[data-theme="dark"] .reviewed-status { color: #a1edba; }

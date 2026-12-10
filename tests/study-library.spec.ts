@@ -47,12 +47,31 @@ test('saved exams and mistakes follow the same account to a fresh browser', asyn
     await expect(glossary).toHaveAttribute('href', 'https://swipelate.com/');
     await expect(glossary).toHaveAttribute('target', '_blank');
     const first = second.locator('.study-questions > li').first();
+    await first.locator(':scope > details > summary').click();
+    await first.getByLabel(wrong.text, { exact: false }).check();
+    await first.getByRole('button', { name: 'Check answer' }).click();
+    await expect(first.getByText('Still incorrect. Try again.')).toBeVisible();
+    await expect(second.getByText('0/10 reviewed')).toBeVisible();
+    const correct = original.options.find(option => original.answer.includes(option.key))!;
+    await first.getByLabel(correct.text, { exact: false }).check();
+    await first.getByRole('button', { name: 'Check answer' }).click();
+    await expect(second.getByText('1/10 reviewed')).toBeVisible();
+
     await first.getByText('Show answer and explanation', { exact: true }).click();
     await expect(first.locator('.study-answer p').first()).toContainText(wrong.text);
     await expect(first.getByText('Correct answer:', { exact: false })).toBeVisible();
     await expect.poll(() => second.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
+    await page.goto('/review-mistakes');
+    await expect(page.getByText('1/10 reviewed')).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Show only questions left to review' }).check();
+    await expect(page.locator('.study-questions > li')).toHaveCount(9);
+
     await registerCandidate(another, origin);
+    expect((await another.request.post(origin + '/api/mistake-review', {
+      headers, data: { attemptId: attempt.id, questionId: original.id, answer: original.answer },
+    })).status()).toBe(404);
+
     expect(await (await another.request.get(origin + '/api/saved-exams')).json()).toEqual({ entries: [] });
     expect((await another.request.get(origin + `/api/attempts/${attempt.id}`)).status()).toBe(404);
     const otherPage = await another.newPage();

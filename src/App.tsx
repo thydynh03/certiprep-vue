@@ -517,7 +517,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     run(current => current ? submitAttempt(current.id, current.revision) : Promise.resolve(null), 'report');
   }
 
-  function beginCheckin() {
+  function beginCheckin(skip = false) {
     const settings = readSettings(local);
     setPractice(settings);
     if (snapshot?.status === 'active') {
@@ -530,6 +530,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     setTurnstileReset(n => n + 1);
     checkinStart.current = Date.now();
     checkinMs.current = undefined;
+    if (skip) { navigate('nda'); return; }
     if (delivery === 'center') { navigate('testcenter'); return; }
     try { session.removeItem(CHECKIN_KEY); } catch { /* Check-in reports storage errors. */ }
     navigate('checkin');
@@ -584,7 +585,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   }} /></Suspense>;
   if (screen === 'testcenter') return <Suspense fallback={screenFallback}><TestCenter onDashboard={() => navigate('dashboard')} onLaunch={ms => { checkinMs.current = ms; navigate('nda'); }} /></Suspense>;
   if (screen === 'history') return <>{warning}<Suspense fallback={screenFallback}><HistoryPage onDashboard={() => navigate('dashboard')} onReport={id => run(() => getAttempt(id), 'report')} /></Suspense></>;
-  if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={beginCheckin} /></Suspense>;
+  if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={() => beginCheckin(true)} /></Suspense>;
   if (screen === 'revoked') return <main className="revoked"><h1>{t('exam.revokedTitle')}</h1><p>{t('exam.revokedMsg')}</p><button className="primary" onClick={() => navigate('report')}>{t('dash.viewScoreReport')}</button><button className="primary" onClick={returnFromReport}>{t('common.returnToDashboard')}</button></main>;
   if (screen === 'report' && snapshot && snapshot.status !== 'active') return <>{warning}<ScoreReport questions={snapshot.questions} attempt={snapshot.attempt} config={snapshot.config} score={snapshot.score} onDashboard={returnFromReport} /></>;
   if (screen === 'tutorial') return <div className="workspace-page"><ExamTutorial onReturn={() => navigate('nda')} /><footer className="portal-footer">{t('app.disclaimer')}</footer></div>;
