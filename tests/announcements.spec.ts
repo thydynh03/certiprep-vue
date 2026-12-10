@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test';
 import { expectExamQuestion, openPracticeAgreement, registerCandidate } from './browser-fixtures';
 
 test('a first visit shows the Swipelate recommendation and pins it in system announcements', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   const dialog = page.getByRole('dialog', { name: 'Read English practice questions with more confidence' });
   await expect(dialog).toBeVisible();
   const box = (await dialog.boundingBox())!;
-  expect(Math.abs(box.x + box.width / 2 - 195)).toBeLessThan(1);
-  expect(Math.abs(box.y + box.height / 2 - 422)).toBeLessThan(1);
+  expect(Math.abs(box.x + box.width / 2 - 160)).toBeLessThan(1);
+  expect(Math.abs(box.y + box.height / 2 - 284)).toBeLessThan(1);
   const link = dialog.getByRole('link', { name: 'Explore Swipelate' });
   await expect(link).toHaveAttribute('href', 'https://swipelate.com/');
   await expect(link).toHaveAttribute('target', '_blank');
@@ -20,12 +20,13 @@ test('a first visit shows the Swipelate recommendation and pins it in system ann
   await page.reload();
   await expect(bell).toBeVisible();
   await expect(dialog).toBeHidden();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await bell.click();
   const dropdown = page.getByRole('region', { name: 'System announcements' });
   await expect(dropdown.getByText(/Pinned/)).toBeVisible();
   const dropdownBox = (await dropdown.boundingBox())!;
   expect(dropdownBox.x).toBeGreaterThanOrEqual(0);
-  expect(dropdownBox.x + dropdownBox.width).toBeLessThanOrEqual(390);
+  expect(dropdownBox.x + dropdownBox.width).toBeLessThanOrEqual(320);
   await page.keyboard.press('Escape');
   await expect(dropdown).toBeHidden();
   await bell.click();

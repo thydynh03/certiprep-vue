@@ -17,6 +17,10 @@
 }
 .account-brand .global-controls { margin-left: auto; }
 
+@media (max-width: 360px) {
+  .account-brand { flex-wrap: wrap; gap: 6px; padding-inline: 12px; }
+}
+
 .account-brand-mark {
   display: grid;
   place-items: center;
