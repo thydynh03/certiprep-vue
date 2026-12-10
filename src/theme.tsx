@@ -14,9 +14,9 @@ function getSystemDark(): boolean {
 function readStoredTheme(): ThemeChoice {
   try {
     const val = localStorage.getItem(THEME_KEY);
-    if (val === 'light' || val === 'dark') return val;
+    if (val === 'light' || val === 'dark' || val === 'system') return val;
   } catch { /* Ignore storage errors. */ }
-  return 'system';
+  return 'light';
 }
 
 function applyMetaScheme(choice: ThemeChoice) {
@@ -34,7 +34,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  choice: 'system',
+  choice: 'light',
   resolved: 'light',
   selectTheme: () => {},
   toggleTheme: () => {},
@@ -61,7 +61,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key === THEME_KEY) {
-        setChoice(event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : 'system');
+        setChoice(event.newValue === 'dark' || event.newValue === 'system' ? event.newValue : 'light');
       }
     };
     window.addEventListener('storage', onStorage);
@@ -70,16 +70,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const selectTheme = useCallback((nextChoice: ThemeChoice) => {
     try {
-      if (nextChoice === 'system') localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, nextChoice);
+      localStorage.setItem(THEME_KEY, nextChoice);
     } catch { /* Keep in-memory theme if storage is blocked. */ }
     setChoice(nextChoice);
   }, []);
 
   const toggleTheme = useCallback((event?: MouseEvent<HTMLButtonElement>) => {
-    const target: 'light' | 'dark' = resolved === 'dark' ? 'light' : 'dark';
-    const matchesSystem = (target === 'dark') === getSystemDark();
-    const nextChoice: ThemeChoice = matchesSystem ? 'system' : target;
+    const nextChoice = resolved === 'dark' ? 'light' : 'dark';
 
     const commit = () => {
       flushSync(() => selectTheme(nextChoice));

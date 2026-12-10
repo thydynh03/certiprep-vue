@@ -1,3 +1,4 @@
+import { openSavedExams } from './saved-exams.mjs';
 import { createServer } from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createReadStream } from 'node:fs';
@@ -102,6 +103,7 @@ export async function createApi(options = {}) {
   };
   let pool;
   let accounts;
+  let savedExams;
   try {
     if (postgresUrl) {
       const [{ openPostgresAccounts }, { openPostgresAttempts }, { openPostgresAdministration, createPostgresAdminMetrics }] = await Promise.all([
@@ -119,6 +121,7 @@ export async function createApi(options = {}) {
       attempts = openAttempts(accounts.db, examOptions);
       metrics = createAdminMetrics(accounts.db, accountOptions.now);
     }
+    savedExams = openSavedExams(accounts.db, postgresUrl ? 'postgres' : 'sqlite');
     if (isolatedTests) await accounts.bootstrapAdmin({ email: 'admin-browser@example.test', displayName: 'Browser Admin', password: 'certiprep-browser-admin-fixture' });
   } catch (error) {
     accounts?.close();
@@ -188,6 +191,16 @@ export async function createApi(options = {}) {
           const { user, sessionId } = session;
           setSessionCookie(req, res, publicOrigin, sessionId, maxAge);
           json(res, register ? 201 : 200, { user });
+          break;
+        }
+        case 'GET /api/saved-exams': {
+          const user = await requireUser(req);
+          json(res, 200, { entries: await savedExams.list(user.id) });
+          break;
+        }
+        case 'POST /api/saved-exams': {
+          const user = await requireUser(req);
+          json(res, 200, await savedExams.set(user.id, await readJson(req, 512)));
           break;
         }
         case 'GET /api/profile':
@@ -389,7 +402,7 @@ export async function createRuntime(options = {}) {
         json(res, 200, { status: 'ok' });
         return;
       }
-      const spa = pathname === '/' || /^\/(login|register|courses\/[A-Z0-9-]{1,24}|profile|history|exam-details|checkin|test-center|system-test|exam(?:\/(?:agreement|tutorial|review|revoked))?|report\/[a-zA-Z0-9-]{1,80}|admin-cert(?:\/(?:exams|users|activity|audit))?)\/?$/.test(pathname) || /^\/m\/[a-zA-Z0-9-]{16,80}\/?$/.test(pathname);
+      const spa = pathname === '/' || /^\/(login|register|courses\/[A-Z0-9-]{1,24}|profile|history|saved-exams|review-mistakes|exam-details|checkin|test-center|system-test|exam(?:\/(?:agreement|tutorial|review|revoked))?|report\/[a-zA-Z0-9-]{1,80}|admin-cert(?:\/(?:exams|users|activity|audit))?)\/?$/.test(pathname) || /^\/m\/[a-zA-Z0-9-]{16,80}\/?$/.test(pathname);
       const unknownPage = !spa && !extname(pathname) && req.headers.accept?.includes('text/html');
       const key = spa || unknownPage ? '/index.html' : decodeURIComponent(pathname);
       const file = resolve(dist, `.${key}`);

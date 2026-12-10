@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createPostgresPool } from '../server/postgres-db.mjs';
 
-const schemaFile = new URL('../supabase/migrations/20261208065852_certiprep_private_schema.sql', import.meta.url);
+const schemaFiles = ['20261208065852_certiprep_private_schema.sql', '20261210080000_saved_exams.sql'];
 
 export async function createPostgresFixture(baseUrl, purpose) {
   const base = new URL(baseUrl);
@@ -23,7 +23,9 @@ export async function createPostgresFixture(baseUrl, purpose) {
     await control.query(`CREATE DATABASE "${database}"`);
     created = true;
     const setup = createPostgresPool(destination.href);
-    try { await setup.query(await readFile(schemaFile, 'utf8')); }
+    try {
+      for (const name of schemaFiles) await setup.query(await readFile(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8'));
+    }
     finally { await setup.end(); }
     return { url: destination.href, close };
   } catch (error) {

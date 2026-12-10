@@ -1,3 +1,4 @@
+import { openSavedExams } from '../server/saved-exams.mjs';
 import { isIP } from 'node:net';
 import { SESSION_TTL_MS } from '../server/account-domain.mjs';
 import { apiRoute } from '../server/telemetry.mjs';
@@ -213,6 +214,14 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
         }
         throw error;
       }
+    }
+    case 'GET /api/saved-exams': {
+      const user = await requireUser();
+      return Response.json({ entries: await openSavedExams(env.DB, 'edge').list(user.id) });
+    }
+    case 'POST /api/saved-exams': {
+      const user = await requireUser();
+      return Response.json(await openSavedExams(env.DB, 'edge').set(user.id, await readJson(request, 512)));
     }
     case 'GET /api/profile': {
       const user = await requireUser();

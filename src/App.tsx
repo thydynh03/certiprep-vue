@@ -23,6 +23,7 @@ import { changeAttempt, getActiveAttempt, getAttempt, getExamCatalog, getExamHis
 import type { ExamAction, ExamSnapshot } from './attempt-client';
 import type { Delivery, ExamMode } from './exam';
 import CandidateProfile from './CandidateProfile';
+import { ReviewMistakesPage, SavedExamsPage, useSavedExams } from './StudyLibrary';
 import PracticeSettingsPanel from './PracticeSettings';
 import ChatPanel from './ChatPanel';
 import { readSettings, warningInterval } from './scenarios';
@@ -41,7 +42,7 @@ export function preloadScreens() { void Promise.all([loadCheckIn(), loadSystemTe
 
 
 
-type IconName = 'home' | 'user' | 'flag' | 'clock' | 'arrow' | 'grid' | 'help' | 'chevron' | 'sliders' | 'monitor' | 'chart' | 'document';
+type IconName = 'home' | 'user' | 'flag' | 'clock' | 'arrow' | 'grid' | 'help' | 'chevron' | 'sliders' | 'monitor' | 'chart' | 'document' | 'bookmark' | 'book';
 function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
   const paths: Record<IconName, ReactNode> = {
     home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z" /></>,
@@ -51,6 +52,8 @@ function Icon({ name, filled = false }: { name: IconName; filled?: boolean }) {
     arrow: <><path d="M3 12h18m-7-7 7 7-7 7" /></>,
     grid: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></>,
     help: <><circle cx="12" cy="12" r="9" /><path d="M9 9a3 3 0 1 1 4 3c-1 0-1 1-1 2m0 3h.01" /></>,
+    bookmark: <path d="M6 3h12v18l-6-4-6 4z" />,
+    book: <path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14" />,
     sliders: <><path d="M5 3v4m0 4v10m7-18v10m0 4v4m7-18v4m0 4v10M2 7h6m1 10h6m1-10h6" /></>,
     monitor: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4m-5 0h10" /></>,
     chart: <><path d="M4 3v17h17M8 16v-4m5 4V8m5 8V5" /></>,
@@ -88,10 +91,15 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
     setExpanded(next);
     try { local.setItem('certiprep.sidebar-expanded', String(next)); } catch { /* Navigation remains usable. */ }
   }
-  const [details, setDetails] = useState(() => /^\/exam-details\/?$/.test(location.pathname));
+  const readPage = () => location.pathname.replace(/\/$/, '') || '/';
+  const [page, setPage] = useState(readPage);
+  const details = page === '/exam-details';
+  const savedPage = page === '/saved-exams';
+  const mistakesPage = page === '/review-mistakes';
+  const library = useSavedExams(details || savedPage);
   const detailsHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    function sync() { setDetails(/^\/exam-details\/?$/.test(location.pathname)); }
+    function sync() { setPage(readPage()); }
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
@@ -101,15 +109,16 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
   function openDetails(id: string) {
     if (!active) onSelect(id);
     if (!details) history.pushState(null, '', '/exam-details');
-    setDetails(true);
+    setPage('/exam-details');
   }
   function openCatalog() {
     if (!details) return;
     history.pushState(null, '', '/');
-    setDetails(false);
+    setPage('/');
     window.scrollTo(0, 0);
   }
   const active = snapshot?.status === 'active';
+  const saved = library.entries?.some(entry => entry.examId === config.id) ?? false;
   const [latestResultId, setLatestResultId] = useState<string>();
   useEffect(() => {
     let mounted = true;
@@ -127,9 +136,11 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
         {!details && active && <button type="button" className="sidebar-resume" aria-label={t('dash.resumeExam')} title={t('dash.resumeExam')} onClick={onBegin}><Icon name="arrow" />{expanded && <span>{t('dash.resumeExam')}</span>}</button>}
         <a href="/" onClick={() => {
           try { session.setItem(PRACTICE_VIEW_KEY, 'dashboard'); } catch { /* The catalog remains reachable. */ }
-        }} className={!details ? 'selected' : undefined} aria-current={!details ? 'page' : undefined} aria-label={t('dash.library')} title={t('dash.library')}><Icon name="grid" />{expanded && <span>{t('dash.library')}</span>}</a>
+        }} className={!details && !savedPage && !mistakesPage ? 'selected' : undefined} aria-current={!details && !savedPage && !mistakesPage ? 'page' : undefined} aria-label={t('dash.library')} title={t('dash.library')}><Icon name="grid" />{expanded && <span>{t('dash.library')}</span>}</a>
         <button type="button" className={details ? 'selected' : undefined} aria-current={details ? 'page' : undefined} aria-label={t('dash.examDetails')} title={t('dash.examDetails')} onClick={() => openDetails(config.id)}><Icon name="document" />{expanded && <span>{t('dash.examDetails')}</span>}</button>
         <button type="button" onClick={onSystemTest} aria-label={t('sys.title')} title={t('sys.title')}><Icon name="monitor" />{expanded && <span>{t('sys.title')}</span>}</button>
+        <a href="/saved-exams" className={savedPage ? 'selected' : undefined} aria-current={savedPage ? 'page' : undefined} aria-label={t('study.savedExams')} title={t('study.savedExams')}><Icon name="bookmark" />{expanded && <span>{t('study.savedExams')}</span>}</a>
+        <a href="/review-mistakes" className={mistakesPage ? 'selected' : undefined} aria-current={mistakesPage ? 'page' : undefined} aria-label={t('study.reviewMistakes')} title={t('study.reviewMistakes')}><Icon name="book" />{expanded && <span>{t('study.reviewMistakes')}</span>}</a>
         <button type="button" onClick={onHistory} aria-label={t('dash.history')} title={t('dash.history')}><Icon name="clock" />{expanded && <span>{t('dash.history')}</span>}</button>
         {resultId && !active && <a href={`/report/${encodeURIComponent(resultId)}`} aria-label={t('dash.latestResult')} title={t('dash.latestResult')}><Icon name="document" />{expanded && <span>{t('dash.latestResult')}</span>}</a>}
         <a href="/profile#practice-progress" aria-label={t('dash.practiceProgress')} title={t('dash.practiceProgress')}><Icon name="chart" />{expanded && <span>{t('dash.practiceProgress')}</span>}</a>
@@ -139,12 +150,20 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
       </nav>
       <main className="portal-main flex-1 min-w-0">
         <div className="portal-content">
-          <div hidden={details}>
+          <div hidden={details || savedPage || mistakesPage}>
             <CourseCatalog banks={banks} selected={config.id} active={active} onSelect={openDetails} />
           </div>
+          {savedPage && <SavedExamsPage library={library} onOpen={openDetails} activeExamId={active ? config.id : undefined} />}
+          {mistakesPage && <ReviewMistakesPage />}
           {details && <div className="exam-details-page">
           <button className="text-link" onClick={openCatalog}>{t('common.backToCourses')}</button>
-          <h2 className="course-exam-heading" ref={detailsHeading} tabIndex={-1}>{t('dash.onlineExamDetails')}</h2>
+          <div className="study-heading-actions">
+            <h2 className="course-exam-heading" ref={detailsHeading} tabIndex={-1}>{t('dash.onlineExamDetails')}</h2>
+            <button className="secondary" disabled={!library.entries || library.pending} aria-pressed={saved} onClick={() => void library.setSaved(config.id, !saved)}>
+              {saved ? t('study.removeSaved') : t('study.saveExam')}
+            </button>
+          </div>
+          {library.error && <div role="alert" className="fail">{t('study.saveError')} {!library.entries && <button className="text-link" onClick={library.retry}>{t('common.retry')}</button>}</div>}
           <div className="system-banner">{t('dash.systemBannerBefore')}<button className="text-link" onClick={onSystemTest}>{t('dash.systemBannerLink')}</button>{t('dash.systemBannerAfter')}</div>
           {lastTest && <p className={`dashboard-system-result ${lastTest.passed ? 'pass' : 'fail'}`}>{t('dash.systemTestResult', { status: lastTest.passed ? t('dash.systemPassed') : t('dash.systemFailed') })} <time dateTime={lastTest.date}>{new Date(lastTest.date).toLocaleString()}</time></p>}
           <label className="exam-picker">{t('dash.exam')}<select aria-label="Exam" value={config.id} disabled={!!active} onChange={e => onSelect(e.target.value)}>{examConfigs.map(c => <option key={c.id} value={c.id}>{c.id === 'demo' ? c.title : `${c.code} – ${c.title}`}</option>)}</select></label>

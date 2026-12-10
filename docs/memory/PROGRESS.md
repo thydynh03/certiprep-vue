@@ -1,5 +1,11 @@
 # Progress
 
+## Account study library
+
+- Candidates can save exam configurations from Exam details. The Saved exams list is stored against the account and supports reopening and removing an exam on another device.
+- Review mistakes uses graded attempts belonging to the account and reveals answers and explanations on demand. Active attempts are excluded.
+- Light is the default theme. Dark and System remain explicit, persistent preferences.
+
 ## Candidate navigation shortcuts
 
 - Added direct access to the exam setup, system test, practice progress and preferences. Resume and latest score links appear when there is an attempt to open.

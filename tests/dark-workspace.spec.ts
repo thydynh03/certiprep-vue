@@ -3,6 +3,7 @@ import { test } from './browser-fixtures';
 
 async function darkViewport(page: Page) {
   await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('color-scheme', 'dark'));
   await page.setViewportSize({ width: 320, height: 568 });
 }
 
