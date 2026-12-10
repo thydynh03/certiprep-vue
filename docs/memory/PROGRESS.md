@@ -1,8 +1,12 @@
 # Progress
 
+## Public certification catalog
+
+- The homepage and certification set lists are available to visitors. Selecting a set or opening a protected practice feature takes visitors to sign-in. After authentication the portal returns them to the requested feature and remembers the selected exam in account-scoped storage.
+
 ## Swipelate study announcement
 
-- Added a bilingual Swipelate recommendation that opens once per browser on entry or in the candidate catalog. The header bell opens a system announcements dropdown with the recommendation pinned. Review Mistakes provides a small vocabulary link.
+- Added a bilingual Swipelate preview that fades after the first visit. The header bell opens the system announcements dropdown on demand, and its unread dot clears after opening the pinned recommendation. Review Mistakes provides a small vocabulary link.
 - Restored the catalog's certification updates and request form. Available certification and question counts come from the current catalog.
 
 ## Account study library

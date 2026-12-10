@@ -35,7 +35,7 @@ async function expectFits(page: Page) {
 
 guest('dark auth and error screens have readable copy and a footer', async ({ page }) => {
   await darkViewport(page);
-  for (const path of ['/', '/register', '/missing-practice-page']) {
+  for (const path of ['/login', '/register', '/missing-practice-page']) {
     await page.goto(path);
     await expectReadable(page, '.account-card p');
     await expect(page.getByRole('contentinfo')).toBeVisible();

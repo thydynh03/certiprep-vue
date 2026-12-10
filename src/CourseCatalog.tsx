@@ -165,8 +165,8 @@ const FILTER_TABS: { id: FilterId; label: string; logo?: string }[] = [
   { id: 'pmi', label: 'PMI', logo: '/logos/pmi.svg' },
 ];
 
-export default function CourseCatalog({ banks, selected, active, onSelect }: {
-  banks: Record<string, number>; selected: string; active: boolean; onSelect: (id: string) => void;
+export default function CourseCatalog({ banks, selected, active, guest = false, onSelect }: {
+  banks: Record<string, number>; selected: string; active: boolean; guest?: boolean; onSelect: (id: string) => void;
 }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState<FilterId>('all');
@@ -289,7 +289,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
                   <strong>{set.setLabel}</strong>
                   <span className="course-details">{t('catalog.questions', { count: set.count })} · {t('catalog.min', { count: set.minutes })}</span>
                   <span className="course-link">
-                    {active && isSelected ? t('catalog.viewAttempt') : isSelected ? t('catalog.selectedDetails') : t('catalog.selectSet')} <span aria-hidden="true">→</span>
+                    {guest ? t('catalog.signInToPractice') : active && isSelected ? t('catalog.viewAttempt') : isSelected ? t('catalog.selectedDetails') : t('catalog.selectSet')} <span aria-hidden="true">→</span>
                   </span>
                 </button>
               </li>
@@ -307,7 +307,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
   return <section aria-labelledby="course-catalog-title" className="course-catalog">
     <div className="catalog-header">
       <h1 id="course-catalog-title">{t('catalog.title')}</h1>
-      <CatalogUpdates active={active} available={certGroups.filter(group => group.provider !== 'tutorial').map(({ code, title, sets }) => ({
+      <CatalogUpdates active={active} guest={guest} available={certGroups.filter(group => group.provider !== 'tutorial').map(({ code, title, sets }) => ({
         code, title, sets: sets.length, questions: sets.reduce((sum, set) => sum + set.count, 0),
       }))} />
       <div className="provider-tabs" role="tablist" aria-label="Filter certifications by provider">
@@ -377,7 +377,7 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
               <button
                 type="button"
                 onClick={() => {
-                  if (hasMultiple) openCourse(group.code);
+                  if (guest || hasMultiple) openCourse(group.code);
                   else onSelect(group.sets[0].config.id);
                 }}
                 disabled={active && !isSelected}

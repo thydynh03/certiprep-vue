@@ -26,7 +26,7 @@ const roadmap = [
 type AvailableCertification = { code: string; title: string; sets: number; questions: number };
 const updatesKey = 'catalog-updates-seen';
 
-export default function CatalogUpdates({ available, active }: { available: AvailableCertification[]; active: boolean }) {
+export default function CatalogUpdates({ available, active, guest = false }: { available: AvailableCertification[]; active: boolean; guest?: boolean }) {
   const { t } = useI18n();
   const { local } = usePracticeStorage();
   const revision = JSON.stringify([roadmap, available.map(cert => [cert.code, cert.sets, cert.questions])]);
@@ -113,7 +113,7 @@ export default function CatalogUpdates({ available, active }: { available: Avail
           <ul>{group.entries.map(([code, title]) => <li key={code}><strong>{code}</strong> {title}</li>)}</ul>
         </section>)}
       </details>
-      <form onSubmit={submit} className="catalog-request-form">
+      {guest ? <a className="text-link" href="/login">{t('updates.signInToRequest')}</a> : <form onSubmit={submit} className="catalog-request-form">
         <h3>{t('updates.requestHeading')}</h3>
         <label htmlFor="certification-request">{t('updates.requestNameLabel')}</label>
         <input id="certification-request" list="certification-request-options" value={certification} maxLength={100} required
@@ -127,7 +127,7 @@ export default function CatalogUpdates({ available, active }: { available: Avail
         {error && <p role="alert">{error}</p>}
         {sent && <p role="status">{t('updates.requestSent')}</p>}
         <button type="submit" className="primary" disabled={sending}>{sending ? t('updates.sending') : t('updates.send')}</button>
-      </form>
+      </form>}
     </dialog>
   </>;
 }

@@ -177,6 +177,8 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
   };
 
   switch (route) {
+    case 'GET /api/catalog':
+      return Response.json({ banks: attempts.catalog() });
     case 'GET /api/auth/session': {
       const siteKey = turnstileSiteKey(env);
       const headers = new Headers();

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { HISTORY_KEY } from '../src/history';
 import type { HistoryEntry } from '../src/history';
-import { candidatePassword, chooseAnswer, expect, expectExamQuestion, openPracticeAgreement, readActiveAttempt, registerCandidate, test } from './browser-fixtures';
+import { candidatePassword, chooseAnswer, expect, expectExamQuestion, openPracticeAgreement, readActiveAttempt, registerCandidate, skipStudyNotice, test } from './browser-fixtures';
 
 async function startDemo(page: Page) {
   await page.goto('/exam-details');
@@ -13,8 +13,8 @@ async function startDemo(page: Page) {
 }
 
 async function signIn(page: Page, origin: string, email: string) {
-  await page.goto(origin);
-  await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
+  await skipStudyNotice(page.context());
+  await page.goto(new URL('/login', origin).href);
   await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(candidatePassword);

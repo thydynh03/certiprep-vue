@@ -16,8 +16,11 @@
   letter-spacing: -.035em;
 }
 .account-brand .global-controls { margin-left: auto; }
+.public-catalog-main { width: min(100% - 24px, 90rem); min-width: 0; margin-inline: auto; padding-block: 16px 32px; }
+.public-catalog-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+.public-sign-in { font-size: .875rem; font-weight: 700; letter-spacing: normal; white-space: nowrap; }
 
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .account-brand { flex-wrap: wrap; gap: 6px; padding-inline: 12px; }
 }
 

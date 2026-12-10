@@ -133,7 +133,7 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
   const resultId = latestResultId ?? (snapshot && !active ? snapshot.id : undefined);
   const announcements = document.getElementById('workspace-announcements');
   return <div className="dashboard min-h-dvh flex flex-col">
-    {announcements && createPortal(<Announcements autoOpen={page === '/' && !active} />, announcements)}
+    {announcements && createPortal(<Announcements showIntro={page === '/' && !active} />, announcements)}
     <div className="portal-layout flex flex-1">
       <nav className={`sidebar candidate-sidebar ${expanded ? 'expanded' : ''}`} aria-label={t('dash.nav')}>
         <button type="button" className="sidebar-toggle" aria-label={t('dash.nav')} title={t('dash.nav')} aria-expanded={expanded} onClick={toggleSidebar}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>

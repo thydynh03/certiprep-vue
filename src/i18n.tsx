@@ -41,6 +41,7 @@ const en = {
   'controls.switchLang': 'EN · Switch language to Vietnamese',
   'controls.langLabel': 'EN',
   'notice.button': 'Announcements',
+  'notice.unread': 'Unread announcement',
   'notice.system': 'System announcements',
   'notice.pinned': 'Pinned',
   'notice.readMore': 'Read recommendation',
@@ -49,7 +50,6 @@ const en = {
   'notice.category': 'Study recommendation',
   'notice.title': 'Read English practice questions with more confidence',
   'notice.body': 'An unfamiliar word can make the whole question harder to follow. When you’re studying, highlight the word or phrase with Swipelate to see its Vietnamese translation, then reread the question in context.',
-  'notice.later': 'Maybe later',
   'notice.openSwipelate': 'Explore Swipelate',
 
   // Network & error pages
@@ -113,6 +113,7 @@ const en = {
   'catalog.viewAttempt': 'View current attempt',
   'catalog.selectedDetails': 'Selected — View details',
   'catalog.selectSet': 'Select practice set',
+  'catalog.signInToPractice': 'Sign in to practice',
   'catalog.chooseSet': 'Choose practice set ({count})',
   'catalog.viewDetails': 'View practice details',
   'catalog.upcoming': 'Upcoming certifications',
@@ -492,6 +493,7 @@ const en = {
   'updates.planned': 'In progress and planned',
   'updates.plannedBody': 'AWS and Anthropic are the current priorities. Release dates have yet to be confirmed.',
   'updates.requestHeading': 'Request a certification update',
+  'updates.signInToRequest': 'Sign in to request a certification update',
   'updates.requestNameLabel': 'Certification name or code',
   'updates.requestNameError': 'Enter a certification name or exam code.',
   'updates.requestNoteLabel': 'What should we add or update? (Optional)',
@@ -871,6 +873,7 @@ const vi: Record<I18nKey, string> = {
   'controls.switchLang': 'VI · Chuyển ngôn ngữ sang tiếng Anh',
   'controls.langLabel': 'VI',
   'notice.button': 'Thông báo',
+  'notice.unread': 'Có thông báo chưa đọc',
   'notice.system': 'Thông báo hệ thống',
   'notice.pinned': 'Đã ghim',
   'notice.readMore': 'Xem gợi ý',
@@ -879,7 +882,6 @@ const vi: Record<I18nKey, string> = {
   'notice.category': 'Gợi ý ôn tập',
   'notice.title': 'Đọc đề tiếng Anh tự tin hơn',
   'notice.body': 'Một từ lạ có thể khiến bạn mất mạch đọc cả câu hỏi. Khi ôn tập, hãy thử bôi đen từ hoặc cụm từ chưa rõ với Swipelate để xem nghĩa tiếng Việt, rồi đọc lại câu hỏi trong ngữ cảnh.',
-  'notice.later': 'Để sau',
   'notice.openSwipelate': 'Khám phá Swipelate',
 
   // Network & error pages
@@ -943,6 +945,7 @@ const vi: Record<I18nKey, string> = {
   'catalog.viewAttempt': 'Xem bài đang làm',
   'catalog.selectedDetails': 'Đã chọn — Xem chi tiết',
   'catalog.selectSet': 'Chọn bộ đề này',
+  'catalog.signInToPractice': 'Đăng nhập để luyện đề',
   'catalog.chooseSet': 'Chọn bộ đề ({count})',
   'catalog.viewDetails': 'Xem chi tiết bài thi',
   'catalog.upcoming': 'Chứng chỉ sắp bổ sung',
@@ -1322,6 +1325,7 @@ const vi: Record<I18nKey, string> = {
   'updates.planned': 'Đang thực hiện & dự kiến',
   'updates.plannedBody': 'AWS và Anthropic là ưu tiên hiện tại. Ngày phát hành sẽ được cập nhật sau.',
   'updates.requestHeading': 'Yêu cầu bổ sung chứng chỉ',
+  'updates.signInToRequest': 'Đăng nhập để yêu cầu bổ sung chứng chỉ',
   'updates.requestNameLabel': 'Tên hoặc mã chứng chỉ',
   'updates.requestNameError': 'Vui lòng nhập tên hoặc mã kỳ thi.',
   'updates.requestNoteLabel': 'Bạn muốn thêm hoặc cập nhật gì? (Không bắt buộc)',

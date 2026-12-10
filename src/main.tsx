@@ -6,6 +6,7 @@ import { createPracticeStorage, PracticeStorageContext } from './account-storage
 import type { AccountUser } from './account-client';
 import { I18nProvider, useI18n } from './i18n';
 import { ThemeProvider } from './theme';
+import { isAuthPath, isProtectedPracticePath, isPublicCatalogPath } from './practice-routes';
 import './styles.css';
 
 const MobileCheckIn = lazy(() => import('./MobileCheckIn'));
@@ -55,7 +56,7 @@ root.render(<React.StrictMode>
     <ThemeProvider>
       {mobile
         ? <ErrorBoundary><Suspense fallback={loading}><MobileCheckIn session={mobile[1]} /></Suspense></ErrorBoundary>
-        : isHome || isAdmin || /^\/(login|register|courses\/[A-Z0-9-]{1,24}|profile|history|saved-exams|review-mistakes|exam-details|checkin|test-center|system-test|exam(?:\/(?:agreement|tutorial|review|revoked))?|report\/[a-zA-Z0-9-]{1,80})\/?$/.test(location.pathname)
+        : isPublicCatalogPath(location.pathname) || isAuthPath(location.pathname) || isProtectedPracticePath(location.pathname)
           ? <AccountPortal initialAdmin={isAdmin}>{(user, turnstileSiteKey) => <SignedInPractice key={user.id} user={user} turnstileSiteKey={turnstileSiteKey} />}</AccountPortal>
           : <ErrorBoundary><Suspense fallback={loading}><NotFoundPage path={location.pathname} /></Suspense></ErrorBoundary>}
     </ThemeProvider>

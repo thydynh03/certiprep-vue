@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { skipStudyNotice } from './browser-fixtures';
 
 test('credentials form waits for verification and obtains a fresh token after a rejection', async ({ page }) => {
   test.skip(process.env.CERTIPREP_BROWSER_RUNTIME !== 'edge', 'Turnstile protects credentials on the Cloudflare Worker.');
+  await skipStudyNotice(page.context());
   await page.route('**/api/auth/session', async route => {
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...await response.json(), turnstileSiteKey: 'fixture-sitekey' } });
@@ -32,8 +34,7 @@ test('credentials form waits for verification and obtains a fresh token after a 
     } else await route.continue();
   });
 
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
+  await page.goto('/login');
   const challenge = page.getByRole('button', { name: 'Complete fixture verification' });
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeDisabled();
   await challenge.click();
