@@ -1,8 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { skipStudyNotice } from './browser-fixtures';
 
 const edge = process.env.CERTIPREP_BROWSER_RUNTIME === 'edge';
+
+test.beforeEach(async ({ context }) => { await skipStudyNotice(context); });
 
 test('admin dashboard manages accounts and shows trace-linked audit history', async ({ page, request, baseURL }) => {
   const email = `admin-target-${crypto.randomUUID()}@example.test`;

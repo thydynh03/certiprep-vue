@@ -14,6 +14,7 @@ async function startDemo(page: Page) {
 
 async function signIn(page: Page, origin: string, email: string) {
   await page.goto(origin);
+  await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(candidatePassword);

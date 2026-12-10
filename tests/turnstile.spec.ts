@@ -33,6 +33,7 @@ test('credentials form waits for verification and obtains a fresh token after a 
   });
 
   await page.goto('/');
+  await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
   const challenge = page.getByRole('button', { name: 'Complete fixture verification' });
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeDisabled();
   await challenge.click();

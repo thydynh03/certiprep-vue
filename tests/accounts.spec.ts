@@ -5,6 +5,7 @@ test('account portal registers, signs out, and signs in again', async ({ page, c
   const password = 'browser-fixture-passphrase';
 
   await page.goto('/');
+  await page.getByRole('button', { name: 'Maybe later', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/register$/);

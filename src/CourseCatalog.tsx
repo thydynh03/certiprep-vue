@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { examConfigs, examPlan } from './data/exams';
 import type { ExamConfig } from './data/exams';
 import { useI18n } from './i18n';
+import CatalogUpdates from './CatalogUpdates';
 
 type ProviderId = 'aws' | 'anthropic' | 'gcp' | 'azure' | 'devops' | 'comptia' | 'isc2' | 'cisco' | 'pmi' | 'tutorial';
 type FilterId = 'all' | ProviderId;
@@ -306,6 +307,9 @@ export default function CourseCatalog({ banks, selected, active, onSelect }: {
   return <section aria-labelledby="course-catalog-title" className="course-catalog">
     <div className="catalog-header">
       <h1 id="course-catalog-title">{t('catalog.title')}</h1>
+      <CatalogUpdates active={active} available={certGroups.filter(group => group.provider !== 'tutorial').map(({ code, title, sets }) => ({
+        code, title, sets: sets.length, questions: sets.reduce((sum, set) => sum + set.count, 0),
+      }))} />
       <div className="provider-tabs" role="tablist" aria-label="Filter certifications by provider">
         {FILTER_TABS.map(tab => (
           <button

@@ -43,6 +43,9 @@ test('saved exams and mistakes follow the same account to a fresh browser', asyn
     await expect(second.getByRole('heading', { name: /DEMO/ })).toBeVisible();
     await second.getByRole('link', { name: 'Review mistakes', exact: true }).click();
     await expect(second.getByText(/10 incorrect or unanswered/)).toBeVisible();
+    const glossary = second.getByRole('link', { name: 'Look it up with Swipelate' });
+    await expect(glossary).toHaveAttribute('href', 'https://swipelate.com/');
+    await expect(glossary).toHaveAttribute('target', '_blank');
     const first = second.locator('.study-questions > li').first();
     await first.getByText('Show answer and explanation', { exact: true }).click();
     await expect(first.locator('.study-answer p').first()).toContainText(wrong.text);

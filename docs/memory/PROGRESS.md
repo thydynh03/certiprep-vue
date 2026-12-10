@@ -1,5 +1,10 @@
 # Progress
 
+## Swipelate study announcement
+
+- Added a bilingual Swipelate recommendation that opens once per browser on entry or in the candidate catalog. The header bell opens a system announcements dropdown with the recommendation pinned. Review Mistakes provides a small vocabulary link.
+- Restored the catalog's certification updates and request form. Available certification and question counts come from the current catalog.
+
 ## Account study library
 
 - Candidates can save exam configurations from Exam details. The Saved exams list is stored against the account and supports reopening and removing an exam on another device.

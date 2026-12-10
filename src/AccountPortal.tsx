@@ -9,6 +9,7 @@ import { NetworkBanner } from './network-status';
 import { clearAttemptClientCaches } from './attempt-client';
 import { useI18n } from './i18n';
 import { GlobalControls } from './theme';
+import Announcements from './Announcements';
 import './accounts.css';
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'));
@@ -29,10 +30,12 @@ function PracticeLockDialog({ pending }: { pending: boolean }) {
 
 type SessionView = { status: 'checking' | 'unavailable' } | { status: 'ready'; user: AccountUser | null };
 
-function AccountFrame({ children }: { children: ReactNode }) {
+function AccountFrame({ children, showAnnouncements = false }: { children: ReactNode; showAnnouncements?: boolean }) {
   const { t } = useI18n();
   return <div className="account-portal">
-    <header className="account-brand"><span className="account-brand-mark" aria-hidden="true">CP</span>{t('app.brand')}<GlobalControls /></header>
+    <header className="account-brand"><span className="account-brand-mark" aria-hidden="true">CP</span>{t('app.brand')}<GlobalControls />
+      {showAnnouncements && <Announcements autoOpen />}
+    </header>
     <main className="account-main">{children}</main>
     <footer className="account-footer">{t('app.portal')}</footer>
   </div>;
@@ -81,7 +84,7 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
     }
   }
 
-  return <AccountFrame>
+  return <AccountFrame showAnnouncements={/^\/(?:index\.html|login|register)?\/?$/.test(location.pathname)}>
     <section className="account-card" aria-labelledby="account-title">
       <h1 id="account-title" tabIndex={-1} ref={heading}>{title}</h1>
       <p>{t('app.portal')}</p>
@@ -271,6 +274,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       <a className="workspace-brand" href="/">{t('app.brand')}</a>
       <div className="workspace-actions">
         <a className="account-profile-link" href="/profile">{session.user.displayName}</a>
+        {session.user.role === 'candidate' && <div id="workspace-announcements" className="announcement-slot" />}
         <GlobalControls />
         {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => location.assign('/admin-cert')}>{t('auth.adminDashboard')}</button>}
         <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>

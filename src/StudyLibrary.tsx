@@ -4,6 +4,7 @@ import { getAttempt, getExamHistory, type ExamSnapshot, type SavedHistory } from
 import { examConfigs } from './data/exams';
 import { describeAnswer, isCorrect } from './exam';
 import { useI18n } from './i18n';
+import { SWIPELATE_URL } from './Announcements';
 
 type SavedExam = { examId: string; savedAt: number };
 
@@ -114,6 +115,11 @@ export function ReviewMistakesPage() {
   return <section className="study-library">
     <h1>{t('study.reviewMistakes')}</h1>
     <p>{t('study.mistakesDescription')}</p>
+    <p className="study-vocabulary">{t('notice.vocabulary')}{' '}
+      <a className="text-link" href={SWIPELATE_URL} target="_blank" rel="noopener noreferrer">
+        {t('notice.swipelateLink')} <span aria-hidden="true">↗</span>
+      </a>
+    </p>
     {error && <><p className="fail" role="alert">{t('study.loadError')}</p><button className="secondary" onClick={() => { setError(undefined); setRetry(value => value + 1); }}>{t('common.retry')}</button></>}
     {!error && !attempts && <p role="status">{t('study.loading')}</p>}
     {attempts && !attempts.length && <p>{t('study.mistakesEmpty')}</p>}
