@@ -4,7 +4,7 @@ test('skip system test, local camera, text highlights, zoom, and movable chat', 
   await page.goto('/exam-details');
   await page.getByRole('button', { name: 'run the system test', exact: true }).click();
   await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip check-in (practice)', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Skip the system test?' }).getByRole('button', { name: 'Go to exam' }).click();
   const begin = page.getByRole('button', { name: 'Accept and Begin Exam' });
   await expect(begin).toBeDisabled();
   await page.getByLabel('I have read and accept').check();

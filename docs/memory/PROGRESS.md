@@ -1,5 +1,11 @@
 # Progress
 
+## Account mistake review progress
+
+- Candidates can retry each missed question using the same controls as the exam. A correct retry records completion for the owned, graded attempt. Incorrect retries do not alter completion or exam scores.
+- The review page shows the saved count and filters remaining questions across devices.
+- Skipping the system test now requires confirmation and opens the exam agreement directly.
+
 ## Account study library
 
 - Candidates can save exam configurations from Exam details. The Saved exams list is stored against the account and supports reopening and removing an exam on another device.

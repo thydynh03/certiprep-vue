@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { accountRequest } from './account-client';
 import { getAttempt, getExamHistory, type ExamSnapshot, type SavedHistory } from './attempt-client';
 import { examConfigs } from './data/exams';
-import { describeAnswer, isCorrect } from './exam';
+import { describeAnswer, isComplete, isCorrect, type Question } from './exam';
+import AdvancedQuestion from './AdvancedQuestion';
 import { useI18n } from './i18n';
 
 type SavedExam = { examId: string; savedAt: number };
@@ -71,12 +72,55 @@ export function SavedExamsPage({ library, onOpen, activeExamId }: {
   </section>;
 }
 
+function RetryQuestion({ attemptId, question, number, original, reviewed, onReviewed }: {
+  attemptId: string; question: Question; number: number; original: string[]; reviewed: boolean; onReviewed: (id: string) => void;
+}) {
+  const { t } = useI18n();
+  const [answer, setAnswer] = useState<string[]>([]);
+  const [pending, setPending] = useState(false);
+  const [feedback, setFeedback] = useState<'incorrect' | 'error'>();
+  async function check() {
+    setPending(true);
+    setFeedback(undefined);
+    try {
+      const result = await accountRequest<{ correct: boolean }>('/api/mistake-review', {
+        body: { attemptId, questionId: question.id, answer },
+      });
+      if (result.correct) onReviewed(question.id);
+      else setFeedback('incorrect');
+    } catch { setFeedback('error'); }
+    finally { setPending(false); }
+  }
+
+  return <li>
+    <details>
+      <summary>{t('exam.questionNum', { num: number })}{question.domain && ` · ${question.domain}`}
+        {reviewed && <span className="reviewed-status">{t('study.reviewed')}</span>}
+      </summary>
+      <fieldset disabled={pending} className="study-retry">
+        <legend className="sr-only">{t('exam.questionNum', { num: number })}</legend>
+        <AdvancedQuestion question={question} answer={answer} onChange={value => { setAnswer(value); setFeedback(undefined); }} />
+        <button type="button" className="primary" disabled={!isComplete(question, answer) || pending} onClick={() => void check()}>{t('study.checkAnswer')}</button>
+      </fieldset>
+      <p aria-live="polite" className={feedback ? 'fail' : 'pass'}>
+        {feedback === 'incorrect' ? t('study.tryAgain') : feedback === 'error' ? t('study.progressError') : reviewed ? t('study.reviewed') : ''}
+      </p>
+      <details className="study-answer"><summary>{t('study.showAnswer')}</summary>
+        <p><strong>{t('study.yourAnswer')}</strong> {original.length ? describeAnswer(question, original) : t('study.unanswered')}</p>
+        <p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(question, question.answer)}</p>
+        {question.explanation && <p>{question.explanation}</p>}
+      </details>
+    </details>
+  </li>;
+}
+
 type FinishedAttempt = Exclude<ExamSnapshot, { status: 'active' }>;
 export function ReviewMistakesPage() {
   const { t, locale } = useI18n();
   const [attempts, setAttempts] = useState<SavedHistory[]>();
   const [selected, setSelected] = useState('');
-  const [report, setReport] = useState<FinishedAttempt>();
+  const [loaded, setLoaded] = useState<{ report: FinishedAttempt; reviewed: string[] }>();
+  const [pendingOnly, setPendingOnly] = useState(false);
   const [error, setError] = useState<'history' | 'report'>();
   const [retry, setRetry] = useState(0);
 
@@ -97,18 +141,22 @@ export function ReviewMistakesPage() {
   useEffect(() => {
     if (!selected) return;
     const controller = new AbortController();
-    getAttempt(selected, controller.signal).then(result => {
+    Promise.all([
+      getAttempt(selected, controller.signal),
+      accountRequest<{ reviewed: string[] }>(`/api/mistake-review?attempt=${encodeURIComponent(selected)}`, { signal: controller.signal }),
+    ]).then(([result, progress]) => {
       if (controller.signal.aborted) return;
       if (result.status !== 'submitted' && result.status !== 'expired') {
         setError('report');
         return;
       }
-      setReport(result);
+      setLoaded({ report: result, reviewed: progress.reviewed });
     }).catch(() => { if (!controller.signal.aborted) setError('report'); });
     return () => controller.abort();
   }, [selected, retry]);
 
-  const current = report?.id === selected ? report : undefined;
+  const current = loaded?.report.id === selected ? loaded.report : undefined;
+  const reviewed = new Set(current ? loaded?.reviewed : []);
   const mistakes = current?.questions.map((question, index) => ({ question, index, answer: current.attempt.answers[question.id] ?? [] }))
     .filter(({ question, answer }) => !isCorrect(question, answer));
   return <section className="study-library">
@@ -125,23 +173,16 @@ export function ReviewMistakesPage() {
       {!current && !error && <p role="status">{t('study.loading')}</p>}
       {current && <>
         <p>{t('study.mistakeCount', { count: mistakes?.length ?? 0 })} · <a className="text-link" href={`/report/${encodeURIComponent(current.id)}`}>{t('dash.viewScoreReport')}</a></p>
-        <ol className="study-list study-questions">{mistakes?.map(({ question, index, answer }) => <li key={question.id}>
-          <h2>{t('exam.questionNum', { num: index + 1 })}{question.domain && ` · ${question.domain}`}</h2>
-          {question.scenario && <details>
-            <summary>{t('adv.caseStudyTitle', { title: question.scenario.title })}</summary>
-            {Object.entries(question.scenario.sections).map(([heading, content]) => <p key={heading}><strong>{heading}</strong><br />{content}</p>)}
-          </details>}
-          <p>{question.stem}</p>
-          {!!question.options.length && <ul>{question.options.map(option => <li key={option.key}>{option.key}. {option.text}</li>)}</ul>}
-          {!!question.items?.length && <ul aria-label={t('adv.item')}>{question.items.map(item => <li key={item.key}>{item.text}</li>)}</ul>}
-          {!!question.targets?.length && <ul aria-label={t('adv.targets')}>{question.targets.map(target => <li key={target.key}>{target.text}</li>)}</ul>}
-          {!!question.rows?.length && <ul>{question.rows.map(row => <li key={row.key}>{row.text}{row.options?.length ? ` · ${row.options.map(option => option.text).join(' / ')}` : ''}{row.suffix ? ` ${row.suffix}` : ''}</li>)}</ul>}
-          <details className="study-answer"><summary>{t('study.showAnswer')}</summary>
-            <p><strong>{t('study.yourAnswer')}</strong> {answer.length ? describeAnswer(question, answer) : t('study.unanswered')}</p>
-            <p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(question, question.answer)}</p>
-            {question.explanation && <p>{question.explanation}</p>}
-          </details>
-        </li>)}</ol>
+        <div className="study-review-controls">
+          <p role="status">{t('study.reviewProgress', { done: mistakes?.filter(({ question }) => reviewed.has(question.id)).length ?? 0, total: mistakes?.length ?? 0 })}</p>
+          <label><input type="checkbox" checked={pendingOnly} onChange={event => setPendingOnly(event.target.checked)} /> {t('study.pendingOnly')}</label>
+        </div>
+        <ol className="study-list study-questions">{mistakes?.filter(({ question }) => !pendingOnly || !reviewed.has(question.id)).map(({ question, index, answer }) =>
+          <RetryQuestion key={`${current.id}:${question.id}`} attemptId={current.id} question={question} number={index + 1} original={answer} reviewed={reviewed.has(question.id)} onReviewed={id => {
+            setLoaded(previous => previous?.report.id === current.id && !previous.reviewed.includes(id)
+              ? { ...previous, reviewed: [...previous.reviewed, id] } : previous);
+          }} />
+        )}</ol>
       </>}
     </>}
   </section>;
