@@ -175,6 +175,9 @@ export async function createApi(options = {}) {
       const forwarded = peer === trustedProxy && req.headers['x-forwarded-for']?.split(',').at(-1)?.trim();
       const requester = forwarded && isIP(forwarded) ? forwarded : peer;
       switch (route) {
+        case 'GET /api/catalog':
+          json(res, 200, { banks: attempts.catalog() });
+          break;
         case 'GET /api/auth/session': {
           const user = await storage('session.read', () => accounts.getSession(rawId));
           const examLockMs = user?.role === 'candidate' ? await administration.examLock(user.id) : 0;

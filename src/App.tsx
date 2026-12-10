@@ -3,6 +3,8 @@ import { PRACTICE_VIEW_KEY, usePracticeStorage } from './account-storage';
 import ProctorMonitor, { requestExamFullscreen } from './ProctorMonitor';
 import type { Incident } from './proctor-rules';
 import AdvancedQuestion from './AdvancedQuestion';
+import { createPortal } from 'react-dom';
+import Announcements from './Announcements';
 import { HighlightContext, HighlightTools } from './exam-highlights';
 import type { ContextType } from 'react';
 import ExamTools from './ExamTools';
@@ -129,7 +131,9 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
     return () => { mounted = false; };
   }, [active, snapshot?.id]);
   const resultId = latestResultId ?? (snapshot && !active ? snapshot.id : undefined);
+  const announcements = document.getElementById('workspace-announcements');
   return <div className="dashboard min-h-dvh flex flex-col">
+    {announcements && createPortal(<Announcements showIntro={page === '/' && !active} />, announcements)}
     <div className="portal-layout flex flex-1">
       <nav className={`sidebar candidate-sidebar ${expanded ? 'expanded' : ''}`} aria-label={t('dash.nav')}>
         <button type="button" className="sidebar-toggle" aria-label={t('dash.nav')} title={t('dash.nav')} aria-expanded={expanded} onClick={toggleSidebar}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>

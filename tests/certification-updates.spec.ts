@@ -36,6 +36,7 @@ test('catalog updates show the roadmap and send a request to the admin audit', a
       detail: { certification: 'SOA-C03', note: 'Please include CloudWatch troubleshooting scenarios.' } }),
   ]);
   await page.reload();
+  await page.getByRole('button', { name: 'Admin dashboard', exact: true }).click();
   await expect(page).toHaveURL(/\/admin-cert$/);
   await page.getByRole('button', { name: 'Audit log', exact: true }).click();
   await page.getByRole('combobox', { name: 'Event', exact: true }).selectOption('certification.update_requested');

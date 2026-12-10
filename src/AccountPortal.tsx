@@ -9,9 +9,13 @@ import { NetworkBanner } from './network-status';
 import { clearAttemptClientCaches } from './attempt-client';
 import { useI18n } from './i18n';
 import { GlobalControls } from './theme';
+import Announcements from './Announcements';
+import { examConfigs } from './data/exams';
+import { isAuthPath, isPublicCatalogPath, loginDestination, loginPath } from './practice-routes';
 import './accounts.css';
 
 const AdminDashboard = lazy(() => import('./AdminDashboard'));
+const PublicCatalog = lazy(() => import('./PublicCatalog'));
 
 function PracticeLockDialog({ pending }: { pending: boolean }) {
   const { t } = useI18n();
@@ -29,13 +33,41 @@ function PracticeLockDialog({ pending }: { pending: boolean }) {
 
 type SessionView = { status: 'checking' | 'unavailable' } | { status: 'ready'; user: AccountUser | null };
 
-function AccountFrame({ children }: { children: ReactNode }) {
+function AccountFrame({ children, showAnnouncements = false, catalog = false }: {
+  children: ReactNode; showAnnouncements?: boolean; catalog?: boolean;
+}) {
   const { t } = useI18n();
   return <div className="account-portal">
-    <header className="account-brand"><span className="account-brand-mark" aria-hidden="true">CP</span>{t('app.brand')}<GlobalControls /></header>
-    <main className="account-main">{children}</main>
+    <header className="account-brand"><span className="account-brand-mark" aria-hidden="true">CP</span>{t('app.brand')}<GlobalControls />
+      {showAnnouncements && <Announcements showIntro />}
+      {catalog && <a className="public-sign-in" href="/login">{t('auth.signInTab')}</a>}
+    </header>
+    <main className={catalog ? 'public-catalog-main' : 'account-main'}>{children}</main>
     <footer className="account-footer">{t('app.portal')}</footer>
   </div>;
+}
+
+function goToLoginDestination(user: AccountUser) {
+  const destination = loginDestination(location.search, location.origin);
+  if (!destination) return false;
+  if (destination.pathname === '/exam-details') {
+    const exam = destination.searchParams.get('exam');
+    if (exam && examConfigs.some(config => config.id === exam)) {
+      try { createPracticeStorage(user.id).local.setItem('certiprep.exam', exam); } catch { /* Open exam details without a remembered selection. */ }
+    }
+    destination.searchParams.delete('exam');
+  }
+  location.replace(destination.pathname + destination.search + destination.hash);
+  return true;
+}
+
+function AccountRedirect({ user }: { user?: AccountUser }) {
+  const { t } = useI18n();
+  useEffect(() => {
+    if (!user) location.replace(loginPath(location.pathname + location.search + location.hash));
+    else if (!goToLoginDestination(user)) location.replace('/');
+  }, [user]);
+  return <AccountFrame><p role="status">{t('auth.checking')}</p></AccountFrame>;
 }
 
 function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
@@ -71,7 +103,11 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
       const { user } = register
         ? await registerAccount(email, password, String(data.get('displayName') ?? '').trim(), turnstileToken ?? undefined)
         : await loginAccount(email, password, turnstileToken ?? undefined);
-      if (/^\/(login|register)\/?$/.test(location.pathname)) history.replaceState(null, '', '/');
+      if (goToLoginDestination(user)) {
+        onAuthenticated(user);
+        return;
+      }
+      history.replaceState(null, '', '/');
       onAuthenticated(user);
     } catch (reason) {
       setError(reason instanceof AccountRequestError ? reason.message : t('offline.msgError'));
@@ -98,9 +134,15 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
           {register ? (pending ? t('auth.registering') : t('auth.registerBtn')) : (pending ? t('auth.signingIn') : t('auth.signInBtn'))}
         </button>
       </form>
-      <button className="account-switch" type="button" disabled={pending} onClick={() => { setError(''); setTurnstileToken(null); if (/^\/(?:login|register)?\/?$/.test(location.pathname)) history.pushState(null, '', register ? '/login' : '/register'); setRegister(!register); }}>
+      <button className="account-switch" type="button" disabled={pending} onClick={() => {
+        setError('');
+        setTurnstileToken(null);
+        history.pushState(null, '', (register ? '/login' : '/register') + location.search);
+        setRegister(!register);
+      }}>
         {register ? t('auth.signInTab') : t('auth.registerTab')}
       </button>
+      <a className="text-link" href="/">{t('common.backToCourses')}</a>
     </section>
   </AccountFrame>;
 }
@@ -205,6 +247,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     try {
       await logoutAccount();
       changeSession(null);
+      location.replace('/');
     } catch {
       setSignOutError('Could not sign out. Check your connection and try again.');
     } finally {
@@ -262,7 +305,13 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   }, [candidateId, refresh]);
 
   if (session.status === 'checking') return <AccountFrame><p role="status">{t('auth.checking')}</p></AccountFrame>;
-  if (session.status === 'unavailable') return <OfflinePage onRetry={() => { void refresh(); }} />;
+  if (session.status !== 'ready') return <OfflinePage onRetry={() => { void refresh(); }} />;
+
+  if (session.user && isAuthPath(location.pathname)) return <AccountRedirect user={session.user} />;
+  if (!session.user && isPublicCatalogPath(location.pathname)) return <AccountFrame catalog showAnnouncements>
+    <Suspense fallback={<p role="status">{t('study.loading')}</p>}><PublicCatalog /></Suspense>
+  </AccountFrame>;
+  if (!session.user && !isAuthPath(location.pathname)) return <AccountRedirect />;
 
   if (session.status === 'ready' && session.user) return <div className="account-workspace" key={session.user.id}>
     {locked && <PracticeLockDialog pending={pendingLock === candidateId} />}
@@ -271,6 +320,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       <a className="workspace-brand" href="/">{t('app.brand')}</a>
       <div className="workspace-actions">
         <a className="account-profile-link" href="/profile">{session.user.displayName}</a>
+        {session.user.role === 'candidate' && <div id="workspace-announcements" className="announcement-slot" />}
         <GlobalControls />
         {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => location.assign('/admin-cert')}>{t('auth.adminDashboard')}</button>}
         <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>

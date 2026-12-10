@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { skipStudyNotice } from './browser-fixtures';
 
 test('account portal registers, signs out, and signs in again', async ({ page, context }) => {
+  await skipStudyNotice(context);
   const email = `browser-${crypto.randomUUID()}@example.test`;
   const password = 'browser-fixture-passphrase';
 
-  await page.goto('/');
+  await page.goto('/login');
   await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page).toHaveURL(/\/register$/);
@@ -22,6 +24,8 @@ test('account portal registers, signs out, and signs in again', async ({ page, c
   await page.reload();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Practice courses' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
   expect((await context.cookies()).some(cookie => cookie.name.endsWith('certiprep-session'))).toBe(false);
 

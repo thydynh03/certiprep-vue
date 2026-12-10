@@ -6,7 +6,14 @@ import type { ExamSnapshot } from '../src/attempt-client';
 type Candidate = { id: string; email: string; storageKey: (key: string) => string };
 export const candidatePassword = 'browser-fixture-passphrase';
 
-export async function registerCandidate(context: BrowserContext, origin: string): Promise<Candidate> {
+export async function skipStudyNotice(context: BrowserContext) {
+  await context.addInitScript(() => {
+    try { localStorage.setItem('certiprep.notice.swipelate.v1', 'seen'); } catch { /* Ignore opaque origins. */ }
+  });
+}
+
+export async function registerCandidate(context: BrowserContext, origin: string, { showStudyNotice = false } = {}): Promise<Candidate> {
+  if (!showStudyNotice) await skipStudyNotice(context);
   await context.route(url => (url.protocol === 'http:' || url.protocol === 'https:')
     && !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
   const email = `${randomUUID()}@candidate.example.test`;

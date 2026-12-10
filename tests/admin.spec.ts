@@ -1,8 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { skipStudyNotice } from './browser-fixtures';
 
 const edge = process.env.CERTIPREP_BROWSER_RUNTIME === 'edge';
+
+test.beforeEach(async ({ context }) => { await skipStudyNotice(context); });
 
 test('admin dashboard manages accounts and shows trace-linked audit history', async ({ page, request, baseURL }) => {
   const email = `admin-target-${crypto.randomUUID()}@example.test`;
@@ -14,7 +17,7 @@ test('admin dashboard manages accounts and shows trace-linked audit history', as
   const { user: candidate } = await registration.json() as { user: { id: string } };
   expect((await request.get('/api/admin/overview')).status()).toBe(403);
 
-  await page.goto('/');
+  await page.goto('/login');
   await page.getByLabel('Email').fill('admin-browser@example.test');
   await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -83,7 +86,7 @@ test('Edge administrator downloads an R2 report and candidates cannot access the
     data: { email: `report-candidate-${crypto.randomUUID()}@example.test`, displayName: 'Report Candidate', password: 'candidate-browser-admin-test' },
   });
   expect(registration.status()).toBe(201);
-  await page.goto('/');
+  await page.goto('/login');
   await page.getByLabel('Email').fill('admin-browser@example.test');
   await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -118,7 +121,7 @@ test('Edge console filters users, examines an attempt and investigates a trace',
   expect(trace).toMatch(/^[a-f0-9]{32}$/);
   expect((await request.get(`/api/admin/attempts/${id}`)).status()).toBe(403);
 
-  await page.goto('/');
+  await page.goto('/login');
   await page.getByLabel('Email').fill('admin-browser@example.test');
   await page.getByLabel('Password').fill('certiprep-browser-admin-fixture');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
