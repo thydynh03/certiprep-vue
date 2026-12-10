@@ -69,7 +69,6 @@ export default function Announcements({ showIntro = false }: { showIntro?: boole
         </svg>
         {unread && <span className="announcements-unread" />}
       </span>
-      <span className="announcements-label">{t('notice.button')}</span>
     </button>
     {showPreview && <div ref={intro} className="announcements-preview" role="status">
       <strong>{t('notice.category')} · Swipelate</strong>

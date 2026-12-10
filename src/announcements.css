@@ -1,4 +1,3 @@
-.announcements-button { gap: 6px; }
 .announcements-icon { display: inline-flex; position: relative; }
 .announcements-unread { position: absolute; inset: 0 -2px auto auto; width: 7px; height: 7px; border-radius: 50%; background: #d2472f; }
 
@@ -57,7 +56,3 @@
 :root[data-theme="dark"] .announcement-category { color: #aad7ca; }
 .account-session-bar .announcements-button { text-decoration: none; }
 .announcement-slot:empty { display: none; }
-
-@media (max-width: 640px) {
-  .announcements-label { display: none; }
-}
