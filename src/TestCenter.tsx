@@ -49,6 +49,7 @@ function OptionalPhoto() {
 
 export default function TestCenter({ onDashboard, onLaunch }: { onDashboard: () => void; onLaunch: (checkinMs: number) => void }) {
   const { t } = useI18n();
+  const skip = useRef<HTMLDialogElement>(null);
   const [startedAt] = useState(Date.now());
   const [step, setStep] = useState(0);
   const [checked, setChecked] = useState<boolean[]>(ARRIVAL_KEYS.map(() => false));
@@ -56,14 +57,26 @@ export default function TestCenter({ onDashboard, onLaunch }: { onDashboard: () 
   const [palm, setPalm] = useState<'idle' | 'scanning' | 'done'>('idle');
   const [understood, setUnderstood] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); document.title = 'Test Center Check-in | CertiPrep VUE'; }, [step]);
+  useEffect(() => { heading.current?.focus(); document.title = `${t('tc.header')} | CertiPrep`; }, [step, t]);
   useEffect(() => { if (palm !== 'scanning') return; const timer = setTimeout(() => setPalm('done'), 900); return () => clearTimeout(timer); }, [palm]);
   const titles = [t('tc.step1'), t('tc.step2'), t('tc.step3'), t('tc.step4')];
   return <div className="testcenter workspace-page">
-    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('tc.header')}</span></header>
     <main className="report-content tc-main">
       <ol className="tc-steps" aria-label={t('tc.progressAria')}>{titles.map((title, i) => <li key={i} aria-current={i === step ? 'step' : undefined} className={i < step ? 'done' : i === step ? 'current' : ''}>{title}</li>)}</ol>
-      <h1 ref={heading} tabIndex={-1}>{titles[step]}</h1>
+      <div className="tc-step-heading">
+        <h1 ref={heading} tabIndex={-1}>{titles[step]}</h1>
+        <button type="button" className="secondary" onClick={() => skip.current?.showModal()}>{t('tc.skip')}</button>
+      </div>
+      <dialog ref={skip} className="modal" aria-labelledby="skip-center-title" aria-describedby="skip-center-note">
+        <header><h2 id="skip-center-title">{t('tc.skipTitle')}</h2></header>
+        <div className="modal-content">
+          <p id="skip-center-note">{t('tc.skipNote')}</p>
+          <div className="dialog-actions">
+            <button type="button" className="secondary" autoFocus onClick={() => skip.current?.close()}>{t('common.cancel')}</button>
+            <button type="button" className="primary" onClick={() => { skip.current?.close(); onLaunch(Date.now() - startedAt); }}>{t('sys.skipConfirmStart')}</button>
+          </div>
+        </div>
+      </dialog>
       {step === 0 && <section>
         <p>{t('tc.arrivalLead')}</p>
         <ul className="tc-checklist">{ARRIVAL_KEYS.map((key, i) => <li key={key}><label><input type="checkbox" checked={checked[i]} onChange={e => setChecked(c => c.map((v, j) => j === i ? e.target.checked : v))} />{t(key)}</label></li>)}</ul>

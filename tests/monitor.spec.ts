@@ -7,7 +7,6 @@ test.use({ baseURL: 'http://127.0.0.1:4174' });
 async function start(page: Page, mode: 'warn' | 'strict') {
   await page.addInitScript(() => { window.__proctorFakeDetector = true; });
   await page.goto('/exam-details');
-  await page.getByLabel('Proctor message frequency').selectOption('off');
   await page.getByLabel('Proctoring monitor').selectOption(mode);
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
   await page.getByRole('button', { name: 'Skip check-in (practice)' }).click();

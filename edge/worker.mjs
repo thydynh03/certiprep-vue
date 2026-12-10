@@ -218,6 +218,18 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
         throw error;
       }
     }
+    case 'GET /api/account-study-state': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).state(user.id));
+    }
+    case 'POST /api/review-position': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).resume(user.id, await readJson(request, 512)));
+    }
+    case 'POST /api/announcements/read': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).readNotice(user.id));
+    }
     case 'GET /api/mistake-review': {
       const user = await requireUser();
       return Response.json(await openMistakeReview(env.DB, 'edge', attempts).list(user.id, url.searchParams.get('attempt')));

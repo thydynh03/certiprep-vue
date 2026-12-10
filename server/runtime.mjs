@@ -200,6 +200,21 @@ export async function createApi(options = {}) {
           json(res, register ? 201 : 200, { user });
           break;
         }
+        case 'GET /api/account-study-state': {
+          const user = await requireUser(req);
+          json(res, 200, await mistakeReview.state(user.id));
+          break;
+        }
+        case 'POST /api/review-position': {
+          const user = await requireUser(req);
+          json(res, 200, await mistakeReview.resume(user.id, await readJson(req, 512)));
+          break;
+        }
+        case 'POST /api/announcements/read': {
+          const user = await requireUser(req);
+          json(res, 200, await mistakeReview.readNotice(user.id));
+          break;
+        }
         case 'GET /api/mistake-review': {
           const user = await requireUser(req);
           const attempt = new URL(req.url, 'http://localhost').searchParams.get('attempt');

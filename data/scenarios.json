@@ -1,11 +1,11 @@
 ﻿[
-  {"id":"approve","label":"Approve immediately","weight":4,"kind":"approve","message":"Your photos are approved. You may launch your exam."},
-  {"id":"headshot","label":"Blurry headshot","weight":2,"kind":"photo","photo":"headshot","message":"Your headshot is blurry. Please retake only your headshot and resubmit."},
-  {"id":"id","label":"Unreadable ID","weight":2,"kind":"photo","photo":"id-front","message":"Your ID is unreadable. Please retake only the ID front and resubmit."},
-  {"id":"phone","label":"Phone on desk","weight":1,"kind":"photo","photo":"front","message":"A phone is visible on your desk. Put it out of reach, retake Workspace front and resubmit."},
-  {"id":"notes","label":"Notes on wall","weight":1,"kind":"photo","photo":"back","message":"Notes are visible on the wall behind you. Remove them, retake Workspace back and resubmit."},
-  {"id":"room","label":"360° room scan","weight":2,"kind":"room","message":"Please pan your webcam 360°: show left, right, behind, the desk surface and under the desk. Tick each view during the 30-second room scan."},
-  {"id":"watch","label":"Remove watch","weight":1,"kind":"item","message":"Please remove your watch. Confirm when it is out of reach."},
-  {"id":"headphones","label":"Remove headphones","weight":1,"kind":"item","message":"Please remove your headphones. Confirm when they are out of reach."},
-  {"id":"monitor","label":"Remove second monitor","weight":1,"kind":"item","message":"Please disconnect and remove your second monitor. Confirm when done."}
+  {"id":"approve","label":"Approve immediately","weight":4,"kind":"approve","message":"Your photos are approved. You may launch your exam.","labelVi":"Duyệt ngay","messageVi":"Ảnh đã được duyệt. Bạn có thể bắt đầu bài thi."},
+  {"id":"headshot","label":"Blurry headshot","weight":2,"kind":"photo","photo":"headshot","message":"Your headshot is blurry. Please retake only your headshot and resubmit.","labelVi":"Ảnh chân dung bị mờ","messageVi":"Ảnh chân dung bị mờ. Hãy chụp lại ảnh chân dung rồi gửi lại."},
+  {"id":"id","label":"Unreadable ID","weight":2,"kind":"photo","photo":"id-front","message":"Your ID is unreadable. Please retake only the ID front and resubmit.","labelVi":"Giấy tờ không đọc được","messageVi":"Không đọc được giấy tờ tùy thân. Hãy chụp lại mặt trước rồi gửi lại."},
+  {"id":"phone","label":"Phone on desk","weight":1,"kind":"photo","photo":"front","message":"A phone is visible on your desk. Put it out of reach, retake Workspace front and resubmit.","labelVi":"Có điện thoại trên bàn","messageVi":"Hãy đặt điện thoại ngoài tầm với, chụp lại góc phía trước bàn làm việc rồi gửi lại."},
+  {"id":"notes","label":"Notes on wall","weight":1,"kind":"photo","photo":"back","message":"Notes are visible on the wall behind you. Remove them, retake Workspace back and resubmit.","labelVi":"Có ghi chú trên tường","messageVi":"Hãy gỡ ghi chú trên tường phía sau, chụp lại góc phía sau rồi gửi lại."},
+  {"id":"room","label":"360° room scan","weight":2,"kind":"room","message":"Please pan your webcam 360°: show left, right, behind, the desk surface and under the desk. Tick each view during the 30-second room scan.","labelVi":"Quét phòng 360°","messageVi":"Hãy xoay webcam 360° để quay bên trái, bên phải, phía sau, mặt bàn và dưới bàn. Đánh dấu từng góc trong 30 giây quét phòng."},
+  {"id":"watch","label":"Remove watch","weight":1,"kind":"item","message":"Please remove your watch. Confirm when it is out of reach.","labelVi":"Tháo đồng hồ","messageVi":"Hãy tháo đồng hồ và xác nhận khi đã để ngoài tầm với."},
+  {"id":"headphones","label":"Remove headphones","weight":1,"kind":"item","message":"Please remove your headphones. Confirm when they are out of reach.","labelVi":"Tháo tai nghe","messageVi":"Hãy tháo tai nghe và xác nhận khi đã để ngoài tầm với."},
+  {"id":"monitor","label":"Remove second monitor","weight":1,"kind":"item","message":"Please disconnect and remove your second monitor. Confirm when done.","labelVi":"Ngắt màn hình thứ hai","messageVi":"Hãy ngắt kết nối và cất màn hình thứ hai, sau đó xác nhận."}
 ]

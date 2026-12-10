@@ -47,7 +47,8 @@ test('saved exams and mistakes follow the same account to a fresh browser', asyn
     await expect(glossary).toHaveAttribute('href', 'https://swipelate.com/');
     await expect(glossary).toHaveAttribute('target', '_blank');
     const first = second.locator('.study-questions > li').first();
-    await first.locator(':scope > details > summary').click();
+    await second.getByRole('button', { name: 'Continue reviewing' }).click();
+    await expect(first.locator(':scope > details')).toHaveAttribute('open', '');
     await first.getByLabel(wrong.text, { exact: false }).check();
     await first.getByRole('button', { name: 'Check answer' }).click();
     await expect(first.getByText('Still incorrect. Try again.')).toBeVisible();
@@ -57,6 +58,10 @@ test('saved exams and mistakes follow the same account to a fresh browser', asyn
     await first.getByRole('button', { name: 'Check answer' }).click();
     await expect(second.getByText('1/10 reviewed')).toBeVisible();
 
+    const next = second.locator('.study-questions > li').nth(1);
+    await expect(next.locator(':scope > details > summary')).toBeFocused();
+    await expect(first.locator(':scope > details')).not.toHaveAttribute('open');
+    await first.locator(':scope > details > summary').click();
     await first.getByText('Show answer and explanation', { exact: true }).click();
     await expect(first.locator('.study-answer p').first()).toContainText(wrong.text);
     await expect(first.getByText('Correct answer:', { exact: false })).toBeVisible();
@@ -66,12 +71,28 @@ test('saved exams and mistakes follow the same account to a fresh browser', asyn
     await expect(page.getByText('1/10 reviewed')).toBeVisible();
     await page.getByRole('checkbox', { name: 'Show only questions left to review' }).check();
     await expect(page.locator('.study-questions > li')).toHaveCount(9);
+    await page.getByRole('button', { name: 'Continue reviewing' }).click();
+    await expect(page.locator('.study-questions > li').first().locator(':scope > details > summary')).toBeFocused();
+    const fourth = second.locator('.study-questions > li').nth(3).locator(':scope > details');
+    await fourth.locator('summary').first().click();
+    await expect(fourth).toHaveAttribute('open', '');
+
+    await page.reload();
+    await page.getByRole('button', { name: 'Continue reviewing' }).click();
+    await expect(page.locator('.study-questions > li').nth(3).locator(':scope > details > summary')).toBeFocused();
+    expect(await (await context.request.get(origin + '/api/account-study-state')).json()).toMatchObject({
+      attemptId: attempt.id, questionId: attempt.questions[3].id,
+    });
 
     await registerCandidate(another, origin);
     expect((await another.request.post(origin + '/api/mistake-review', {
       headers, data: { attemptId: attempt.id, questionId: original.id, answer: original.answer },
     })).status()).toBe(404);
 
+    expect((await another.request.post(origin + '/api/review-position', {
+      headers, data: { attemptId: attempt.id, questionId: original.id },
+    })).status()).toBe(404);
+    expect(await (await another.request.get(origin + '/api/account-study-state')).json()).toMatchObject({ attemptId: null });
     expect(await (await another.request.get(origin + '/api/saved-exams')).json()).toEqual({ entries: [] });
     expect((await another.request.get(origin + `/api/attempts/${attempt.id}`)).status()).toBe(404);
     const otherPage = await another.newPage();

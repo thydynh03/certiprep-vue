@@ -51,12 +51,13 @@ function WorkspaceDiagram({ direction }: { direction: keyof typeof directionKeys
   </svg>;
 }
 export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => void; onLaunch: () => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { local, session } = usePracticeStorage();
   const [state, setState] = useState(() => { try { return restoreCheckIn(session.getItem(CHECKIN_KEY)); } catch { return restoreCheckIn(null); } });
   const [settings] = useState(() => readSettings(local));
   const [retakeMobile, setRetakeMobile] = useState(false);
   const scenario = scenarios.find(s => s.id === state.greeter?.scenario);
+  const greeterMessage = locale === 'vi' ? scenario?.messageVi : scenario?.message;
   const [mobile, setMobile] = useState(false);
   const [admission, setAdmission] = useState(false);
   const [privacy, setPrivacy] = useState(false);
@@ -103,7 +104,7 @@ export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => 
         {state.step === 4 && !mobile && <><p className="checkin-lead">{t('checkin.s4Lead')}</p><div className="method-columns"><section className="instruction-box mobile-method"><h2>{t('checkin.useMobileTitle')}</h2><DeviceIcon phone /><p>{t('checkin.useMobileDesc')}</p><button className="secondary" onClick={() => setMobile(true)}>{t('checkin.useMobileBtn')}</button></section><section className="instruction-box webcam-method"><DeviceIcon /><h2>{t('checkin.useWebcamTitle')}</h2><p>{t('checkin.useWebcamDesc')}</p><button className="primary" onClick={() => dispatch({ type: 'WEBCAM' })}>{t('checkin.useWebcamBtn')}</button></section></div></>}
         {state.step === 4 && mobile && <><MobileHandoff onDone={photos => { session.removeItem('certiprep.mobile.session'); dispatch({ type: 'MOBILE_DONE', photos }); }} /><button className="text-link" onClick={() => { setMobile(false); session.removeItem('certiprep.mobile.session'); }}>{t('checkin.chooseAnotherMethod')}</button></>}
         {target && <>
-          {state.greeter && <p role="alert">{scenario?.message}</p>}
+          {state.greeter && <p role="alert">{greeterMessage}</p>}
           {state.greeter && <button className="secondary" onClick={() => { session.removeItem('certiprep.mobile.session'); setRetakeMobile(v => !v); }}>{retakeMobile ? t('checkin.useWebcamInstead') : t('checkin.retakeMobile')}</button>}
           {retakeMobile ? <MobileHandoff retake={target} onDone={photos => { const data = photos[target]; if (data) { dispatch({ type: 'PHOTO', key: target, data }); setRetakeMobile(false); session.removeItem('certiprep.mobile.session'); } }} /> : <>
           {state.step === 6 && !state.retake && <label className="id-type">{t('mobile.idType')}<select value={state.idType} onChange={e => dispatch({ type: 'ID_TYPE', idType: e.target.value as IdType })}><option value="passport">{t('mobile.idPassport')}</option><option value="national-id">{t('mobile.idNational')}</option><option value="driver-licence">{t('mobile.idDriver')}</option></select></label>}
@@ -117,7 +118,7 @@ export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => 
         {state.step === 9 && <><p className="checkin-lead">{t('checkin.s9Lead')}</p><div className="review-photos">{allPhotos.map(key => <figure key={key}><img src={state.photos[key]} alt={PHOTO_LABELS[key]} /><figcaption><span>{PHOTO_LABELS[key]}</span><button className="text-link" aria-label={t('checkin.retakeAria', { label: PHOTO_LABELS[key] })} onClick={() => dispatch({ type: 'RETAKE', key })}>{t('photo.retake')}</button></figcaption></figure>)}</div><div className="checkin-actions"><button className="primary" onClick={next}>{t('checkin.submitPhotosBtn')}</button></div></>}
         {state.step === 10 && <div className="completion-panel"><div className="completion-icon" aria-hidden="true">✓</div><p className="checkin-lead">{t('checkin.s10Lead')}</p><p>{t('checkin.s10Note')}</p><button className="primary" onClick={next}>{t('checkin.joinQueue')}</button></div>}
         {state.step === 11 && !state.greeter && <div className="greeter-layout"><section className="instruction-box"><h2>{t('checkin.almostDone')}</h2><p>{t('checkin.staySeated')}</p><div className="queue-status" role="status"><strong>{t('checkin.queuePos', { pos: Math.max(1, Math.ceil(remaining / 10)) })}</strong><span>{t('checkin.estWait', { sec: remaining })}</span></div><p>{t('checkin.keepPhoneOut')}</p><button className="text-link" onClick={() => dispatch({ type: 'START_GREETER', scenario: chooseScenario(settings.scenario).id, now: Date.now() })}>{t('checkin.skipWait')}</button></section><figure><img src={state.photos.headshot} alt={t('checkin.submittedHeadshotAlt')} /><figcaption>{t('checkin.submittedCaption')}</figcaption></figure></div>}
-        {state.step === 11 && state.greeter?.phase === 'action' && <section className="instruction-box"><h2>{t('checkin.greeterActionTitle')}</h2><p>{scenario?.message}</p>
+        {state.step === 11 && state.greeter?.phase === 'action' && <section className="instruction-box"><h2>{t('checkin.greeterActionTitle')}</h2><p>{greeterMessage}</p>
           {scenario?.kind === 'photo' && <button className="primary" onClick={() => dispatch({ type: 'GREETER_RETAKE' })}>{t('checkin.retakeRequested')}</button>}
           {scenario?.kind === 'item' && <button className="primary" onClick={() => dispatch({ type: 'GREETER', event: { type: 'CONFIRM_ITEM' } })}>{t('checkin.removedItem')}</button>}
           {scenario?.kind === 'room' && <RoomScan started={state.greeter.started} views={state.greeter.views} onView={(view, checked) => dispatch({ type: 'GREETER', event: { type: 'VIEW', view, checked } })} onComplete={() => dispatch({ type: 'GREETER', event: { type: 'FINISH_SCAN', now: Date.now() } })} />}
@@ -125,7 +126,7 @@ export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => 
         {state.step === 12 && <div className="completion-panel"><div className="completion-icon" aria-hidden="true">✓</div><p className="checkin-lead">{t('checkin.s12Lead')}</p><p>{t('checkin.s12Note')}</p><button className="primary" onClick={onLaunch}>{t('checkin.launchExam')}</button></div>}
       </section>
     </main>
-    <ChatPanel incoming={state.greeter?.phase === 'approved' ? t('checkin.greeterApprovedChat') : scenario?.message ?? ''} />
+    <ChatPanel incoming={state.greeter?.phase === 'approved' ? t('checkin.greeterApprovedChat') : greeterMessage ?? ''} />
     <Stepper step={state.step} />
     <footer className="portal-footer">{t('app.disclaimer')}</footer>
   </div>;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { accountRequest } from './account-client';
 import { getAttempt, getExamHistory, type ExamSnapshot, type SavedHistory } from './attempt-client';
 import { examConfigs } from './data/exams';
@@ -73,29 +73,39 @@ export function SavedExamsPage({ library, onOpen, activeExamId }: {
   </section>;
 }
 
-function RetryQuestion({ attemptId, question, number, original, reviewed, onReviewed }: {
-  attemptId: string; question: Question; number: number; original: string[]; reviewed: boolean; onReviewed: (id: string) => void;
+type ReviewAdvance = { reviewed: string[]; nextQuestionId: string | null };
+type ReviewSubmission = { correct: false } | ({ correct: true } & ReviewAdvance);
+type ReviewPosition = { attemptId: string | null; questionId: string | null };
+
+function RetryQuestion({ attemptId, question, number, original, reviewed, open, onToggle, onReviewed }: {
+  attemptId: string; question: Question; number: number; original: string[]; reviewed: boolean;
+  open: boolean; onToggle: () => void; onReviewed: (result: ReviewAdvance) => void;
 }) {
   const { t } = useI18n();
   const [answer, setAnswer] = useState<string[]>([]);
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<'incorrect' | 'error'>();
+  const summary = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (open) summary.current?.focus();
+  }, [open]);
+
   async function check() {
     setPending(true);
     setFeedback(undefined);
     try {
-      const result = await accountRequest<{ correct: boolean }>('/api/mistake-review', {
+      const result = await accountRequest<ReviewSubmission>('/api/mistake-review', {
         body: { attemptId, questionId: question.id, answer },
       });
-      if (result.correct) onReviewed(question.id);
+      if (result.correct) onReviewed(result);
       else setFeedback('incorrect');
     } catch { setFeedback('error'); }
     finally { setPending(false); }
   }
 
   return <li>
-    <details>
-      <summary>{t('exam.questionNum', { num: number })}{question.domain && ` · ${question.domain}`}
+    <details open={open}>
+      <summary ref={summary} onClick={event => { event.preventDefault(); if (!pending) onToggle(); }}>{t('exam.questionNum', { num: number })}{question.domain && ` · ${question.domain}`}
         {reviewed && <span className="reviewed-status">{t('study.reviewed')}</span>}
       </summary>
       <fieldset disabled={pending} className="study-retry">
@@ -124,17 +134,24 @@ export function ReviewMistakesPage() {
   const [pendingOnly, setPendingOnly] = useState(false);
   const [error, setError] = useState<'history' | 'report'>();
   const [retry, setRetry] = useState(0);
+  const [position, setPosition] = useState<ReviewPosition>();
+  const [openQuestion, setOpenQuestion] = useState<string | null>(null);
+  const [savingPosition, setSavingPosition] = useState(false);
+  const [positionError, setPositionError] = useState(false);
+  const selectedAttempt = useRef('');
 
   useEffect(() => {
     if (attempts) return;
     let mounted = true;
-    getExamHistory(true).then(({ entries }) => {
+    Promise.all([getExamHistory(true), accountRequest<ReviewPosition>('/api/account-study-state')]).then(([{ entries }, saved]) => {
       if (!mounted) return;
       const eligible = entries.filter(entry => entry.source === 'server' && (entry.status === 'submitted' || entry.status === 'expired')
         && Object.values(entry.domains).some(domain => domain.correct < domain.total))
         .sort((a, b) => b.date - a.date);
       setAttempts(eligible);
-      setSelected(eligible[0]?.id ?? '');
+      setPosition(saved);
+      selectedAttempt.current = eligible.find(entry => entry.id === saved.attemptId)?.id ?? eligible[0]?.id ?? '';
+      setSelected(selectedAttempt.current);
     }).catch(() => { if (mounted) setError('history'); });
     return () => { mounted = false; };
   }, [attempts, retry]);
@@ -160,6 +177,27 @@ export function ReviewMistakesPage() {
   const reviewed = new Set(current ? loaded?.reviewed : []);
   const mistakes = current?.questions.map((question, index) => ({ question, index, answer: current.attempt.answers[question.id] ?? [] }))
     .filter(({ question, answer }) => !isCorrect(question, answer));
+  async function resume(attemptId: string, questionId: string | null) {
+    if (savingPosition) return;
+    setSavingPosition(true);
+    setPositionError(false);
+    try {
+      const result = await accountRequest<{ questionId: string | null; reviewed: string[] }>('/api/review-position', {
+        body: { attemptId, questionId },
+      });
+      applyProgress(attemptId, { reviewed: result.reviewed, nextQuestionId: result.questionId });
+    } catch { setPositionError(true); }
+    finally { setSavingPosition(false); }
+  }
+
+  function applyProgress(attemptId: string, result: ReviewAdvance) {
+    setPosition({ attemptId, questionId: result.nextQuestionId });
+    if (selectedAttempt.current !== attemptId) return;
+    setLoaded(previous => previous?.report.id === attemptId ? { ...previous, reviewed: result.reviewed } : previous);
+    setOpenQuestion(result.nextQuestionId);
+  }
+
+  const hasPending = mistakes?.some(({ question }) => !reviewed.has(question.id));
   return <section className="study-library">
     <h1>{t('study.reviewMistakes')}</h1>
     <p>{t('study.mistakesDescription')}</p>
@@ -173,7 +211,10 @@ export function ReviewMistakesPage() {
     {attempts && !attempts.length && <p>{t('study.mistakesEmpty')}</p>}
     {!!attempts?.length && <>
       <label className="exam-picker">{t('study.selectAttempt')}<select value={selected} onChange={event => {
+        selectedAttempt.current = event.target.value;
         setSelected(event.target.value);
+        setOpenQuestion(null);
+        setPositionError(false);
         setError(undefined);
       }}>{attempts.map(entry => <option key={entry.id} value={entry.id}>{entry.examCode} · {new Date(entry.date).toLocaleString(locale)}</option>)}</select></label>
       {!current && !error && <p role="status">{t('study.loading')}</p>}
@@ -181,13 +222,23 @@ export function ReviewMistakesPage() {
         <p>{t('study.mistakeCount', { count: mistakes?.length ?? 0 })} · <a className="text-link" href={`/report/${encodeURIComponent(current.id)}`}>{t('dash.viewScoreReport')}</a></p>
         <div className="study-review-controls">
           <p role="status">{t('study.reviewProgress', { done: mistakes?.filter(({ question }) => reviewed.has(question.id)).length ?? 0, total: mistakes?.length ?? 0 })}</p>
+          {hasPending && <button type="button" className="primary" disabled={savingPosition}
+            onClick={() => void resume(current.id, position?.attemptId === current.id ? position.questionId : null)}>
+            {t('study.continueReview')}
+          </button>}
           <label><input type="checkbox" checked={pendingOnly} onChange={event => setPendingOnly(event.target.checked)} /> {t('study.pendingOnly')}</label>
         </div>
+        {positionError && <p role="alert" className="fail">{t('study.progressError')}</p>}
+        {openQuestion === null && !hasPending && <p role="status">{t('study.reviewComplete')}</p>}
         <ol className="study-list study-questions">{mistakes?.filter(({ question }) => !pendingOnly || !reviewed.has(question.id)).map(({ question, index, answer }) =>
-          <RetryQuestion key={`${current.id}:${question.id}`} attemptId={current.id} question={question} number={index + 1} original={answer} reviewed={reviewed.has(question.id)} onReviewed={id => {
-            setLoaded(previous => previous?.report.id === current.id && !previous.reviewed.includes(id)
-              ? { ...previous, reviewed: [...previous.reviewed, id] } : previous);
-          }} />
+          <RetryQuestion key={`${current.id}:${question.id}`} attemptId={current.id} question={question} number={index + 1} original={answer} reviewed={reviewed.has(question.id)}
+            open={openQuestion === question.id}
+            onToggle={() => {
+              if (openQuestion === question.id || reviewed.has(question.id)) {
+                setOpenQuestion(openQuestion === question.id ? null : question.id);
+              } else void resume(current.id, question.id);
+            }}
+            onReviewed={result => applyProgress(current.id, result)} />
         )}</ol>
       </>}
     </>}

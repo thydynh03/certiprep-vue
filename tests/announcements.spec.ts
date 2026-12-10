@@ -1,63 +1,67 @@
 import { expect, test } from '@playwright/test';
-import { expectExamQuestion, openPracticeAgreement, registerCandidate } from './browser-fixtures';
+import { candidatePassword, expectExamQuestion, openPracticeAgreement, registerCandidate } from './browser-fixtures';
 
-test('the first-visit Swipelate preview fades and the pinned menu only opens on demand', async ({ page }) => {
+test('the bell is signed-in only and read status follows the account', async ({ page, context, browser, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
-  const dialog = page.getByRole('dialog', { name: 'Read English practice questions with more confidence' });
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   const bell = page.getByRole('button', { name: 'Announcements', exact: true });
-  const dropdown = page.getByRole('region', { name: 'System announcements' });
-  const preview = page.getByRole('status').filter({ hasText: 'Swipelate' });
-  await expect(preview).toBeVisible();
-  await expect(dialog).toBeHidden();
-  await expect(dropdown).toBeHidden();
+  await expect(bell).toHaveCount(0);
+  await page.goto('/login');
+  await expect(bell).toHaveCount(0);
+  await expect(page.locator('.credentials-links')).toHaveCSS('column-gap', '20px');
+
+  const candidate = await registerCandidate(context, origin);
+  await page.goto('/profile');
   await expect(bell).toHaveAttribute('aria-description', 'Unread announcement');
-  await expect(preview).toHaveCount(0, { timeout: 6500 });
-  await expect(bell).toHaveAttribute('aria-description', 'Unread announcement');
-  await page.reload();
-  await expect(bell).toBeVisible();
-  await expect(preview).toHaveCount(0);
-  await expect(dialog).toBeHidden();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const dropdown = page.getByRole('region', { name: 'System announcements' });
+  await expect(dropdown).toBeHidden();
   await bell.click();
   await expect(dropdown.getByText(/Pinned/)).toBeVisible();
-  const dropdownBox = (await dropdown.boundingBox())!;
-  expect(dropdownBox.x).toBeGreaterThanOrEqual(0);
-  expect(dropdownBox.x + dropdownBox.width).toBeLessThanOrEqual(320);
+  const box = (await dropdown.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
   await page.keyboard.press('Escape');
   await expect(dropdown).toBeHidden();
   await bell.click();
   await dropdown.getByRole('button', { name: 'Read recommendation' }).click();
-  await expect(dialog).toBeVisible();
-  const logo = dialog.getByRole('img', { name: 'Swipelate' });
-  await expect(logo).toBeVisible();
-  await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(256);
-  const link = dialog.getByRole('link', { name: 'Explore Swipelate' });
-  await expect(link).toHaveAttribute('href', 'https://swipelate.com/');
-  await expect(link).toHaveAttribute('target', '_blank');
+  const dialog = page.getByRole('dialog', { name: 'Read English practice questions with more confidence' });
+  await expect(dialog.getByRole('img', { name: 'Swipelate' })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: 'Explore Swipelate' })).toHaveAttribute('href', 'https://swipelate.com/');
   await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(bell).toBeFocused();
   await expect(bell).not.toHaveAttribute('aria-description', 'Unread announcement');
-  await page.getByRole('button', { name: /Switch language to Vietnamese/ }).click();
-  await page.getByRole('button', { name: 'Thông báo', exact: true }).click();
-  await page.getByRole('region', { name: 'Thông báo hệ thống' }).getByRole('button', { name: 'Xem gợi ý' }).click();
-  await expect(page.getByRole('dialog', { name: 'Đọc đề tiếng Anh tự tin hơn' })).toBeVisible();
-  await page.reload();
-  await expect(preview).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Thông báo', exact: true })).not.toHaveAttribute('aria-description');
+
+  const fresh = await browser.newContext();
+  try {
+    await expect(await fresh.request.post(origin + '/api/auth/login', {
+      headers: { Origin: origin }, data: { email: candidate.email, password: candidatePassword },
+    })).toBeOK();
+    const otherPage = await fresh.newPage();
+    const state = otherPage.waitForResponse(response => response.url() === origin + '/api/account-study-state');
+    await otherPage.goto(origin + '/saved-exams');
+    expect(await (await state).json()).toMatchObject({ noticeRead: true });
+    const otherBell = otherPage.getByRole('button', { name: 'Announcements', exact: true });
+    await expect(otherBell).toBeVisible();
+    await expect(otherBell).not.toHaveAttribute('aria-description');
+    await registerCandidate(fresh, origin);
+    await otherPage.reload();
+    await expect(otherBell).toHaveAttribute('aria-description', 'Unread announcement');
+  } finally {
+    await fresh.close();
+  }
 });
 
-test('the catalog shows the recommendation for signed-in candidates without interrupting the exam', async ({ page, context, baseURL }) => {
-  await registerCandidate(context, new URL(baseURL!).origin, { showStudyNotice: true });
-  await page.goto('/');
-  const preview = page.getByRole('status').filter({ hasText: 'Swipelate' });
-  await expect(preview).toBeVisible();
+test('the bell stays available during setup and hidden during the exam', async ({ page, context, baseURL }) => {
+  await registerCandidate(context, new URL(baseURL!).origin);
+  await page.goto('/exam-details');
   const bell = page.getByRole('banner', { name: 'Account actions' }).getByRole('button', { name: 'Announcements' });
   await expect(bell).toBeVisible();
-  await page.goto('/exam-details');
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept').check();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
   await expectExamQuestion(page, 1);
-  await expect(bell).toHaveCount(0);
-  await expect(preview).toHaveCount(0);
+  await expect(bell).toBeHidden();
 });
