@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <script>
       try {
         var m = document.querySelector('meta[name="color-scheme"]');
         var s = localStorage.getItem('color-scheme');
-        if (m && (s === 'light' || s === 'dark')) m.content = s;
-        var resolved = (s === 'light' || s === 'dark') ? s : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        if (m && (s === 'dark' || s === 'system')) m.content = s === 'system' ? 'light dark' : s;
+        var resolved = s === 'dark' || (s === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
         document.documentElement.dataset.theme = resolved;
         var l = localStorage.getItem('certiprep.lang');
         if (l === 'vi' || l === 'en') document.documentElement.lang = l;

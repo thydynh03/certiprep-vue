@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: "Open Sans", "Segoe UI", Arial, Helvetica, sans-serif;
   color: #333;
   background: white;
@@ -55,6 +55,7 @@
 
 :root[data-theme="dark"] body,
 :root[data-theme="dark"] {
+  color-scheme: dark;
   background: #0f172a;
   color: #e2e8f0;
 }
@@ -782,3 +783,18 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
   .candidate-sidebar.expanded > :is(a, button) { width: auto; flex: 1 1 auto; }
   .candidate-sidebar > :is(a, button).selected { box-shadow: inset 0 -3px var(--teal); }
 }
+
+.study-library { max-width: 920px; margin-inline: auto; }
+.study-library h1 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 720; margin-bottom: 8px; }
+.study-library > p { margin-bottom: 14px; }
+.study-list { display: grid; gap: 12px; padding: 0; list-style: none; margin-block: 16px; }
+.study-list > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; background: white; border: 1px solid #cbd7d7; border-radius: 8px; overflow-wrap: anywhere; }
+.study-list h2 { font-weight: 650; }
+.study-actions, .study-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.study-heading-actions { justify-content: space-between; margin-bottom: 14px; }
+.study-questions > li { display: block; }
+.study-questions > li > :not(h2) { margin-top: 10px; }
+.study-questions details p { margin-top: 8px; }
+.study-questions summary { cursor: pointer; font-weight: 650; }
+:root[data-theme="dark"] .study-list > li { background: var(--dark-panel); border-color: var(--dark-line); }
+:root[data-theme="dark"] .study-questions summary { color: var(--dark-link); }
