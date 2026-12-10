@@ -29,6 +29,9 @@ test('the first-visit Swipelate preview fades and the pinned menu only opens on 
   await bell.click();
   await dropdown.getByRole('button', { name: 'Read recommendation' }).click();
   await expect(dialog).toBeVisible();
+  const logo = dialog.getByRole('img', { name: 'Swipelate' });
+  await expect(logo).toBeVisible();
+  await expect.poll(() => logo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBe(256);
   const link = dialog.getByRole('link', { name: 'Explore Swipelate' });
   await expect(link).toHaveAttribute('href', 'https://swipelate.com/');
   await expect(link).toHaveAttribute('target', '_blank');

@@ -84,8 +84,13 @@ export default function Announcements({ showIntro = false }: { showIntro?: boole
       </article>
     </div>
     <dialog ref={dialog} className="announcement-dialog" aria-labelledby={title} aria-describedby={description} onClose={() => trigger.current?.focus()}>
-      <p className="announcement-category">{t('notice.category')}</p>
-      <h2 id={title}>{t('notice.title')}</h2>
+      <div className="announcement-heading">
+        <img src="/logos/swipelate.png" alt="Swipelate" width="48" height="48" loading="lazy" decoding="async" />
+        <div>
+          <p className="announcement-category">{t('notice.category')}</p>
+          <h2 id={title}>{t('notice.title')}</h2>
+        </div>
+      </div>
       <p id={description}>{t('notice.body')}</p>
       <div className="announcement-actions">
         <button type="button" className="secondary" autoFocus onClick={() => dialog.current?.close()}>{t('common.close')}</button>

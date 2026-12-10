@@ -43,6 +43,8 @@
 .study-library .study-vocabulary { font-size: .9rem; }
 
 .announcement-dialog::backdrop { background: rgb(5 24 22 / 58%); }
+.announcement-heading { display: flex; align-items: flex-start; gap: .75rem; }
+.announcement-heading img { flex: none; width: 3rem; height: 3rem; border-radius: .65rem; }
 .announcement-category { font-size: .875rem; font-weight: 650; color: #305d55; }
 .announcement-dialog h2 { margin-block: .35rem .75rem; font-size: clamp(1.35rem, 4vw, 1.75rem); font-weight: 750; line-height: 1.2; }
 .announcement-dialog p { line-height: 1.6; }
