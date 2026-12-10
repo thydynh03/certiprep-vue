@@ -33,14 +33,17 @@ function PracticeLockDialog({ pending }: { pending: boolean }) {
 
 type SessionView = { status: 'checking' | 'unavailable' } | { status: 'ready'; user: AccountUser | null };
 
-function AccountFrame({ children, showAnnouncements = false, catalog = false }: {
-  children: ReactNode; showAnnouncements?: boolean; catalog?: boolean;
+function AccountFrame({ children, catalog = false }: {
+  children: ReactNode; catalog?: boolean;
 }) {
   const { t } = useI18n();
   return <div className="account-portal">
-    <header className="account-brand"><span className="account-brand-mark" aria-hidden="true">CP</span>{t('app.brand')}<GlobalControls />
-      {showAnnouncements && <Announcements showIntro />}
-      {catalog && <a className="public-sign-in" href="/login">{t('auth.signInTab')}</a>}
+    <header className="account-brand">
+      <a className="workspace-brand" href="/">{t('app.brand')}</a>
+      <div className="workspace-tools">
+        <GlobalControls />
+        {catalog && <a className="public-sign-in" href="/login">{t('auth.signInTab')}</a>}
+      </div>
     </header>
     <main className={catalog ? 'public-catalog-main' : 'account-main'}>{children}</main>
     <footer className="account-footer">{t('app.portal')}</footer>
@@ -134,15 +137,17 @@ function CredentialsForm({ onAuthenticated, turnstileSiteKey }: {
           {register ? (pending ? t('auth.registering') : t('auth.registerBtn')) : (pending ? t('auth.signingIn') : t('auth.signInBtn'))}
         </button>
       </form>
-      <button className="account-switch" type="button" disabled={pending} onClick={() => {
-        setError('');
-        setTurnstileToken(null);
-        history.pushState(null, '', (register ? '/login' : '/register') + location.search);
-        setRegister(!register);
-      }}>
-        {register ? t('auth.signInTab') : t('auth.registerTab')}
-      </button>
-      <a className="text-link" href="/">{t('common.backToCourses')}</a>
+      <div className="credentials-links">
+        <button className="account-switch" type="button" disabled={pending} onClick={() => {
+          setError('');
+          setTurnstileToken(null);
+          history.pushState(null, '', (register ? '/login' : '/register') + location.search);
+          setRegister(!register);
+        }}>
+          {register ? t('auth.signInTab') : t('auth.registerTab')}
+        </button>
+        <a className="text-link" href="/">{t('common.backToCourses')}</a>
+      </div>
     </section>
   </AccountFrame>;
 }
@@ -308,7 +313,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
   if (session.status !== 'ready') return <OfflinePage onRetry={() => { void refresh(); }} />;
 
   if (session.user && isAuthPath(location.pathname)) return <AccountRedirect user={session.user} />;
-  if (!session.user && isPublicCatalogPath(location.pathname)) return <AccountFrame catalog showAnnouncements>
+  if (!session.user && isPublicCatalogPath(location.pathname)) return <AccountFrame catalog>
     <Suspense fallback={<p role="status">{t('study.loading')}</p>}><PublicCatalog /></Suspense>
   </AccountFrame>;
   if (!session.user && !isAuthPath(location.pathname)) return <AccountRedirect />;
@@ -318,13 +323,15 @@ export default function AccountPortal({ initialAdmin = false, children }: {
     <NetworkBanner onRetry={() => { void refresh(false); }} />
     <header className="account-session-bar" aria-label="Account actions">
       <a className="workspace-brand" href="/">{t('app.brand')}</a>
-      <div className="workspace-actions">
-        <a className="account-profile-link" href="/profile">{session.user.displayName}</a>
-        {session.user.role === 'candidate' && <div id="workspace-announcements" className="announcement-slot" />}
+      <div className="workspace-tools">
         <GlobalControls />
+        <Announcements />
+      </div>
+      <nav className="workspace-actions" aria-label={t('auth.accountActions')}>
+        <a className="account-profile-link" href="/profile" title={session.user.displayName}>{session.user.displayName}</a>
         {session.user.role === 'admin' && !showAdmin && <button type="button" onClick={() => location.assign('/admin-cert')}>{t('auth.adminDashboard')}</button>}
         <button type="button" onClick={() => { void signOut(); }} disabled={signingOut}>{signingOut ? t('auth.signingOut') : t('auth.signOut')}</button>
-      </div>
+      </nav>
     </header>
     {signOutError && <p role="alert" className="account-session-error">{signOutError}</p>}
     {initialAdmin && session.user.role !== 'admin'

@@ -37,22 +37,20 @@ test('room scan gates approval on checklist and countdown', async ({ page, candi
   await page.clock.fastForward(31000); await page.getByRole('button', { name: 'Complete room scan' }).click();
   await expect(page.getByRole('heading', { name: 'Greeter approved' })).toBeVisible();
 });
-for (const strict of [false, true]) test(`exam warnings strict=${strict}`, async ({ page }) => {
+test('elapsed time alone produces no proctor warnings', async ({ page, candidate }) => {
   await isolateProctorSignals(page);
   await page.goto('/exam-details');
-  await page.getByLabel('Proctor message frequency').selectOption('normal');
-  if (strict) await page.getByLabel('Proctoring monitor').selectOption('strict');
+  await page.evaluate(key => localStorage.setItem(key, JSON.stringify({ frequency: 'normal' })), candidate.storageKey('certiprep.practice.settings'));
+  await page.reload();
+  await expect(page.getByLabel('Proctor message frequency')).toHaveCount(0);
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept this practice agreement.').check();
   await page.clock.install();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
   await expectExamQuestion(page, 1);
   await page.clock.runFor(181000);
-  if (strict) await expect(page.getByRole('heading', { name: 'Exam revoked (simulation)' })).toBeVisible();
-  else {
-    await expect(page.getByRole('alert')).toContainText('Proctor warning 3');
-    await expectExamQuestion(page, 1);
-  }
+  await expect(page.locator('.proctor-warning')).toHaveCount(0);
+  await expectExamQuestion(page, 1);
 });
 
 test('mobile retake replaces only rejected photo and QR host is selectable', async ({ page, browser, candidate }) => {
@@ -80,4 +78,13 @@ test('mobile retake replaces only rejected photo and QR host is selectable', asy
   await expect(phone.getByRole('heading', { name: 'Mobile check-in complete' })).toBeVisible(); await expect(page.getByRole('heading', { name: 'Review your photos' })).toBeVisible();
   expect(await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)!).photos.headshot, key)).toBe('data:image/jpeg;base64,AA==');
   await page.getByRole('button', { name: 'Submit photos', exact: true }).click(); await page.getByRole('button', { name: 'Join greeter queue' }).click(); await expect(page.getByRole('heading', { name: 'Greeter approved' })).toBeVisible(); await phone.close();
+});
+
+test('Vietnamese translates the greeter scenario options', async ({ page }) => {
+  await page.goto('/exam-details');
+  await page.getByRole('button', { name: /Switch language to Vietnamese/ }).click();
+  const scenario = page.getByLabel('Kịch bản tiếp đón');
+  await expect(scenario.getByRole('option', { name: 'Duyệt ngay', exact: true })).toBeAttached();
+  await expect(scenario.getByRole('option', { name: 'Ảnh chân dung bị mờ', exact: true })).toBeAttached();
+  await expect(scenario.getByRole('option', { name: 'Ngắt màn hình thứ hai', exact: true })).toBeAttached();
 });

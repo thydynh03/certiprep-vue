@@ -1,7 +1,7 @@
 .announcements-icon { display: inline-flex; position: relative; }
 .announcements-unread { position: absolute; inset: 0 -2px auto auto; width: 7px; height: 7px; border-radius: 50%; background: #d2472f; }
 
-.announcement-dialog, .announcements-dropdown, .announcements-preview {
+.announcement-dialog, .announcements-dropdown {
   font-size: 1rem;
   font-weight: 400;
   letter-spacing: normal;
@@ -20,21 +20,13 @@
   padding: clamp(1rem, 4vw, 1.75rem);
 }
 
-.announcements-dropdown, .announcements-preview {
+.announcements-dropdown {
   position: fixed;
   inset: auto;
   margin: 0;
   width: min(21rem, calc(100vw - 2rem));
   padding: .9rem;
 }
-.announcements-preview { z-index: 15; pointer-events: none; animation: announcement-fade-out 4.4s both; }
-.announcements-preview strong { font-size: .85rem; }
-.announcements-preview p { margin-top: .25rem; font-size: .95rem; }
-@keyframes announcement-fade-out {
-  0%, 76% { opacity: 1; }
-  100% { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) { .announcements-preview { animation: none; } }
 .announcements-dropdown h2 { font-size: 1rem; font-weight: 750; }
 .announcement-pinned { display: grid; gap: .4rem; margin-top: .55rem; padding: .7rem; border-radius: .65rem; background: #edf7f3; }
 .announcement-pinned h3 { font-size: .95rem; font-weight: 650; }
@@ -50,9 +42,8 @@
 .announcement-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; margin-top: 1.35rem; }
 .announcement-actions :is(button, a) { min-height: 44px; }
 .announcement-actions a { display: inline-flex; align-items: center; gap: .4rem; }
-:root[data-theme="dark"] :is(.announcement-dialog, .announcements-dropdown, .announcements-preview) { background: #162925; color: #eff9f5; }
+:root[data-theme="dark"] :is(.announcement-dialog, .announcements-dropdown) { background: #162925; color: #eff9f5; }
 :root[data-theme="dark"] .announcement-pinned { background: #253e37; }
 :root[data-theme="dark"] :is(.announcement-pinned, .study-vocabulary) .text-link { color: #aad7ca; }
 :root[data-theme="dark"] .announcement-category { color: #aad7ca; }
-.account-session-bar .announcements-button { text-decoration: none; }
-.announcement-slot:empty { display: none; }
+.account-workspace:has(> .exam-shell) .announcements-button { display: none; }

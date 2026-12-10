@@ -1,13 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { accountRequest } from './account-client';
 import { useI18n } from './i18n';
 import './announcements.css';
 
-const SWIPELATE_NOTICE_KEY = 'certiprep.notice.swipelate.v1';
-const SWIPELATE_INTRO_KEY = 'certiprep.notice.swipelate.intro.v1';
-const INTRO_DURATION_MS = 4400;
 export const SWIPELATE_URL = 'https://swipelate.com/';
-let readInTab = false;
-let introShownInTab = false;
 
 function locatePanel(panel: HTMLElement, anchor: HTMLButtonElement) {
   const { bottom, right } = anchor.getBoundingClientRect();
@@ -16,7 +12,7 @@ function locatePanel(panel: HTMLElement, anchor: HTMLButtonElement) {
   panel.style.right = `min(${offset}px, max(1rem, calc(100vw - 22rem)))`;
 }
 
-export default function Announcements({ showIntro = false }: { showIntro?: boolean }) {
+export default function Announcements() {
   const { t } = useI18n();
   const title = useId();
   const description = useId();
@@ -24,43 +20,30 @@ export default function Announcements({ showIntro = false }: { showIntro?: boole
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const intro = useRef<HTMLDivElement>(null);
-  const [showPreview, setShowPreview] = useState(false);
-  const [unread, setUnread] = useState(() => {
-    try { return !readInTab && !localStorage.getItem(SWIPELATE_NOTICE_KEY); }
-    catch { return !readInTab; }
-  });
+  const [unread, setUnread] = useState<boolean>();
+  const [readError, setReadError] = useState(false);
 
   useEffect(() => {
-    if (!showIntro || !unread || introShownInTab) return;
-    try {
-      if (localStorage.getItem(SWIPELATE_INTRO_KEY)) return;
-      localStorage.setItem(SWIPELATE_INTRO_KEY, 'shown');
-    } catch { /* The tab also remembers the preview. */ }
-    introShownInTab = true;
-    setShowPreview(true);
-  }, [showIntro, unread]);
-
-  useEffect(() => {
-    if (!showPreview || !intro.current || !trigger.current) return;
-    locatePanel(intro.current, trigger.current);
-    const timer = window.setTimeout(() => setShowPreview(false), INTRO_DURATION_MS);
-    return () => window.clearTimeout(timer);
-  }, [showPreview]);
+    const controller = new AbortController();
+    accountRequest<{ noticeRead: boolean }>('/api/account-study-state', { signal: controller.signal })
+      .then(state => { if (!controller.signal.aborted) setUnread(current => current ?? !state.noticeRead); })
+      .catch(() => { if (!controller.signal.aborted) setReadError(true); });
+    return () => controller.abort();
+  }, []);
 
   function readRecommendation() {
-    readInTab = true;
-    setUnread(false);
-    try { localStorage.setItem(SWIPELATE_NOTICE_KEY, 'seen'); } catch { /* The tab remembers which notice was read. */ }
+    setReadError(false);
     menu.current?.hidePopover();
     dialog.current?.showModal();
+    void accountRequest('/api/announcements/read', { body: {} })
+      .then(() => setUnread(false))
+      .catch(() => setReadError(true));
   }
 
   return <>
     <button type="button" ref={trigger} className="icon-control-btn announcements-button"
       aria-label={t('notice.button')} aria-description={unread ? t('notice.unread') : undefined} title={t('notice.button')}
       popoverTarget={menuId} onClick={event => {
-        setShowPreview(false);
         if (menu.current) locatePanel(menu.current, event.currentTarget);
       }}>
       <span className="announcements-icon" aria-hidden="true">
@@ -70,10 +53,6 @@ export default function Announcements({ showIntro = false }: { showIntro?: boole
         {unread && <span className="announcements-unread" />}
       </span>
     </button>
-    {showPreview && <div ref={intro} className="announcements-preview" role="status">
-      <strong>{t('notice.category')} · Swipelate</strong>
-      <p>{t('notice.title')}</p>
-    </div>}
     <div id={menuId} ref={menu} popover="auto" className="announcements-dropdown" role="region" aria-label={t('notice.system')}>
       <h2>{t('notice.system')}</h2>
       <article className="announcement-pinned">
@@ -91,6 +70,7 @@ export default function Announcements({ showIntro = false }: { showIntro?: boole
         </div>
       </div>
       <p id={description}>{t('notice.body')}</p>
+      {readError && <p role="alert" className="fail">{t('notice.syncError')}</p>}
       <div className="announcement-actions">
         <button type="button" className="secondary" autoFocus onClick={() => dialog.current?.close()}>{t('common.close')}</button>
         <a className="primary" href={SWIPELATE_URL} target="_blank" rel="noopener noreferrer" onClick={() => dialog.current?.close()}>

@@ -32,11 +32,12 @@ test('check-in step 1 has no serious accessibility violations', async ({ page })
 test('exam question, review and report have no serious accessibility violations', async ({ page }) => {
   await page.goto('/exam-details');
   await page.getByLabel('Exam', { exact: true }).selectOption('demo');
+  await page.getByLabel('Mode', { exact: true }).selectOption('practice');
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept').check();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
-  await expect(page.getByRole('heading', { name: 'Question 1', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Question 1', exact: true })).toBeFocused();
+  await expect(page.getByRole('heading', { name: /^Question 1 ·/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Question 1 ·/ })).toBeFocused();
   await expectNoSeriousViolations(page, 'exam question');
   for (let question = 1; question < 10; question++) {
     await page.getByRole('button', { name: 'Next', exact: true }).click();
