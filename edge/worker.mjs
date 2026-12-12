@@ -145,7 +145,7 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
   const device = deviceFor(request, secure);
   const accounts = openEdgeAccounts(env.DB, { security: edgeSecurity(operations), ...(isolated && { registrationLimit: 250 }) });
   const administration = openEdgeAdministration(env.DB);
-  const attempts = openEdgeAttempts(env.DB);
+  const attempts = openEdgeAttempts(env.DB, { banksBucket: env.EXAM_BANKS ?? env.REPORTS });
   const audit = (action, actorId, targetId, outcome) => prepareAudit(env.DB, { action, actorId, targetId, outcome, traceId }).run();
   const userFor = () => accounts.getSession(cookie.rawId);
   async function requireUser() {
