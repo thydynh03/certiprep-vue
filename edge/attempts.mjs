@@ -8,6 +8,15 @@ import saa7 from '../src/data/exams/saa-c03-7.json' with { type: 'json' };
 import saa8 from '../src/data/exams/saa-c03-8.json' with { type: 'json' };
 import saa9 from '../src/data/exams/saa-c03-9.json' with { type: 'json' };
 import saa10 from '../src/data/exams/saa-c03-10.json' with { type: 'json' };
+import saaJbs1 from '../src/data/exams/saa-c03-jbs-1.json' with { type: 'json' };
+import saaJbs2 from '../src/data/exams/saa-c03-jbs-2.json' with { type: 'json' };
+import saaJbs3 from '../src/data/exams/saa-c03-jbs-3.json' with { type: 'json' };
+import saaJbs4 from '../src/data/exams/saa-c03-jbs-4.json' with { type: 'json' };
+import saaJbs5 from '../src/data/exams/saa-c03-jbs-5.json' with { type: 'json' };
+import saaJbs6 from '../src/data/exams/saa-c03-jbs-6.json' with { type: 'json' };
+import saaSpm1 from '../src/data/exams/saa-c03-spm-1.json' with { type: 'json' };
+import saaSpm2 from '../src/data/exams/saa-c03-spm-2.json' with { type: 'json' };
+import saaSpm3 from '../src/data/exams/saa-c03-spm-3.json' with { type: 'json' };
 import dva1 from '../src/data/exams/dva-c02.json' with { type: 'json' };
 import dva2 from '../src/data/exams/dva-c02-2.json' with { type: 'json' };
 import dva3 from '../src/data/exams/dva-c02-3.json' with { type: 'json' };
@@ -31,6 +40,9 @@ const banks = {
   'saa-c03-2': saa2, 'saa-c03-3': saa3, 'saa-c03-4': saa4,
   'saa-c03-5': saa5, 'saa-c03-6': saa6, 'saa-c03-7': saa7,
   'saa-c03-8': saa8, 'saa-c03-9': saa9, 'saa-c03-10': saa10,
+  'saa-c03-jbs-1': saaJbs1, 'saa-c03-jbs-2': saaJbs2, 'saa-c03-jbs-3': saaJbs3,
+  'saa-c03-jbs-4': saaJbs4, 'saa-c03-jbs-5': saaJbs5, 'saa-c03-jbs-6': saaJbs6,
+  'saa-c03-spm-1': saaSpm1, 'saa-c03-spm-2': saaSpm2, 'saa-c03-spm-3': saaSpm3,
   'dva-c02': dva1, 'dva-c02-2': dva2, 'dva-c02-3': dva3,
   'dva-c02-4': dva4, 'dva-c02-5': dva5, 'dva-c02-6': dva6, 'dva-c02-nds-1': dvaNds1,
   'demo-advanced': demo, 'aif-c01': aif, 'clf-c02': clf,
