@@ -25,6 +25,7 @@ import google from '../src/data/exams/gcp-cdl.json' with { type: 'json' };
 import { HISTORY_CAP } from '../src/history.ts';
 import { createAttemptDomain } from '../server/attempt-domain.mjs';
 import { prepareAudit } from './audit.mjs';
+import { importedEdgeBanks } from './imported-banks.mjs';
 
 const banks = {
   'saa-c03': saa,
@@ -35,6 +36,7 @@ const banks = {
   'dva-c02-4': dva4, 'dva-c02-5': dva5, 'dva-c02-6': dva6, 'dva-c02-nds-1': dvaNds1,
   'demo-advanced': demo, 'aif-c01': aif, 'clf-c02': clf,
   'az-900': az900, 'ai-900': ai900, 'ai-102': ai102, 'gcp-cdl': google,
+  ...importedEdgeBanks,
 };
 const {
   catalog, startBank, newAttempt, project, missing, stale, domainState,

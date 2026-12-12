@@ -1,0 +1,2821 @@
+[
+  {
+    "id": "aif-c01-ep",
+    "code": "AIF-C01",
+    "title": "AWS Certified AI Practitioner",
+    "provider": "aws",
+    "tier": "Foundational",
+    "minutes": 90,
+    "count": 65,
+    "passScore": 700,
+    "badge": "/logos/badges/aif-c01.png",
+    "setLabel": "ExamPrepper Bank",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 414,
+    "sourceFile": "examprepper_aws_certified_ai_practitioner_aif_c01_15.json",
+    "rawCount": 445,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 30,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "aip-c01",
+    "code": "AIP-C01",
+    "title": "AWS Certified Generative AI Developer - Professional",
+    "provider": "aws",
+    "tier": "Professional",
+    "minutes": 180,
+    "count": 75,
+    "passScore": 750,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 118,
+    "sourceFile": "examprepper_aws_certified_generative_ai_developer_professional_aip_c01_621.json",
+    "rawCount": 118,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ans-c01",
+    "code": "ANS-C01",
+    "title": "AWS Certified Advanced Networking - Specialty",
+    "provider": "aws",
+    "tier": "Specialty",
+    "minutes": 170,
+    "count": 65,
+    "passScore": 750,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 294,
+    "sourceFile": "examprepper_16_questions.json",
+    "rawCount": 294,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "clf-c02-ep-19",
+    "code": "CLF-C02",
+    "title": "AWS Certified Cloud Practitioner",
+    "provider": "aws",
+    "tier": "Foundational",
+    "minutes": 90,
+    "count": 65,
+    "passScore": 700,
+    "badge": "/logos/badges/clf-c02.png",
+    "setLabel": "ExamPrepper Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 965,
+    "sourceFile": "examprepper_aws_certified_cloud_practitioner_19.json",
+    "rawCount": 983,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 18
+    }
+  },
+  {
+    "id": "clf-c02-ep-20",
+    "code": "CLF-C02",
+    "title": "AWS Certified Cloud Practitioner",
+    "provider": "aws",
+    "tier": "Foundational",
+    "minutes": 90,
+    "count": 65,
+    "passScore": 700,
+    "badge": "/logos/badges/clf-c02.png",
+    "setLabel": "ExamPrepper Set 2",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 712,
+    "sourceFile": "examprepper_aws_certified_cloud_practitioner_clf_c02_20.json",
+    "rawCount": 719,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 7
+    }
+  },
+  {
+    "id": "dea-c01",
+    "code": "DEA-C01",
+    "title": "AWS Certified Data Engineer - Associate",
+    "provider": "aws",
+    "tier": "Associate",
+    "minutes": 130,
+    "count": 65,
+    "passScore": 720,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 318,
+    "sourceFile": "examprepper_aws_certified_data_engineer_associate_dea_c01_22.json",
+    "rawCount": 319,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 1,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "dop-c02-ep-24",
+    "code": "DOP-C02",
+    "title": "AWS Certified DevOps Engineer - Professional",
+    "provider": "aws",
+    "tier": "Professional",
+    "minutes": 180,
+    "count": 75,
+    "passScore": 750,
+    "badge": "/logos/badges/dop-c02.png",
+    "setLabel": "ExamPrepper Set 2",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 425,
+    "sourceFile": "examprepper_aws_certified_devops_engineer_professional_dop_c02_24.json",
+    "rawCount": 431,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 5,
+      "twoChoice": 0,
+      "invalidAnswer": 1,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "dop-c02-ep-36",
+    "code": "DOP-C02",
+    "title": "AWS Certified DevOps Engineer - Professional",
+    "provider": "aws",
+    "tier": "Professional",
+    "minutes": 180,
+    "count": 75,
+    "passScore": 750,
+    "badge": "/logos/badges/dop-c02.png",
+    "setLabel": "ExamPrepper Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 204,
+    "sourceFile": "examprepper_aws_devops_engineer_professional_36.json",
+    "rawCount": 208,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 2,
+      "twoChoice": 0,
+      "invalidAnswer": 1,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "dva-c02-ep-25",
+    "code": "DVA-C02",
+    "title": "AWS Certified Developer - Associate",
+    "provider": "aws",
+    "tier": "Associate",
+    "minutes": 130,
+    "count": 65,
+    "passScore": 720,
+    "badge": "/logos/badges/dva-c02.png",
+    "setLabel": "ExamPrepper Set 2",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 548,
+    "sourceFile": "examprepper_aws_certified_developer_associate_dva_c02_25.json",
+    "rawCount": 557,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 8,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "dva-c02-ep-26",
+    "code": "DVA-C02",
+    "title": "AWS Certified Developer - Associate",
+    "provider": "aws",
+    "tier": "Associate",
+    "minutes": 130,
+    "count": 65,
+    "passScore": 720,
+    "badge": "/logos/badges/dva-c02.png",
+    "setLabel": "ExamPrepper Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 435,
+    "sourceFile": "examprepper_aws_certified_developer_associate_26.json",
+    "rawCount": 443,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 7,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "sap-c02-ep-33",
+    "code": "SAP-C02",
+    "title": "AWS Certified Solutions Architect - Professional",
+    "provider": "aws",
+    "tier": "Professional",
+    "minutes": 180,
+    "count": 75,
+    "passScore": 750,
+    "badge": "/logos/badges/sap-c02.png",
+    "setLabel": "ExamPrepper Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 1016,
+    "sourceFile": "examprepper_aws_certified_solutions_architect_professional_33.json",
+    "rawCount": 1019,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 1,
+      "twoChoice": 2,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "sap-c02-ep-34",
+    "code": "SAP-C02",
+    "title": "AWS Certified Solutions Architect - Professional",
+    "provider": "aws",
+    "tier": "Professional",
+    "minutes": 180,
+    "count": 75,
+    "passScore": 750,
+    "badge": "/logos/badges/sap-c02.png",
+    "setLabel": "ExamPrepper Set 2",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 528,
+    "sourceFile": "examprepper_aws_certified_solutions_architect_professional_sap_c02_34.json",
+    "rawCount": 529,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "scs-c02",
+    "code": "SCS-C02",
+    "title": "AWS Certified Security - Specialty",
+    "provider": "aws",
+    "tier": "Specialty",
+    "minutes": 170,
+    "count": 65,
+    "passScore": 750,
+    "badge": "/logos/badges/scs-c02.png",
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 493,
+    "sourceFile": "examprepper_aws_certified_security_specialty_30.json",
+    "rawCount": 509,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 16,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "scs-c03",
+    "code": "SCS-C03",
+    "title": "AWS Certified Security - Specialty",
+    "provider": "aws",
+    "tier": "Specialty",
+    "minutes": 170,
+    "count": 65,
+    "passScore": 750,
+    "badge": "/logos/badges/scs-c02.png",
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 80,
+    "sourceFile": "examprepper_aws_certified_security_specialty_scs_c03_622.json",
+    "rawCount": 88,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 8,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "soa-c03",
+    "code": "SOA-C03",
+    "title": "AWS Certified CloudOps Engineer - Associate",
+    "provider": "aws",
+    "tier": "Associate",
+    "minutes": 130,
+    "count": 65,
+    "passScore": 720,
+    "badge": "/logos/badges/soa-c02.png",
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 197,
+    "sourceFile": "examprepper_aws_certified_cloudops_engineer_associate_soa_c03_620.json",
+    "rawCount": 197,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ab-100",
+    "code": "AB-100",
+    "title": "Microsoft Agentic AI Business Solutions Architect",
+    "provider": "azure",
+    "tier": "Expert",
+    "minutes": 120,
+    "count": 45,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 66,
+    "sourceFile": "examprepper_microsoft_ab_100_653.json",
+    "rawCount": 124,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 35,
+      "twoChoice": 10,
+      "invalidAnswer": 0,
+      "duplicateStem": 13
+    }
+  },
+  {
+    "id": "ab-210",
+    "code": "AB-210",
+    "title": "Microsoft AI Business Process Specialist",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4"
+    ],
+    "totalQuestions": 15,
+    "sourceFile": "examprepper_microsoft_ab_210_654.json",
+    "rawCount": 35,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 19,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "ab-250",
+    "code": "AB-250",
+    "title": "Microsoft AI Business Solutions Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 5"
+    ],
+    "totalQuestions": 5,
+    "sourceFile": "examprepper_microsoft_ab_250_655.json",
+    "rawCount": 10,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 5,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ab-410",
+    "code": "AB-410",
+    "title": "Microsoft AI Business Solutions Developer",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 73,
+    "sourceFile": "examprepper_microsoft_ab_410_656.json",
+    "rawCount": 156,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 68,
+      "twoChoice": 8,
+      "invalidAnswer": 0,
+      "duplicateStem": 7
+    }
+  },
+  {
+    "id": "ab-620",
+    "code": "AB-620",
+    "title": "Microsoft AI Transformation Leader",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 4"
+    ],
+    "totalQuestions": 20,
+    "sourceFile": "examprepper_microsoft_ab_620_657.json",
+    "rawCount": 55,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 28,
+      "twoChoice": 7,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ab-650",
+    "code": "AB-650",
+    "title": "Microsoft AI Business Operations",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 24,
+    "sourceFile": "examprepper_microsoft_ab_650_658.json",
+    "rawCount": 60,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 33,
+      "twoChoice": 3,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ab-730",
+    "code": "AB-730",
+    "title": "Microsoft AI Business Professional",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 49,
+    "sourceFile": "examprepper_microsoft_ab_730_659.json",
+    "rawCount": 89,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 40,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ab-731",
+    "code": "AB-731",
+    "title": "Microsoft AI Business Practitioner",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 45,
+    "sourceFile": "examprepper_microsoft_ab_731_660.json",
+    "rawCount": 100,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 55,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ab-900",
+    "code": "AB-900",
+    "title": "Microsoft Copilot and Agent Administration Fundamentals",
+    "provider": "azure",
+    "tier": "Foundational",
+    "minutes": 45,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 37,
+    "sourceFile": "examprepper_microsoft_ab_900_661.json",
+    "rawCount": 87,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 50,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ai-103",
+    "code": "AI-103",
+    "title": "Microsoft Azure AI Engineer Associate (AI-103)",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 95,
+    "sourceFile": "examprepper_microsoft_ai_103_662.json",
+    "rawCount": 163,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 55,
+      "twoChoice": 12,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "ai-200",
+    "code": "AI-200",
+    "title": "Microsoft Azure AI Solution Architect",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 6,
+    "sourceFile": "examprepper_microsoft_ai_200_663.json",
+    "rawCount": 28,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 19,
+      "twoChoice": 3,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ai-300",
+    "code": "AI-300",
+    "title": "Microsoft Azure AI Operations Specialist",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6"
+    ],
+    "totalQuestions": 50,
+    "sourceFile": "examprepper_microsoft_ai_300_664.json",
+    "rawCount": 107,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 47,
+      "twoChoice": 10,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ai-500",
+    "code": "AI-500",
+    "title": "Microsoft Azure AI Security Specialist",
+    "provider": "azure",
+    "tier": "Specialty",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4"
+    ],
+    "totalQuestions": 12,
+    "sourceFile": "examprepper_microsoft_ai_500_665.json",
+    "rawCount": 18,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 6,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "ai-901",
+    "code": "AI-901",
+    "title": "Microsoft Azure AI Fundamentals (AI-901)",
+    "provider": "azure",
+    "tier": "Foundational",
+    "minutes": 45,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 21,
+    "sourceFile": "examprepper_microsoft_ai_901_666.json",
+    "rawCount": 50,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 29,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "az-104",
+    "code": "AZ-104",
+    "title": "Microsoft Azure Administrator Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "badge": "/logos/badges/az-104.png",
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 12",
+      "Topic 13",
+      "Topic 14",
+      "Topic 15",
+      "Topic 16"
+    ],
+    "totalQuestions": 268,
+    "sourceFile": "examprepper_microsoft_az_104_45.json",
+    "rawCount": 606,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 210,
+      "twoChoice": 96,
+      "invalidAnswer": 0,
+      "duplicateStem": 32
+    }
+  },
+  {
+    "id": "az-120",
+    "code": "AZ-120",
+    "title": "Microsoft Azure for SAP Workloads Specialty",
+    "provider": "azure",
+    "tier": "Specialty",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 12"
+    ],
+    "totalQuestions": 184,
+    "sourceFile": "examprepper_microsoft_az_120_46.json",
+    "rawCount": 365,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 159,
+      "twoChoice": 19,
+      "invalidAnswer": 0,
+      "duplicateStem": 3
+    }
+  },
+  {
+    "id": "az-140",
+    "code": "AZ-140",
+    "title": "Microsoft Azure Virtual Desktop Specialty",
+    "provider": "azure",
+    "tier": "Specialty",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 12",
+      "Topic 13",
+      "Topic 14",
+      "Topic 15"
+    ],
+    "totalQuestions": 191,
+    "sourceFile": "examprepper_microsoft_az_140_47.json",
+    "rawCount": 350,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 129,
+      "twoChoice": 29,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "az-305",
+    "code": "AZ-305",
+    "title": "Microsoft Azure Solutions Architect Expert",
+    "provider": "azure",
+    "tier": "Expert",
+    "minutes": 120,
+    "count": 40,
+    "passScore": 700,
+    "badge": "/logos/badges/az-305.png",
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 13"
+    ],
+    "totalQuestions": 148,
+    "sourceFile": "examprepper_microsoft_az_305_55.json",
+    "rawCount": 339,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 136,
+      "twoChoice": 16,
+      "invalidAnswer": 0,
+      "duplicateStem": 39
+    }
+  },
+  {
+    "id": "az-400",
+    "code": "AZ-400",
+    "title": "Microsoft DevOps Engineer Expert",
+    "provider": "azure",
+    "tier": "Expert",
+    "minutes": 120,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 12",
+      "Topic 14",
+      "Topic 15",
+      "Topic 16",
+      "Topic 17",
+      "Topic 18"
+    ],
+    "totalQuestions": 271,
+    "sourceFile": "examprepper_microsoft_az_400_56.json",
+    "rawCount": 562,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 204,
+      "twoChoice": 70,
+      "invalidAnswer": 0,
+      "duplicateStem": 17
+    }
+  },
+  {
+    "id": "az-700",
+    "code": "AZ-700",
+    "title": "Microsoft Azure Network Engineer Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11"
+    ],
+    "totalQuestions": 147,
+    "sourceFile": "examprepper_microsoft_az_700_59.json",
+    "rawCount": 378,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 203,
+      "twoChoice": 19,
+      "invalidAnswer": 0,
+      "duplicateStem": 9
+    }
+  },
+  {
+    "id": "az-802",
+    "code": "AZ-802",
+    "title": "Microsoft Windows Server Hybrid Administrator",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 4",
+      "Topic 5",
+      "Topic 7"
+    ],
+    "totalQuestions": 9,
+    "sourceFile": "examprepper_microsoft_az_802_667.json",
+    "rawCount": 25,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 16,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "az-900-ep",
+    "code": "AZ-900",
+    "title": "Microsoft Azure Fundamentals",
+    "provider": "azure",
+    "tier": "Foundational",
+    "minutes": 45,
+    "count": 40,
+    "passScore": 700,
+    "badge": "/logos/badges/az-900.png",
+    "setLabel": "ExamPrepper Bank",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 144,
+    "sourceFile": "examprepper_microsoft_az_900_63.json",
+    "rawCount": 473,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 264,
+      "twoChoice": 60,
+      "invalidAnswer": 0,
+      "duplicateStem": 5
+    }
+  },
+  {
+    "id": "dp-300",
+    "code": "DP-300",
+    "title": "Microsoft Administering Azure SQL Solutions",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 11",
+      "Topic 12",
+      "Topic 13",
+      "Topic 15",
+      "Topic 17",
+      "Topic 19",
+      "Topic 20",
+      "Topic 21"
+    ],
+    "totalQuestions": 197,
+    "sourceFile": "examprepper_microsoft_dp_300_69.json",
+    "rawCount": 364,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 141,
+      "twoChoice": 20,
+      "invalidAnswer": 0,
+      "duplicateStem": 6
+    }
+  },
+  {
+    "id": "dp-420",
+    "code": "DP-420",
+    "title": "Microsoft Azure Cosmos DB Developer Specialty",
+    "provider": "azure",
+    "tier": "Specialty",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8"
+    ],
+    "totalQuestions": 91,
+    "sourceFile": "examprepper_microsoft_dp_420_70.json",
+    "rawCount": 179,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 69,
+      "twoChoice": 14,
+      "invalidAnswer": 0,
+      "duplicateStem": 5
+    }
+  },
+  {
+    "id": "dp-600",
+    "code": "DP-600",
+    "title": "Microsoft Fabric Analytics Engineer Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 111,
+    "sourceFile": "examprepper_microsoft_dp_600_72.json",
+    "rawCount": 214,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 78,
+      "twoChoice": 16,
+      "invalidAnswer": 0,
+      "duplicateStem": 9
+    }
+  },
+  {
+    "id": "dp-700",
+    "code": "DP-700",
+    "title": "Microsoft Fabric Data Engineer Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 88,
+    "sourceFile": "examprepper_microsoft_dp_700_73.json",
+    "rawCount": 148,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 44,
+      "twoChoice": 12,
+      "invalidAnswer": 0,
+      "duplicateStem": 4
+    }
+  },
+  {
+    "id": "dp-750",
+    "code": "DP-750",
+    "title": "Microsoft Fabric Data Architect",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4"
+    ],
+    "totalQuestions": 17,
+    "sourceFile": "examprepper_microsoft_dp_750_668.json",
+    "rawCount": 39,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 20,
+      "twoChoice": 2,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "dp-800",
+    "code": "DP-800",
+    "title": "Microsoft Fabric AI Data Specialist",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 20,
+    "sourceFile": "examprepper_microsoft_dp_800_669.json",
+    "rawCount": 48,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 26,
+      "twoChoice": 2,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "dp-900",
+    "code": "DP-900",
+    "title": "Microsoft Azure Data Fundamentals",
+    "provider": "azure",
+    "tier": "Foundational",
+    "minutes": 45,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 127,
+    "sourceFile": "examprepper_microsoft_dp_900_74.json",
+    "rawCount": 307,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 170,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 10
+    }
+  },
+  {
+    "id": "gh-200",
+    "code": "GH-200",
+    "title": "GitHub Actions",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 45,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4"
+    ],
+    "totalQuestions": 90,
+    "sourceFile": "examprepper_microsoft_gh_200_671.json",
+    "rawCount": 92,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 2,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "gh-500",
+    "code": "GH-500",
+    "title": "GitHub Advanced Security",
+    "provider": "azure",
+    "tier": "Specialty",
+    "minutes": 100,
+    "count": 45,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5"
+    ],
+    "totalQuestions": 25,
+    "sourceFile": "examprepper_microsoft_gh_500_673.json",
+    "rawCount": 25,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "gh-600",
+    "code": "GH-600",
+    "title": "GitHub Administration",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 45,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7"
+    ],
+    "totalQuestions": 38,
+    "sourceFile": "examprepper_microsoft_gh_600_674.json",
+    "rawCount": 61,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 23,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "gh-900",
+    "code": "GH-900",
+    "title": "GitHub Foundations",
+    "provider": "azure",
+    "tier": "Foundational",
+    "minutes": 90,
+    "count": 45,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6"
+    ],
+    "totalQuestions": 19,
+    "sourceFile": "examprepper_microsoft_gh_900_675.json",
+    "rawCount": 19,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "mb-230",
+    "code": "MB-230",
+    "title": "Microsoft Dynamics 365 Customer Service Functional Consultant",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 12"
+    ],
+    "totalQuestions": 157,
+    "sourceFile": "examprepper_microsoft_mb_230_78.json",
+    "rawCount": 342,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 147,
+      "twoChoice": 37,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "mb-310",
+    "code": "MB-310",
+    "title": "Microsoft Dynamics 365 Finance Functional Consultant",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 13",
+      "Topic 14",
+      "Topic 15",
+      "Topic 16",
+      "Topic 17",
+      "Topic 18",
+      "Topic 19",
+      "Topic 20",
+      "Topic 21",
+      "Topic 23"
+    ],
+    "totalQuestions": 182,
+    "sourceFile": "examprepper_microsoft_mb_310_83.json",
+    "rawCount": 392,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 159,
+      "twoChoice": 46,
+      "invalidAnswer": 1,
+      "duplicateStem": 4
+    }
+  },
+  {
+    "id": "mb-330",
+    "code": "MB-330",
+    "title": "Microsoft Dynamics 365 Supply Chain Management Functional Consultant",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 9",
+      "Topic 10",
+      "Topic 12",
+      "Topic 13",
+      "Topic 14",
+      "Topic 15",
+      "Topic 16",
+      "Topic 17",
+      "Topic 18",
+      "Topic 19",
+      "Topic 21"
+    ],
+    "totalQuestions": 187,
+    "sourceFile": "examprepper_microsoft_mb_330_85.json",
+    "rawCount": 452,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 192,
+      "twoChoice": 60,
+      "invalidAnswer": 0,
+      "duplicateStem": 13
+    }
+  },
+  {
+    "id": "mb-500",
+    "code": "MB-500",
+    "title": "Microsoft Dynamics 365: Finance and Operations Apps Developer",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 13",
+      "Topic 16"
+    ],
+    "totalQuestions": 120,
+    "sourceFile": "examprepper_microsoft_mb_500_88.json",
+    "rawCount": 329,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 138,
+      "twoChoice": 43,
+      "invalidAnswer": 0,
+      "duplicateStem": 28
+    }
+  },
+  {
+    "id": "mb-800",
+    "code": "MB-800",
+    "title": "Microsoft Dynamics 365 Business Central Functional Consultant",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 12"
+    ],
+    "totalQuestions": 112,
+    "sourceFile": "examprepper_microsoft_mb_800_91.json",
+    "rawCount": 284,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 137,
+      "twoChoice": 26,
+      "invalidAnswer": 0,
+      "duplicateStem": 9
+    }
+  },
+  {
+    "id": "mb-820",
+    "code": "MB-820",
+    "title": "Microsoft Dynamics 365 Business Central Developer",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 41,
+    "sourceFile": "examprepper_microsoft_mb_820_92.json",
+    "rawCount": 105,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 57,
+      "twoChoice": 5,
+      "invalidAnswer": 0,
+      "duplicateStem": 2
+    }
+  },
+  {
+    "id": "md-102",
+    "code": "MD-102",
+    "title": "Microsoft Endpoint Administrator Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 208,
+    "sourceFile": "examprepper_microsoft_md_102_99.json",
+    "rawCount": 406,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 184,
+      "twoChoice": 13,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "ms-102",
+    "code": "MS-102",
+    "title": "Microsoft 365 Administrator Expert",
+    "provider": "azure",
+    "tier": "Expert",
+    "minutes": 120,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 209,
+    "sourceFile": "examprepper_microsoft_ms_102_102.json",
+    "rawCount": 442,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 184,
+      "twoChoice": 30,
+      "invalidAnswer": 0,
+      "duplicateStem": 19
+    }
+  },
+  {
+    "id": "ms-700",
+    "code": "MS-700",
+    "title": "Microsoft Teams Administrator Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11"
+    ],
+    "totalQuestions": 269,
+    "sourceFile": "examprepper_microsoft_ms_700_111.json",
+    "rawCount": 488,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 173,
+      "twoChoice": 40,
+      "invalidAnswer": 0,
+      "duplicateStem": 6
+    }
+  },
+  {
+    "id": "ms-721",
+    "code": "MS-721",
+    "title": "Microsoft Collaboration Communications Systems Engineer",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 148,
+    "sourceFile": "examprepper_microsoft_ms_721_113.json",
+    "rawCount": 260,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 89,
+      "twoChoice": 16,
+      "invalidAnswer": 0,
+      "duplicateStem": 7
+    }
+  },
+  {
+    "id": "pl-300",
+    "code": "PL-300",
+    "title": "Microsoft Power BI Data Analyst Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 13",
+      "Topic 14"
+    ],
+    "totalQuestions": 210,
+    "sourceFile": "examprepper_microsoft_pl_300_118.json",
+    "rawCount": 392,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 139,
+      "twoChoice": 35,
+      "invalidAnswer": 0,
+      "duplicateStem": 8
+    }
+  },
+  {
+    "id": "pl-400",
+    "code": "PL-400",
+    "title": "Microsoft Power Platform Developer Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 10",
+      "Topic 11",
+      "Topic 12",
+      "Topic 13",
+      "Topic 14",
+      "Topic 15",
+      "Topic 17",
+      "Topic 18",
+      "Topic 19",
+      "Topic 20",
+      "Topic 22",
+      "Topic 23",
+      "Topic 24",
+      "Topic 25",
+      "Topic 26",
+      "Topic 28",
+      "Topic 29"
+    ],
+    "totalQuestions": 176,
+    "sourceFile": "examprepper_microsoft_pl_400_119.json",
+    "rawCount": 419,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 203,
+      "twoChoice": 30,
+      "invalidAnswer": 0,
+      "duplicateStem": 10
+    }
+  },
+  {
+    "id": "pl-900",
+    "code": "PL-900",
+    "title": "Microsoft Power Platform Fundamentals",
+    "provider": "azure",
+    "tier": "Foundational",
+    "minutes": 45,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 146,
+    "sourceFile": "examprepper_microsoft_pl_900_122.json",
+    "rawCount": 333,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 185,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 2
+    }
+  },
+  {
+    "id": "sc-100",
+    "code": "SC-100",
+    "title": "Microsoft Cybersecurity Architect Expert",
+    "provider": "azure",
+    "tier": "Expert",
+    "minutes": 120,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 9",
+      "Topic 10",
+      "Topic 11",
+      "Topic 12"
+    ],
+    "totalQuestions": 182,
+    "sourceFile": "examprepper_microsoft_sc_100_123.json",
+    "rawCount": 341,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 130,
+      "twoChoice": 22,
+      "invalidAnswer": 0,
+      "duplicateStem": 7
+    }
+  },
+  {
+    "id": "sc-200",
+    "code": "SC-200",
+    "title": "Microsoft Security Operations Analyst Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7",
+      "Topic 8",
+      "Topic 9"
+    ],
+    "totalQuestions": 232,
+    "sourceFile": "examprepper_microsoft_sc_200_124.json",
+    "rawCount": 441,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 179,
+      "twoChoice": 21,
+      "invalidAnswer": 2,
+      "duplicateStem": 7
+    }
+  },
+  {
+    "id": "sc-300",
+    "code": "SC-300",
+    "title": "Microsoft Identity and Access Administrator Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 8",
+      "Topic 11",
+      "Topic 12"
+    ],
+    "totalQuestions": 232,
+    "sourceFile": "examprepper_microsoft_sc_300_125.json",
+    "rawCount": 451,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 174,
+      "twoChoice": 26,
+      "invalidAnswer": 0,
+      "duplicateStem": 19
+    }
+  },
+  {
+    "id": "sc-401",
+    "code": "SC-401",
+    "title": "Microsoft Information Security Administrator Associate",
+    "provider": "azure",
+    "tier": "Associate",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 129,
+    "sourceFile": "examprepper_microsoft_sc_401_127.json",
+    "rawCount": 271,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 124,
+      "twoChoice": 15,
+      "invalidAnswer": 0,
+      "duplicateStem": 3
+    }
+  },
+  {
+    "id": "sc-500",
+    "code": "SC-500",
+    "title": "Microsoft Security AI Specialist",
+    "provider": "azure",
+    "tier": "Specialty",
+    "minutes": 100,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 87,
+    "sourceFile": "examprepper_microsoft_sc_500_676.json",
+    "rawCount": 149,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 54,
+      "twoChoice": 8,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "sc-900",
+    "code": "SC-900",
+    "title": "Microsoft Security, Compliance, and Identity Fundamentals",
+    "provider": "azure",
+    "tier": "Foundational",
+    "minutes": 45,
+    "count": 40,
+    "passScore": 700,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 105,
+    "sourceFile": "examprepper_microsoft_sc_900_128.json",
+    "rawCount": 251,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 143,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 3
+    }
+  },
+  {
+    "id": "cisco-100-160",
+    "code": "100-160",
+    "title": "Cisco Certified Support Technician (CCST) IT Support",
+    "provider": "cisco",
+    "tier": "Foundational",
+    "minutes": 50,
+    "count": 45,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3"
+    ],
+    "totalQuestions": 15,
+    "sourceFile": "examprepper_cisco_100_160_626.json",
+    "rawCount": 20,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 5,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-200-201",
+    "code": "200-201",
+    "title": "Cisco Certified CyberOps Associate (CBROPS)",
+    "provider": "cisco",
+    "tier": "Associate",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 312,
+    "sourceFile": "examprepper_cisco_200_201_296.json",
+    "rawCount": 337,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 15,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 10
+    }
+  },
+  {
+    "id": "cisco-200-301",
+    "code": "200-301",
+    "title": "Cisco Certified Network Associate (CCNA)",
+    "provider": "cisco",
+    "tier": "Associate",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "badge": "/logos/badges/ccna.png",
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 1100,
+    "sourceFile": "examprepper_cisco_200_301_297.json",
+    "rawCount": 1376,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 197,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 79
+    }
+  },
+  {
+    "id": "cisco-200-901",
+    "code": "200-901",
+    "title": "Cisco Certified DevNet Associate (DEVASC)",
+    "provider": "cisco",
+    "tier": "Associate",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 434,
+    "sourceFile": "examprepper_cisco_200_901_300.json",
+    "rawCount": 558,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 121,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 3
+    }
+  },
+  {
+    "id": "cisco-300-410",
+    "code": "300-410",
+    "title": "Cisco ENARSI - Enterprise Advanced Routing and Services",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 548,
+    "sourceFile": "examprepper_cisco_300_410_312.json",
+    "rawCount": 617,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 68,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-300-415",
+    "code": "300-415",
+    "title": "Cisco ENSDWI - Implementing Cisco SD-WAN Solutions",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 360,
+    "sourceFile": "examprepper_cisco_300_415_313.json",
+    "rawCount": 463,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 102,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-300-420",
+    "code": "300-420",
+    "title": "Cisco ENSLD - Designing Cisco Enterprise Networks",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 345,
+    "sourceFile": "examprepper_cisco_300_420_314.json",
+    "rawCount": 369,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 23,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-300-435",
+    "code": "300-435",
+    "title": "Cisco ENAUTO - Automating Cisco Enterprise Solutions",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 97,
+    "sourceFile": "examprepper_cisco_300_435_317.json",
+    "rawCount": 135,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 37,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-300-440",
+    "code": "300-440",
+    "title": "Cisco ENCC - Designing & Implementing Cloud Connectivity",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5"
+    ],
+    "totalQuestions": 48,
+    "sourceFile": "examprepper_cisco_300_440_629.json",
+    "rawCount": 66,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 18,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-510",
+    "code": "300-510",
+    "title": "Cisco SPRI - Implementing Cisco Service Provider Advanced Routing",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 142,
+    "sourceFile": "examprepper_cisco_300_510_318.json",
+    "rawCount": 156,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 14,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-515",
+    "code": "300-515",
+    "title": "Cisco SPVI - Implementing Cisco Service Provider VPN Services",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 18,
+    "sourceFile": "examprepper_cisco_300_515_631.json",
+    "rawCount": 19,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 1,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-610",
+    "code": "300-610",
+    "title": "Cisco DCID - Designing Cisco Data Center Infrastructure",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 205,
+    "sourceFile": "examprepper_cisco_300_610_319.json",
+    "rawCount": 218,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 13,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-615",
+    "code": "300-615",
+    "title": "Cisco DCIT - Troubleshooting Cisco Data Center Infrastructure",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 106,
+    "sourceFile": "examprepper_cisco_300_615_320.json",
+    "rawCount": 109,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 3,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-620",
+    "code": "300-620",
+    "title": "Cisco DCACI - Implementing Cisco ACI",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 348,
+    "sourceFile": "examprepper_cisco_300_620_321.json",
+    "rawCount": 359,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 11,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-635",
+    "code": "300-635",
+    "title": "Cisco DCAUTO - Automating Cisco Data Center Solutions",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 43,
+    "sourceFile": "examprepper_cisco_300_635_634.json",
+    "rawCount": 47,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 4,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-640",
+    "code": "300-640",
+    "title": "Cisco DCAI - Designing Cisco Data Center AI Infrastructure",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 17,
+    "sourceFile": "examprepper_cisco_300_640_635.json",
+    "rawCount": 18,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 1,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-300-710",
+    "code": "300-710",
+    "title": "Cisco SNCF - Securing Networks with Cisco Firepower",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 347,
+    "sourceFile": "examprepper_cisco_300_710_323.json",
+    "rawCount": 356,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 6,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 3
+    }
+  },
+  {
+    "id": "cisco-300-715",
+    "code": "300-715",
+    "title": "Cisco SISE - Implementing and Configuring Cisco ISE",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 351,
+    "sourceFile": "examprepper_cisco_300_715_324.json",
+    "rawCount": 366,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 14,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-300-815",
+    "code": "300-815",
+    "title": "Cisco CLACCM - Implementing Cisco Advanced Call Control",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 224,
+    "sourceFile": "examprepper_cisco_300_815_329.json",
+    "rawCount": 233,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 8,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-300-820",
+    "code": "300-820",
+    "title": "Cisco CLCEI - Implementing Cisco Collaboration Cloud & Edge",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 194,
+    "sourceFile": "examprepper_cisco_300_820_330.json",
+    "rawCount": 197,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 3,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-350-101",
+    "code": "350-101",
+    "title": "Cisco CCIE Routing and Switching / Core Specialist",
+    "provider": "cisco",
+    "tier": "Expert",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 4",
+      "Topic 5",
+      "Topic 6",
+      "Topic 7"
+    ],
+    "totalQuestions": 11,
+    "sourceFile": "examprepper_cisco_350_101_642.json",
+    "rawCount": 11,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-350-201",
+    "code": "350-201",
+    "title": "Cisco CBRCOR - Performing CyberOps Using Core Security Technologies",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 124,
+    "sourceFile": "examprepper_cisco_350_201_332.json",
+    "rawCount": 139,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 14,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-350-401",
+    "code": "350-401",
+    "title": "Cisco ENCOR - Enterprise Network Core Technologies",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 890,
+    "sourceFile": "examprepper_cisco_350_401_333.json",
+    "rawCount": 1065,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 154,
+      "twoChoice": 0,
+      "invalidAnswer": 1,
+      "duplicateStem": 20
+    }
+  },
+  {
+    "id": "cisco-350-501",
+    "code": "350-501",
+    "title": "Cisco SPCOR - Service Provider Network Core Technologies",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 358,
+    "sourceFile": "examprepper_cisco_350_501_334.json",
+    "rawCount": 406,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 44,
+      "twoChoice": 2,
+      "invalidAnswer": 0,
+      "duplicateStem": 2
+    }
+  },
+  {
+    "id": "cisco-350-601",
+    "code": "350-601",
+    "title": "Cisco DCCOR - Data Center Core Technologies",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 274,
+    "sourceFile": "examprepper_cisco_350_601_335.json",
+    "rawCount": 319,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 44,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-350-701",
+    "code": "350-701",
+    "title": "Cisco SCOR - Security Core Technologies",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 187,
+    "sourceFile": "examprepper_cisco_350_701_336.json",
+    "rawCount": 195,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 8,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-350-801",
+    "code": "350-801",
+    "title": "Cisco CLCOR - Collaboration Core Technologies",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 224,
+    "sourceFile": "examprepper_cisco_350_801_337.json",
+    "rawCount": 235,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 10,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 1
+    }
+  },
+  {
+    "id": "cisco-350-901",
+    "code": "350-901",
+    "title": "Cisco DEVCOR - Developing Applications Using Cisco Core Platforms",
+    "provider": "cisco",
+    "tier": "Professional",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 135,
+    "sourceFile": "examprepper_cisco_350_901_338.json",
+    "rawCount": 228,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 93,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-400-007",
+    "code": "400-007",
+    "title": "Cisco CCDE Written - Cisco Certified Design Expert",
+    "provider": "cisco",
+    "tier": "Expert",
+    "minutes": 120,
+    "count": 65,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 106,
+    "sourceFile": "examprepper_cisco_400_007_340.json",
+    "rawCount": 115,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 9,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-500-220",
+    "code": "500-220",
+    "title": "Cisco ECMS - Engineering Cisco Meraki Solutions",
+    "provider": "cisco",
+    "tier": "Specialty",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 4",
+      "Topic 5"
+    ],
+    "totalQuestions": 17,
+    "sourceFile": "examprepper_cisco_500_220_342.json",
+    "rawCount": 20,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 3,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-500-420",
+    "code": "500-420",
+    "title": "Cisco CAPP - Cisco AppDynamics Associate Performance Analyst",
+    "provider": "cisco",
+    "tier": "Specialty",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 11,
+    "sourceFile": "examprepper_cisco_500_420_644.json",
+    "rawCount": 11,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-500-442",
+    "code": "500-442",
+    "title": "Cisco CCEI - Administering Cisco Contact Center Enterprise",
+    "provider": "cisco",
+    "tier": "Specialty",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 11,
+    "sourceFile": "examprepper_cisco_500_442_645.json",
+    "rawCount": 11,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-500-443",
+    "code": "500-443",
+    "title": "Cisco CCEAD - Advanced Administration & Reporting of Contact Center Enterprise",
+    "provider": "cisco",
+    "tier": "Specialty",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1",
+      "Topic 2",
+      "Topic 3",
+      "Topic 5",
+      "Topic 6"
+    ],
+    "totalQuestions": 15,
+    "sourceFile": "examprepper_cisco_500_443_646.json",
+    "rawCount": 16,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 1,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-500-444",
+    "code": "500-444",
+    "title": "Cisco CCEIS - Cisco Contact Center Enterprise Implementation & Troubleshooting",
+    "provider": "cisco",
+    "tier": "Specialty",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 13,
+    "sourceFile": "examprepper_cisco_500_444_647.json",
+    "rawCount": 13,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-700-150",
+    "code": "700-150",
+    "title": "Cisco Introduction to Cisco Sales (ICS)",
+    "provider": "cisco",
+    "tier": "Foundational",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 61,
+    "sourceFile": "examprepper_cisco_700_150_343.json",
+    "rawCount": 61,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-700-805",
+    "code": "700-805",
+    "title": "Cisco Renewals Manager",
+    "provider": "cisco",
+    "tier": "Specialty",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 14,
+    "sourceFile": "examprepper_cisco_700_805_648.json",
+    "rawCount": 14,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 0,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  },
+  {
+    "id": "cisco-820-605",
+    "code": "820-605",
+    "title": "Cisco CSM - Cisco Customer Success Manager",
+    "provider": "cisco",
+    "tier": "Specialty",
+    "minutes": 90,
+    "count": 55,
+    "passScore": 825,
+    "setLabel": "Practice Set 1",
+    "domains": [
+      "Topic 1"
+    ],
+    "totalQuestions": 38,
+    "sourceFile": "examprepper_cisco_820_605_345.json",
+    "rawCount": 40,
+    "dropped": {
+      "emptyStem": 0,
+      "noChoices": 2,
+      "twoChoice": 0,
+      "invalidAnswer": 0,
+      "duplicateStem": 0
+    }
+  }
+]

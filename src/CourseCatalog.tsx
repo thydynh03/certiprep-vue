@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { examConfigs, examPlan } from './data/exams';
 import type { ExamConfig } from './data/exams';
+import { importedExamMeta } from './data/exams/imported';
 import { useI18n } from './i18n';
 import CatalogUpdates from './CatalogUpdates';
 
@@ -81,6 +82,7 @@ const ACTIVE_META: Record<string, CertMeta> = {
   'ai-102': { provider: 'azure', tier: 'Associate', badge: '/logos/badges/ai-102.png', baseTitle: 'Microsoft Azure AI Engineer Associate (legacy practice)', setLabel: 'Practice Set 1' },
   'gcp-cdl': { provider: 'gcp', tier: 'Foundational', badge: '/logos/badges/gcp-cdl.png', baseTitle: 'Google Cloud Digital Leader', setLabel: 'Practice Set 1' },
   demo: { provider: 'tutorial', tier: 'Tutorial', badge: '/logos/tutorial.svg', baseTitle: 'Advanced question types demo', setLabel: 'Interactive Demo' },
+  ...importedExamMeta,
 };
 
 const PLANNED_CERTS: PlannedCert[] = [
