@@ -16,16 +16,22 @@ test('candidate workspace keeps navigation visible and opens exam setup separate
   await expect.poll(async () => Math.round((await sidebar.boundingBox())!.y)).toBe(0);
 
   await page.getByRole('button', { name: /AWS Certified Cloud Practitioner/ }).click();
+  await expect(page).toHaveURL(/\/courses\/CLF-C02$/);
+  await page.getByRole('button', { name: /Practice Set 1/ }).click();
   await expect(page).toHaveURL(/\/exam-details$/);
   await expect(details).toBeVisible();
   await expect(catalog).toBeHidden();
   await expect(page.getByRole('combobox', { name: 'Exam', exact: true })).toHaveValue('clf-c02');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/courses\/CLF-C02$/);
   await page.goBack();
   await expect(catalog).toBeVisible();
 
   await page.setViewportSize({ width: 320, height: 780 });
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('button', { name: /AWS Certified Cloud Practitioner/ }).click();
+  await expect(page).toHaveURL(/\/courses\/CLF-C02$/);
+  await page.getByRole('button', { name: /Practice Set 1/ }).click();
   await expect(details).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

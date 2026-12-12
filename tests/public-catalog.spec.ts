@@ -21,7 +21,7 @@ test('guests browse the catalog and return to their chosen exam after signing in
   await page.getByRole('link', { name: 'Back to practice courses' }).click();
   await page.getByRole('button', { name: /AIF-C01/ }).click();
   await expect(page).toHaveURL(/\/courses\/AIF-C01$/);
-  await expect(page.getByRole('button', { name: /Sign in to practice/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Sign in to practice/ }).first()).toBeVisible();
   await page.goBack();
   await page.getByRole('button', { name: /DVA-C02/ }).click();
   await expect(page).toHaveURL(/\/courses\/DVA-C02$/);
