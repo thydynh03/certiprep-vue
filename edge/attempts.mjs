@@ -25,7 +25,7 @@ import google from '../src/data/exams/gcp-cdl.json' with { type: 'json' };
 import { HISTORY_CAP } from '../src/history.ts';
 import { createAttemptDomain } from '../server/attempt-domain.mjs';
 import { prepareAudit } from './audit.mjs';
-import { importedEdgeBanks } from './imported-banks.mjs';
+import { importedEdgeBankCounts } from './imported-banks.mjs';
 
 const banks = {
   'saa-c03': saa,
@@ -36,22 +36,38 @@ const banks = {
   'dva-c02-4': dva4, 'dva-c02-5': dva5, 'dva-c02-6': dva6, 'dva-c02-nds-1': dvaNds1,
   'demo-advanced': demo, 'aif-c01': aif, 'clf-c02': clf,
   'az-900': az900, 'ai-900': ai900, 'ai-102': ai102, 'gcp-cdl': google,
-  ...importedEdgeBanks,
 };
 const {
-  catalog, startBank, newAttempt, project, missing, stale, domainState,
+  catalog, validateStartInput, resolveBank, cacheBank, newAttempt, project, missing, stale, domainState,
   updateSnapshot, changeSnapshot, transitionEvent, mergeHistory, importSummaries,
-} = createAttemptDomain(name => banks[name]);
+} = createAttemptDomain(name => banks[name], { counts: importedEdgeBankCounts });
 
 const activeAttempt = "SELECT * FROM attempts WHERE user_id = ? AND status = 'active'";
 const ownedAttempt = 'SELECT * FROM attempts WHERE user_id = ? AND id = ?';
 const activeOwner = "EXISTS (SELECT 1 FROM users WHERE id = ? AND status = 'active')";
 const signIn = () => Object.assign(new Error('Sign in to continue.'), { status: 401 });
+const bankUnavailable = examId => Object.assign(
+  new Error(`Question bank "${examId}" is not uploaded to R2 storage yet.`),
+  { status: 503, code: 'bank_unavailable' },
+);
 export const DAILY_ATTEMPT_LIMIT = 5;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function openEdgeAttempts(db, { now = Date.now } = {}) {
+export function openEdgeAttempts(db, { now = Date.now, banksBucket = null } = {}) {
   const prepare = (sql, ...params) => db.prepare(sql).bind(...params);
+
+  async function loadBank(input) {
+    const config = validateStartInput(input);
+    const cached = resolveBank(config.id);
+    if (cached) return cached;
+    if (!banksBucket) throw bankUnavailable(config.id);
+    const key = `banks/${config.id}.json`;
+    const object = await banksBucket.get(key);
+    if (!object) throw bankUnavailable(config.id);
+    const rawQuestions = await object.json();
+    if (!Array.isArray(rawQuestions)) throw bankUnavailable(config.id);
+    return cacheBank(config, rawQuestions);
+  }
 
   function auditTransition(row, at, traceId) {
     const { userId, attemptId, status } = transitionEvent(row);
@@ -131,7 +147,7 @@ export function openEdgeAttempts(db, { now = Date.now } = {}) {
       return project(row, stamp);
     },
     async start(user, input = {}, traceId) {
-      const bank = startBank(input);
+      const bank = await loadBank(input);
       const { row, stamp } = await freshRead(activeAttempt, [user.id], traceId);
       if (row?.status === 'active') return project(row, stamp);
 
