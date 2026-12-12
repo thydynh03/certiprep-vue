@@ -12,6 +12,7 @@
     "start": "node server/runtime.mjs",
     "start:edge": "node scripts/edge-local.mjs",
     "db:import:edge": "node scripts/import-sqlite-d1.mjs",
+    "r2:upload:banks": "node scripts/upload-banks-r2.mjs",
     "load:edge": "node scripts/load-local.mjs --edge",
     "admin:bootstrap": "node server/bootstrap-admin.mjs",
     "preview": "vite preview",

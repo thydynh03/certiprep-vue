@@ -1,5 +1,6 @@
 import type { Question } from './exam';
 import saaUrl from './data/exams/saa-c03.json?url';
+import { importedBankLoaders } from './imported-bank-loaders';
 
 /** Each bank is a separate chunk, fetched on demand instead of living in the main bundle. */
 const loaders: Record<string, () => Promise<{ default: unknown }>> = {
@@ -26,6 +27,7 @@ const loaders: Record<string, () => Promise<{ default: unknown }>> = {
   'ai-900': () => import('./data/exams/ai-900.json'),
   'ai-102': () => import('./data/exams/ai-102.json'),
   'gcp-cdl': () => import('./data/exams/gcp-cdl.json'),
+  ...importedBankLoaders,
 };
 
 async function loadSaa(): Promise<Question[]> {

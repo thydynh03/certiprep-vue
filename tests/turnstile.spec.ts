@@ -55,6 +55,7 @@ test('credentials form waits for verification and obtains a fresh token after a 
 });
 
 test('exam verification survives agreement changes and only retries after an explicit action', async ({ page, context, baseURL }) => {
+  test.skip(process.env.CERTIPREP_BROWSER_RUNTIME !== 'edge', 'Turnstile protects exam start on the Cloudflare Worker.');
   await registerCandidate(context, new URL(baseURL!).origin);
   await page.route('**/api/auth/session', async route => {
     const response = await route.fetch();

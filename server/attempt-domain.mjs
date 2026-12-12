@@ -18,18 +18,25 @@ function withScenario(question) {
   };
 }
 
-export function createAttemptDomain(readBank) {
+export function createAttemptDomain(readBank, options = {}) {
+  const { counts = {} } = options;
   let banks;
+  const externalCache = new Map();
+  function buildBank(config, name, rawQuestions) {
+    const questions = rawQuestions.map(withScenario);
+    const byId = new Map(questions.map(question => [question.id, question]));
+    if (!questions.length || questions.length !== byId.size || questions.some(q => !q.answer?.length || !validAnswers(q, q.answer))) {
+      throw new Error(`Invalid question bank: ${name}`);
+    }
+    const version = createHash('sha256').update(JSON.stringify({ config, questions })).digest('hex');
+    return { config, questions, byId, version };
+  }
   function getBanks() {
-    banks ??= new Map(examConfigs.map(config => {
+    banks ??= new Map(examConfigs.flatMap(config => {
       const name = config.id === 'demo' ? 'demo-advanced' : config.id;
-      const questions = readBank(name).map(withScenario);
-      const byId = new Map(questions.map(question => [question.id, question]));
-      if (!questions.length || questions.length !== byId.size || questions.some(q => !q.answer?.length || !validAnswers(q, q.answer))) {
-        throw new Error(`Invalid question bank: ${name}`);
-      }
-      const version = createHash('sha256').update(JSON.stringify({ config, questions })).digest('hex');
-      return [config.id, { config, questions, byId, version }];
+      const raw = readBank(name);
+      if (raw === undefined) return [];
+      return [[config.id, buildBank(config, name, raw)]];
     }));
     return banks;
   }
@@ -41,17 +48,42 @@ export function createAttemptDomain(readBank) {
   const storedJson = value => typeof value === 'string' ? JSON.parse(value) : value;
 
   function catalog() {
-    return [...getBanks().values()].map(({ config, questions }) => ({ examId: config.id, count: questions.length }));
+    const loaded = getBanks();
+    return examConfigs.flatMap(config => {
+      const bank = loaded.get(config.id);
+      if (bank) return [{ examId: config.id, count: bank.questions.length }];
+      const count = counts[config.id];
+      return Number.isInteger(count) && count > 0 ? [{ examId: config.id, count }] : [];
+    });
   }
 
-  function startBank({ examId, delivery, agreement, strict, checkinMs, mode } = {}) {
-    const bank = getBanks().get(examId);
-    if (!bank || (delivery !== 'onvue' && delivery !== 'center') || agreement !== true ||
+  function validateStartInput({ examId, delivery, agreement, strict, checkinMs, mode } = {}) {
+    const config = examConfigs.find(c => c.id === examId);
+    if (!config || (delivery !== 'onvue' && delivery !== 'center') || agreement !== true ||
         (mode !== undefined && mode !== 'exam' && mode !== 'practice') ||
         (strict !== undefined && typeof strict !== 'boolean') ||
         (checkinMs !== undefined && (!Number.isSafeInteger(checkinMs) || checkinMs < 0 || checkinMs > DAY))) {
       throw invalid('Choose an exam and delivery type, and accept the practice agreement.');
     }
+    return config;
+  }
+
+  function resolveBank(examId) {
+    const bank = getBanks().get(examId) ?? externalCache.get(examId);
+    return bank ?? null;
+  }
+
+  function cacheBank(config, rawQuestions) {
+    const name = config.id === 'demo' ? 'demo-advanced' : config.id;
+    const bank = buildBank(config, name, rawQuestions);
+    externalCache.set(config.id, bank);
+    return bank;
+  }
+
+  function startBank(input = {}) {
+    const config = validateStartInput(input);
+    const bank = resolveBank(config.id);
+    if (!bank) throw invalid('Choose an exam and delivery type, and accept the practice agreement.');
     return bank;
   }
 
@@ -205,7 +237,7 @@ export function createAttemptDomain(readBank) {
   }
 
   return {
-    catalog, startBank, newAttempt, project, missing, stale, domainState,
+    catalog, validateStartInput, resolveBank, cacheBank, startBank, newAttempt, project, missing, stale, domainState,
     updateSnapshot, changeSnapshot, transitionEvent, mergeHistory, importSummaries,
   };
 }

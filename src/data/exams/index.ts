@@ -1,3 +1,5 @@
+import { importedExamConfigs } from './imported.ts';
+
 /** passScore is on the 100-1000 practice scale; passPercent (if set) replaces it with a percent-correct rule. */
 export interface ExamConfig { id: string; title: string; code: string; minutes: number; count: number; passScore: number; passPercent?: number; domains?: string[] }
 export const examConfigs: ExamConfig[] = [
@@ -25,6 +27,7 @@ export const examConfigs: ExamConfig[] = [
   { id: 'ai-900', title: 'Microsoft Azure AI Fundamentals', code: 'AI-900', minutes: 45, count: 40, passScore: 700, domains: ['Describe Artificial Intelligence workloads and considerations', 'Describe fundamental principles of machine learning on Azure', 'Describe features of computer vision workloads on Azure', 'Describe features of Natural Language Processing (NLP) workloads on Azure', 'Describe features of generative AI workloads on Azure'] },
   { id: 'ai-102', title: 'Microsoft Azure AI Engineer Associate (legacy practice)', code: 'AI-102', minutes: 100, count: 40, passScore: 700, domains: ['Plan and manage an Azure AI solution', 'Implement generative AI solutions', 'Implement agentic solutions', 'Implement computer vision solutions', 'Implement natural language processing solutions', 'Implement knowledge mining and information extraction solutions'] },
   { id: 'gcp-cdl', title: 'Google Cloud Digital Leader', code: 'GCP-CDL', minutes: 90, count: 50, passScore: 700, passPercent: 70, domains: ['Digital Transformation with Google Cloud', 'Exploring Data Transformation with Google Cloud', 'Innovating with Google Cloud Artificial Intelligence', 'Modernize Infrastructure and Applications with Google Cloud', 'Trust and Security with Google Cloud', 'Scaling with Google Cloud Operations'] },
+  ...importedExamConfigs,
 ];
 export const caseStudies: Record<string, Record<string, string>> = {
   northwind: {

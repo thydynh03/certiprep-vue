@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import demo from '../src/data/exams/demo-advanced.json';
+import importedManifest from '../src/data/exams/imported-manifest.json';
 import { examConfigs, examPlan } from '../src/data/exams';
 import { practiceBanks } from '../src/data/exams/banks';
 import { createAttempt, isCorrect, questionType, restoreState, scoreAttempt, validAnswers } from '../src/exam';
@@ -72,5 +75,36 @@ describe('cross-bank rules', () => {
     expect(scoreAttempt(qs, { ...attempt, answers }).passed).toBe(true);
     const fewer = Object.fromEntries(qs.slice(0, need - 2).map(q => [q.id, q.answer]));
     expect(scoreAttempt(qs, { ...attempt, answers: fewer }).passed).toBe(false);
+  });
+});
+
+describe('imported exam banks', () => {
+  it('validates schema invariants across all imported banks with globally unique ids', () => {
+    const allIds = new Set([
+      ...banks.flatMap(([, b]) => b.map(q => q.id)),
+      ...(demo as Question[]).map(q => q.id),
+    ]);
+    expect(importedManifest.length).toBeGreaterThanOrEqual(100);
+    for (const entry of importedManifest) {
+      const config = examConfigs.find(c => c.id === entry.id);
+      expect(config, entry.id).toBeDefined();
+      expect(config!.domains?.length, entry.id).toBeGreaterThan(0);
+      const bank = JSON.parse(readFileSync(join(process.cwd(), 'src', 'data', 'exams', `${entry.id}.json`), 'utf8')) as Question[];
+      expect(bank.length, entry.id).toBe(entry.totalQuestions);
+      expect(bank.length, entry.id).toBeGreaterThan(0);
+      expect(new Set(bank.map(q => q.stem)).size, entry.id).toBe(bank.length);
+      for (const q of bank) {
+        expect(allIds.has(q.id), `duplicate id ${q.id}`).toBe(false);
+        allIds.add(q.id);
+        expect(q.explanation?.trim().length, q.id).toBeGreaterThan(20);
+        expect(config!.domains, q.id).toContain(q.domain);
+        expect(q.options.length, q.id).toBeGreaterThanOrEqual(3);
+        expect(new Set(q.options.map(o => o.key)).size, q.id).toBe(q.options.length);
+        expect(q.answer.length, q.id).toBeGreaterThan(0);
+        expect(validAnswers(q, q.answer), q.id).toBe(true);
+        expect(isCorrect(q, q.answer), q.id).toBe(true);
+        if (q.answer.length > 1) expect(q.multi, q.id).toBe(true);
+      }
+    }
   });
 });
