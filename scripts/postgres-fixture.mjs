@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createPostgresPool } from '../server/postgres-db.mjs';
 
-const schemaFiles = ['20261208065852_certiprep_private_schema.sql', '20261210080000_saved_exams.sql'];
+const schemaFiles = ['20261208065852_certiprep_private_schema.sql', '20261210080000_saved_exams.sql', '20261210090000_reviewed_mistakes.sql', '20261210100000_account_study_state.sql'];
 
 export async function createPostgresFixture(baseUrl, purpose) {
   const base = new URL(baseUrl);

@@ -12,10 +12,8 @@ export const savedExamSchema = `
   ) STRICT
 `;
 
-export function openSavedExams(db, runtime) {
-  if (runtime === 'sqlite') db.exec(savedExamSchema);
-
-  async function query(sql, params, read = false) {
+export function studyQuery(db, runtime) {
+  return async function query(sql, params, read = false) {
     if (runtime === 'postgres') {
       let index = 0;
       return (await db.query(sql.replaceAll('?', () => '$' + ++index), params)).rows;
@@ -26,7 +24,13 @@ export function openSavedExams(db, runtime) {
     }
     const statement = db.prepare(sql);
     return read ? statement.all(...params) : statement.run(...params);
-  }
+  };
+}
+
+export function openSavedExams(db, runtime) {
+  if (runtime === 'sqlite') db.exec(savedExamSchema);
+
+  const query = studyQuery(db, runtime);
 
   return {
     async list(userId) {

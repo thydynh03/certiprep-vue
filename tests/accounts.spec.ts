@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { skipStudyNotice } from './browser-fixtures';
 
 test('account portal registers, signs out, and signs in again', async ({ page, context }) => {
-  await skipStudyNotice(context);
   const email = `browser-${crypto.randomUUID()}@example.test`;
   const password = 'browser-fixture-passphrase';
 

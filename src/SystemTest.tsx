@@ -63,6 +63,7 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue, 
   const jobs = useRef<Partial<Record<CheckId, Job>>>({});
   const video = useRef<HTMLVideoElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const skipDialog = useRef<HTMLDialogElement>(null);
   const Title = embedded ? 'h2' : 'h1';
   const mounted = useRef(false);
   const summary = combineStatuses(Object.values(results).map(r => r.status));
@@ -179,7 +180,7 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue, 
   return <div className={`system-page flex flex-col ${embedded ? 'system-embedded' : 'min-h-dvh'}`}>
     {!embedded && <><header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span className="brand-caption">{t('sys.caption')}</span></header><div className="portal-bar" /></>}
     <div className="system-main flex-1">
-      <div className="system-heading"><div><p className="system-eyebrow">{t('sys.eyebrow')}</p><Title ref={heading} tabIndex={-1}>{t('sys.title')}</Title></div><div className="flex flex-wrap gap-2">{onSkip && <button className="secondary" onClick={onSkip}>{t('sys.skipTest')}</button>}{!embedded && <button className="secondary" onClick={onDashboard}>{t('common.returnToDashboard')}</button>}</div></div>
+      <div className="system-heading"><div><p className="system-eyebrow">{t('sys.eyebrow')}</p><Title ref={heading} tabIndex={-1}>{t('sys.title')}</Title></div><div className="flex flex-wrap gap-2">{onSkip && <button className="secondary" onClick={() => skipDialog.current?.showModal()}>{t('sys.skipTest')}</button>}{!embedded && <button className="secondary" onClick={onDashboard}>{t('common.returnToDashboard')}</button>}</div></div>
       <p>{t('sys.lead')}</p>
       <div className="system-intro"><span>{t('sys.intro')}</span><button className="primary" disabled={Object.values(results).some(r => r.status === 'running')} onClick={() => checks.forEach(c => void run(c.id))}>{completed ? t('sys.runAllAgain') : t('sys.runAll')}</button></div>
       <progress className="system-progress" aria-label={t('sys.progressAria')} value={completed} max={checks.length} />
@@ -206,6 +207,16 @@ export default function SystemTest({ onDashboard, embedded = false, onContinue, 
       {onContinue && <button className="primary" disabled={summary !== 'pass'} onClick={() => onContinue({ passed: true, date: new Date().toISOString(), checks: Object.fromEntries(Object.entries(results).map(([key, result]) => [key, result.status])) })}>{t('sys.continueCheckin')}</button>}
       <div className="system-bottom"><span>{t('sys.leaveNote')}</span></div>
     </div>
+    {onSkip && <dialog ref={skipDialog} className="modal" aria-labelledby="skip-system-title" aria-describedby="skip-system-note">
+      <header><h2 id="skip-system-title">{t('sys.skipConfirmTitle')}</h2></header>
+      <div className="modal-content">
+        <p id="skip-system-note">{t('sys.skipConfirmNote')}</p>
+        <div className="dialog-actions">
+          <button type="button" className="secondary" autoFocus onClick={() => skipDialog.current?.close()}>{t('common.cancel')}</button>
+          <button type="button" className="primary" onClick={() => { skipDialog.current?.close(); onSkip(); }}>{t('sys.skipConfirmStart')}</button>
+        </div>
+      </div>
+    </dialog>}
     {!embedded && <footer className="portal-footer">{t('app.disclaimer')}</footer>}
   </div>;
 }

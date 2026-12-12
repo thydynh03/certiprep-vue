@@ -7,6 +7,7 @@ test('test center check-in → exam with noteboard → report → history', asyn
   await page.getByLabel('Exam', { exact: true }).selectOption('clf-c02');
   await expect(page.getByRole('note')).toContainText('time is scaled proportionally');
   await page.getByLabel('Delivery', { exact: true }).selectOption('center');
+  await page.getByLabel('Mode', { exact: true }).selectOption('practice');
   await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'Arrival checklist' })).toBeVisible();
@@ -17,6 +18,11 @@ test('test center check-in → exam with noteboard → report → history', asyn
 
   await expect(page.getByRole('heading', { name: 'Sign-in at reception' })).toBeVisible();
   await expect(page.getByRole('img', { name: /palm held above a vein scanner/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Skip check-in (practice)' }).click();
+  const skip = page.getByRole('dialog', { name: 'Skip test center check-in?' });
+  await expect(skip).toBeVisible();
+  await skip.getByRole('button', { name: 'Cancel' }).click();
+  await expect(skip).toBeHidden();
   const complete = page.getByRole('button', { name: 'Complete sign-in' });
   const pad = await page.getByLabel('Signature pad').boundingBox();
   await page.mouse.move(pad!.x + 30, pad!.y + 60);
@@ -37,7 +43,7 @@ test('test center check-in → exam with noteboard → report → history', asyn
 
   await page.getByLabel('I have read and accept').check();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
-  await expect(page.getByRole('heading', { name: 'Question 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Question 1 ·/ })).toBeVisible();
   await expect(page.getByText(/Question 1 of 26/)).toBeVisible();
   await expect(page.getByText('Your simulated proctor is available')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Whiteboard' })).toHaveCount(0);
@@ -73,4 +79,17 @@ test('test center check-in → exam with noteboard → report → history', asyn
   await expect(page.getByRole('heading', { name: 'Practice history' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Weakest domains' })).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('test center check-in can be skipped to the exam agreement', async ({ page }) => {
+  await page.goto('/exam-details');
+  await page.getByLabel('Delivery', { exact: true }).selectOption('center');
+  await page.getByRole('button', { name: 'Begin Exam', exact: true }).click();
+  await page.getByRole('button', { name: 'Skip check-in (practice)' }).click();
+  await page.getByRole('dialog', { name: 'Skip test center check-in?' }).getByRole('button', { name: 'Go to exam' }).click();
+  await expect(page.getByRole('heading', { name: 'Non-Disclosure Agreement' })).toBeVisible();
+  await page.getByLabel('I have read and accept').check();
+  await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
+  await expect(page.getByRole('heading', { name: 'Question 1', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Noteboard' })).toBeVisible();
 });

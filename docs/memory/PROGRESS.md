@@ -1,5 +1,23 @@
 # Progress
 
+## Exam and check-in adjustments
+
+- Test center check-in can be skipped from any step after confirmation. The practice agreement still gates exam start.
+- Greeter options, greeter instructions and room scan labels are localized. Turnstile keeps its widget across ordinary form updates and offers an explicit retry on expiry.
+- The exam uses color swatches on the left, yellow review flags and a left-aligned Review action. Exam mode requires completed answers before showing Review.
+- Time-based proctor messages are disabled. The optional monitor still records observed events.
+
+## Resume mistake review and account header
+
+- Continue reviewing opens the saved question for the account. A correct retry marks the current question reviewed and advances to the next pending question in the same graded attempt.
+- The compact header groups language, theme, announcements and account navigation. Only signed-in accounts receive the announcement bell, and opening the recommendation syncs its read status across sessions.
+- The login and registration links wrap with consistent spacing on narrow screens.
+
+## Account mistake review progress
+
+- Candidates can retry each missed question using the same controls as the exam. A correct retry records completion for the owned, graded attempt. Incorrect retries do not alter completion or exam scores.
+- The review page shows the saved count and filters remaining questions across devices.
+- Skipping the system test now requires confirmation and opens the exam agreement directly.
 ## Public certification catalog
 
 - The homepage and certification set lists are available to visitors. Selecting a set or opening a protected practice feature takes visitors to sign-in. After authentication the portal returns them to the requested feature and remembers the selected exam in account-scoped storage.

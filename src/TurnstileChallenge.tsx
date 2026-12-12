@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useI18n } from './i18n';
 
 type ChallengeAction = 'login' | 'register' | 'start_exam';
@@ -11,7 +11,9 @@ type Turnstile = {
     'expired-callback': () => void;
     'error-callback': () => void;
     'timeout-callback': () => void;
-    'refresh-expired': 'auto';
+    'refresh-expired': 'never';
+    'refresh-timeout': 'never';
+    language: 'en' | 'vi';
     retry: 'never';
   }) => string;
   remove: (widget: string) => void;
@@ -53,7 +55,8 @@ export default function TurnstileChallenge({ siteKey, action, disabled, onToken 
   disabled: boolean;
   onToken: (token: string | null) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const deliverToken = useEffectEvent(onToken);
   const container = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [retry, setRetry] = useState(0);
@@ -62,11 +65,13 @@ export default function TurnstileChallenge({ siteKey, action, disabled, onToken 
     const element = container.current;
     if (!element) return;
     let active = true;
+    deliverToken(null);
+    setState('loading');
     let turnstile: Turnstile | undefined;
     let widget: string | undefined;
     const fail = () => {
       if (!active) return;
-      onToken(null);
+      deliverToken(null);
       setState('failed');
     };
     void loadTurnstile().then(api => {
@@ -75,12 +80,18 @@ export default function TurnstileChallenge({ siteKey, action, disabled, onToken 
       widget = api.render(element, {
         sitekey: siteKey,
         action,
+        language: locale,
         size: element.clientWidth < 300 ? 'compact' : 'flexible',
-        callback: token => { if (active) onToken(token); },
-        'expired-callback': () => { if (active) onToken(null); },
+        callback: token => {
+          if (!active) return;
+          deliverToken(token);
+          setState('ready');
+        },
+        'expired-callback': fail,
         'error-callback': fail,
         'timeout-callback': fail,
-        'refresh-expired': 'auto',
+        'refresh-expired': 'never',
+        'refresh-timeout': 'never',
         retry: 'never',
       });
       setState(current => current === 'failed' ? current : 'ready');
@@ -89,7 +100,7 @@ export default function TurnstileChallenge({ siteKey, action, disabled, onToken 
       active = false;
       if (widget) turnstile?.remove(widget);
     };
-  }, [action, onToken, retry, siteKey]);
+  }, [action, locale, retry, siteKey]);
 
   return <div className="account-verification">
     <div ref={container} />

@@ -1,11 +1,12 @@
 import type { Page } from '@playwright/test';
 import { HISTORY_KEY } from '../src/history';
 import type { HistoryEntry } from '../src/history';
-import { candidatePassword, chooseAnswer, expect, expectExamQuestion, openPracticeAgreement, readActiveAttempt, registerCandidate, skipStudyNotice, test } from './browser-fixtures';
+import { candidatePassword, chooseAnswer, expect, expectExamQuestion, openPracticeAgreement, readActiveAttempt, registerCandidate, test } from './browser-fixtures';
 
-async function startDemo(page: Page) {
+async function startDemo(page: Page, mode = 'exam') {
   await page.goto('/exam-details');
   await page.getByLabel('Exam', { exact: true }).selectOption('demo');
+  await page.getByLabel('Mode', { exact: true }).selectOption(mode);
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept').check();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
@@ -13,7 +14,6 @@ async function startDemo(page: Page) {
 }
 
 async function signIn(page: Page, origin: string, email: string) {
-  await skipStudyNotice(page.context());
   await page.goto(new URL('/login', origin).href);
   await expect(page.getByRole('heading', { name: 'Sign in to CertiPrep' })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill(email);
@@ -42,7 +42,7 @@ test('the tutorial is untimed and creates no exam attempt until the agreement is
 });
 
 test('another browser resumes saved answers for the same account and other accounts cannot read them', async ({ page, context, browser, candidate }) => {
-  await startDemo(page);
+  await startDemo(page, 'practice');
   const origin = new URL(page.url()).origin;
   const initial = await readActiveAttempt(context.request, origin);
   const firstId = initial!.attempt.ids[0];

@@ -1,3 +1,4 @@
+import { openMistakeReview } from './mistake-review.mjs';
 import { openSavedExams } from './saved-exams.mjs';
 import { createServer } from 'node:http';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -104,6 +105,7 @@ export async function createApi(options = {}) {
   let pool;
   let accounts;
   let savedExams;
+  let mistakeReview;
   try {
     if (postgresUrl) {
       const [{ openPostgresAccounts }, { openPostgresAttempts }, { openPostgresAdministration, createPostgresAdminMetrics }] = await Promise.all([
@@ -121,7 +123,9 @@ export async function createApi(options = {}) {
       attempts = openAttempts(accounts.db, examOptions);
       metrics = createAdminMetrics(accounts.db, accountOptions.now);
     }
-    savedExams = openSavedExams(accounts.db, postgresUrl ? 'postgres' : 'sqlite');
+    const accountRuntime = postgresUrl ? 'postgres' : 'sqlite';
+    savedExams = openSavedExams(accounts.db, accountRuntime);
+    mistakeReview = openMistakeReview(accounts.db, accountRuntime, attempts);
     if (isolatedTests) await accounts.bootstrapAdmin({ email: 'admin-browser@example.test', displayName: 'Browser Admin', password: 'certiprep-browser-admin-fixture' });
   } catch (error) {
     accounts?.close();
@@ -194,6 +198,32 @@ export async function createApi(options = {}) {
           const { user, sessionId } = session;
           setSessionCookie(req, res, publicOrigin, sessionId, maxAge);
           json(res, register ? 201 : 200, { user });
+          break;
+        }
+        case 'GET /api/account-study-state': {
+          const user = await requireUser(req);
+          json(res, 200, await mistakeReview.state(user.id));
+          break;
+        }
+        case 'POST /api/review-position': {
+          const user = await requireUser(req);
+          json(res, 200, await mistakeReview.resume(user.id, await readJson(req, 512)));
+          break;
+        }
+        case 'POST /api/announcements/read': {
+          const user = await requireUser(req);
+          json(res, 200, await mistakeReview.readNotice(user.id));
+          break;
+        }
+        case 'GET /api/mistake-review': {
+          const user = await requireUser(req);
+          const attempt = new URL(req.url, 'http://localhost').searchParams.get('attempt');
+          json(res, 200, await mistakeReview.list(user.id, attempt));
+          break;
+        }
+        case 'POST /api/mistake-review': {
+          const user = await requireUser(req);
+          json(res, 200, await mistakeReview.submit(user.id, await readJson(req, 4096)));
           break;
         }
         case 'GET /api/saved-exams': {

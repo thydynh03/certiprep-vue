@@ -6,7 +6,6 @@ import { incidentMessages } from '../src/proctor-rules.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_INCIDENTS = 200;
-const reminders = ['Please keep your face in view of the camera', 'Please do not read aloud'];
 
 function withScenario(question) {
   if (question.scenario || !question.caseId || !Object.hasOwn(caseStudies, question.caseId)) return question;
@@ -159,12 +158,12 @@ export function createAttemptDomain(readBank, options = {}) {
         break;
       }
       case 'incident': {
-        if (attempt.delivery !== 'onvue' || typeof input.kind !== 'string' || (input.kind !== 'reminder' && !Object.hasOwn(incidentMessages, input.kind))) {
+        if (input.kind === 'reminder' && attempt.delivery === 'onvue') break;
+        if (attempt.delivery !== 'onvue' || typeof input.kind !== 'string' || !Object.hasOwn(incidentMessages, input.kind)) {
           throw invalid('This incident is unavailable for this exam.');
         }
         if (attempt.incidents.length < MAX_INCIDENTS) {
-          const message = input.kind === 'reminder' ? reminders[attempt.incidents.length % reminders.length] : incidentMessages[input.kind];
-          attempt.incidents.push({ at: stamp, kind: input.kind, message });
+          attempt.incidents.push({ at: stamp, kind: input.kind, message: incidentMessages[input.kind] });
         }
         break;
       }
@@ -201,7 +200,7 @@ export function createAttemptDomain(readBank, options = {}) {
     if (!Number.isSafeInteger(input?.revision) || input.revision !== row.revision) throw stale();
     const state = domainState(row);
     if (!submit) applyAction(state, input, stamp);
-    const revoked = row.strict && state.attempt.incidents.length >= 3;
+    const revoked = row.strict && state.attempt.incidents.filter(incident => incident.kind !== 'reminder').length >= 3;
     const status = submit ? 'submitted' : revoked ? 'revoked' : 'active';
     return updateSnapshot(row, state, status, status === 'active' ? null : stamp);
   }

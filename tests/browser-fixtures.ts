@@ -6,14 +6,7 @@ import type { ExamSnapshot } from '../src/attempt-client';
 type Candidate = { id: string; email: string; storageKey: (key: string) => string };
 export const candidatePassword = 'browser-fixture-passphrase';
 
-export async function skipStudyNotice(context: BrowserContext) {
-  await context.addInitScript(() => {
-    try { localStorage.setItem('certiprep.notice.swipelate.v1', 'seen'); } catch { /* Ignore opaque origins. */ }
-  });
-}
-
-export async function registerCandidate(context: BrowserContext, origin: string, { showStudyNotice = false } = {}): Promise<Candidate> {
-  if (!showStudyNotice) await skipStudyNotice(context);
+export async function registerCandidate(context: BrowserContext, origin: string): Promise<Candidate> {
   await context.route(url => (url.protocol === 'http:' || url.protocol === 'https:')
     && !['127.0.0.1', 'localhost'].includes(url.hostname), route => route.abort());
   const email = `${randomUUID()}@candidate.example.test`;
@@ -48,7 +41,7 @@ export async function openPracticeAgreement(page: Page) {
 }
 
 export async function expectExamQuestion(page: Page, number: number) {
-  const question = page.getByRole('heading', { name: `Question ${number}`, exact: true });
+  const question = page.getByRole('heading', { name: new RegExp(`^Question ${number}(?: · .*)?$`) });
   const resume = page.getByRole('button', { name: 'Resume Exam', exact: true });
   await expect(question.or(resume)).toBeVisible();
   if (await resume.isVisible()) await resume.click();

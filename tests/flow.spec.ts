@@ -18,6 +18,7 @@ test('dashboard → NDA → all 65 questions → review → double confirmation 
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();
   await expectExamQuestion(page, 1);
   await expect(page.getByRole('timer')).toHaveText(/^(02:10:00|02:09:\d{2})$/);
+  await expect(page.getByRole('button', { name: 'Review', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Flag for Review' }).click();
   await page.screenshot({ path: 'test-results/exam.png', fullPage: true });
   const origin = new URL(page.url()).origin;
@@ -37,7 +38,13 @@ test('dashboard → NDA → all 65 questions → review → double confirmation 
       await expect(page.getByRole('button', { name: 'Flag for Review' })).toHaveAttribute('aria-pressed', 'true');
       for (const key of question.answer) await expect(page.locator(`input[value="${key}"]`)).toBeChecked();
     }
-    await page.getByRole('button', { name: i === ids.length - 1 ? 'Review' : 'Next', exact: true }).click();
+    const next = page.getByRole('button', { name: i === ids.length - 1 ? 'Review' : 'Next', exact: true });
+    if (i === ids.length - 1) {
+      const box = (await next.boundingBox())!;
+      const footer = (await page.locator('.exam-bottom').boundingBox())!;
+      expect(box.x - footer.x).toBeLessThan(24);
+    }
+    await next.click();
   }
   await expect(page.getByRole('heading', { name: 'Exam Review' })).toBeVisible();
   await expect(page.getByText('0 incomplete · 1 flagged')).toBeVisible();
@@ -73,6 +80,7 @@ test('multi-select limit, partial answers, incorrect report and server-owned dea
   const multi = demo[1];
   await page.goto('/exam-details');
   await page.getByLabel('Exam', { exact: true }).selectOption('demo');
+  await page.getByLabel('Mode', { exact: true }).selectOption('practice');
   await openPracticeAgreement(page);
   await page.getByLabel('I have read and accept').check();
   await page.getByRole('button', { name: 'Accept and Begin Exam' }).click();

@@ -2,9 +2,10 @@ import { expect, expectExamQuestion, test } from './browser-fixtures';
 
 test('skip system test, local camera, text highlights, zoom, and movable chat', async ({ page }) => {
   await page.goto('/exam-details');
+  await page.getByLabel('Mode', { exact: true }).selectOption('practice');
   await page.getByRole('button', { name: 'run the system test', exact: true }).click();
   await page.getByRole('button', { name: 'Skip system test', exact: true }).click();
-  await page.getByRole('button', { name: 'Skip check-in (practice)', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Skip the system test?' }).getByRole('button', { name: 'Go to exam' }).click();
   const begin = page.getByRole('button', { name: 'Accept and Begin Exam' });
   await expect(begin).toBeDisabled();
   await page.getByLabel('I have read and accept').check();
@@ -23,7 +24,9 @@ test('skip system test, local camera, text highlights, zoom, and movable chat', 
   const nextBox = await next.boundingBox();
   expect(footer!.x + footer!.width - nextBox!.x - nextBox!.width).toBeLessThan(25);
 
-  await page.getByLabel('Highlight color').selectOption('pink');
+  const swatches = page.getByRole('group', { name: 'Highlight color' });
+  await swatches.getByRole('button', { name: 'Pink' }).click();
+  await expect(swatches.getByRole('button', { name: 'Pink' })).toHaveAttribute('aria-pressed', 'true');
   const stem = page.locator('.question-stem [data-highlight-part]');
   const selected = await stem.evaluate(element => {
     const range = document.createRange();

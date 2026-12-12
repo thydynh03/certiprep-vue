@@ -1,3 +1,4 @@
+import { openMistakeReview } from '../server/mistake-review.mjs';
 import { openSavedExams } from '../server/saved-exams.mjs';
 import { isIP } from 'node:net';
 import { SESSION_TTL_MS } from '../server/account-domain.mjs';
@@ -216,6 +217,26 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
         }
         throw error;
       }
+    }
+    case 'GET /api/account-study-state': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).state(user.id));
+    }
+    case 'POST /api/review-position': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).resume(user.id, await readJson(request, 512)));
+    }
+    case 'POST /api/announcements/read': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).readNotice(user.id));
+    }
+    case 'GET /api/mistake-review': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).list(user.id, url.searchParams.get('attempt')));
+    }
+    case 'POST /api/mistake-review': {
+      const user = await requireUser();
+      return Response.json(await openMistakeReview(env.DB, 'edge', attempts).submit(user.id, await readJson(request, 4096)));
     }
     case 'GET /api/saved-exams': {
       const user = await requireUser();

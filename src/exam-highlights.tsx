@@ -66,9 +66,11 @@ export function HighlightTools({ root, ranges, onChange }: {
   }, [root]);
 
   return <div ref={tools} className="highlight-tools">
-    <label>{t('exam.highlightColor')} <select value={color} onChange={event => setColor(event.target.value as Color)}>
-      {colors.map(value => <option key={value} value={value}>{t(`exam.${value}`)}</option>)}
-    </select></label>
+    <div className="highlight-palette" role="group" aria-label={t('exam.highlightColor')}>
+      {colors.map(value => <button key={value} type="button" className="highlight-swatch" data-highlight-color={value}
+        aria-label={t(`exam.${value}`)} title={t(`exam.${value}`)} aria-pressed={color === value}
+        onMouseDown={event => event.preventDefault()} onClick={() => setColor(value)} />)}
+    </div>
     <button className="exam-tool-button" disabled={!selected} onMouseDown={event => event.preventDefault()} onClick={() => {
       const range = readRange(root.current) ?? selection.current;
       if (!range) return;
