@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { accountRequest } from './account-client';
+import { latestRelease } from './data/exams/release-notes';
 import { useI18n } from './i18n';
 import './announcements.css';
 
+const BANK_UPDATE_PREVIEW_COUNT = 8;
 export const SWIPELATE_URL = 'https://swipelate.com/';
 
 function locatePanel(panel: HTMLElement, anchor: HTMLButtonElement) {
@@ -17,11 +19,14 @@ export default function Announcements() {
   const title = useId();
   const description = useId();
   const menuId = useId();
+  const banksTitle = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const banksDialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [unread, setUnread] = useState<boolean>();
   const [readError, setReadError] = useState(false);
+  const [showAllBanks, setShowAllBanks] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,7 +65,39 @@ export default function Announcements() {
         <h3>{t('notice.title')}</h3>
         <button type="button" className="text-link" onClick={readRecommendation}>{t('notice.readMore')}</button>
       </article>
+      <article className="announcement-pinned announcement-release">
+        <p className="announcement-category">{t('notice.banksCategory')} · {latestRelease.date}</p>
+        <h3>{t('notice.banksTitle', { banks: latestRelease.totalBanks })}</h3>
+        <p className="announcement-summary">{t('notice.banksSummary', { banks: latestRelease.totalBanks, questions: latestRelease.totalQuestions })}</p>
+        <button type="button" className="text-link" onClick={() => {
+          menu.current?.hidePopover();
+          banksDialog.current?.showModal();
+        }}>{t('notice.banksReadMore')}</button>
+      </article>
     </div>
+    <dialog ref={banksDialog} className="announcement-dialog" aria-labelledby={banksTitle} onClose={() => trigger.current?.focus()}>
+      <p className="announcement-category">{t('notice.banksCategory')} · {latestRelease.date}</p>
+      <h2 id={banksTitle}>{t('notice.banksTitle', { banks: latestRelease.totalBanks })}</h2>
+      <p className="announcement-breakdown">{t('notice.banksBreakdown', latestRelease.byProvider)}</p>
+      <ul className="announcement-release-list">
+        {(showAllBanks ? latestRelease.entries : latestRelease.entries.slice(0, BANK_UPDATE_PREVIEW_COUNT)).map(item => (
+          <li key={item.id}>
+            <strong>{item.code}</strong> {item.title}
+            <span>{t('updates.questionsCount', { count: item.totalQuestions })}</span>
+          </li>
+        ))}
+      </ul>
+      {latestRelease.entries.length > BANK_UPDATE_PREVIEW_COUNT && (
+        <button type="button" className="text-link announcement-toggle" onClick={() => setShowAllBanks(prev => !prev)}>
+          {showAllBanks
+            ? t('updates.showLess')
+            : t('updates.showMore', { count: latestRelease.entries.length - BANK_UPDATE_PREVIEW_COUNT })}
+        </button>
+      )}
+      <div className="announcement-actions">
+        <button type="button" className="secondary" autoFocus onClick={() => banksDialog.current?.close()}>{t('common.close')}</button>
+      </div>
+    </dialog>
     <dialog ref={dialog} className="announcement-dialog" aria-labelledby={title} aria-describedby={description} onClose={() => trigger.current?.focus()}>
       <div className="announcement-heading">
         <img src="/logos/swipelate.png" alt="Swipelate" width="48" height="48" loading="lazy" decoding="async" />

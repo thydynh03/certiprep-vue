@@ -36,6 +36,8 @@
 .catalog-updates-dialog details ul { display: grid; gap: 0.5rem; margin-block: 0.75rem; }
 .catalog-updates-dialog details li span { display: block; color: #3e625c; font-size: 0.875rem; }
 .catalog-updates-dialog details p { margin: 0.5rem 0 0.75rem; }
+.catalog-updates-breakdown { color: #3e625c; font-size: 0.875rem; }
+.catalog-updates-toggle { margin-top: 0.25rem; font-weight: 600; }
 .catalog-request-form { display: grid; gap: 0.5rem; }
 .catalog-request-form input, .catalog-request-form textarea { width: 100%; border: 1px solid #789591; border-radius: 0.35rem; padding: 0.55rem; }
 .catalog-request-form button { justify-self: start; }

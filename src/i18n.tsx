@@ -63,6 +63,11 @@ const en = {
   'notice.title': 'Read English practice questions with more confidence',
   'notice.body': 'An unfamiliar word can make the whole question harder to follow. When you’re studying, highlight the word or phrase with Swipelate to see its Vietnamese translation, then reread the question in context.',
   'notice.openSwipelate': 'Explore Swipelate',
+  'notice.banksCategory': 'New exam banks',
+  'notice.banksTitle': '{banks} new AWS, Microsoft & Cisco exam banks',
+  'notice.banksSummary': '{banks} banks ({questions} questions) are now ready to practice.',
+  'notice.banksReadMore': 'View added exams',
+  'notice.banksBreakdown': 'AWS: {aws} · Microsoft: {azure} · Cisco: {cisco}',
 
   // Network & error pages
   'network.offlineBanner': 'Offline: No internet connection. Answers and changes cannot sync until you reconnect.',
@@ -504,6 +509,9 @@ const en = {
   'updates.view': 'View updates',
   'updates.dismiss': 'Dismiss',
   'updates.availableNow': 'Available now ({count})',
+  'updates.recentlyAdded': 'Recently added ({banks} banks · {questions} questions)',
+  'updates.showMore': 'Show {count} more',
+  'updates.showLess': 'Show less',
   'updates.setSingular': 'set',
   'updates.setPlural': 'sets',
   'updates.questionsCount': '{count} questions',
@@ -915,6 +923,11 @@ const vi: Record<I18nKey, string> = {
   'notice.title': 'Đọc đề tiếng Anh tự tin hơn',
   'notice.body': 'Một từ lạ có thể khiến bạn mất mạch đọc cả câu hỏi. Khi ôn tập, hãy thử bôi đen từ hoặc cụm từ chưa rõ với Swipelate để xem nghĩa tiếng Việt, rồi đọc lại câu hỏi trong ngữ cảnh.',
   'notice.openSwipelate': 'Khám phá Swipelate',
+  'notice.banksCategory': 'Cập nhật bộ đề',
+  'notice.banksTitle': 'Đã thêm {banks} bộ đề AWS, Microsoft & Cisco',
+  'notice.banksSummary': '{banks} bộ đề ({questions} câu hỏi) đã sẵn sàng luyện tập.',
+  'notice.banksReadMore': 'Xem danh sách đề mới',
+  'notice.banksBreakdown': 'AWS: {aws} · Microsoft: {azure} · Cisco: {cisco}',
 
   // Network & error pages
   'network.offlineBanner': 'Mất kết nối mạng: Không thể đồng bộ câu trả lời và thay đổi cho tới khi có mạng trở lại.',
@@ -1356,6 +1369,9 @@ const vi: Record<I18nKey, string> = {
   'updates.view': 'Xem cập nhật',
   'updates.dismiss': 'Ẩn',
   'updates.availableNow': 'Hiện có ({count})',
+  'updates.recentlyAdded': 'Vừa cập nhật ({banks} bộ đề · {questions} câu hỏi)',
+  'updates.showMore': 'Xem thêm ({count})',
+  'updates.showLess': 'Thu gọn',
   'updates.setSingular': 'bộ đề',
   'updates.setPlural': 'bộ đề',
   'updates.questionsCount': '{count} câu hỏi',

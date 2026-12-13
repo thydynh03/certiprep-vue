@@ -2,18 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AccountRequestError, accountRequest } from './account-client';
 import { usePracticeStorage } from './account-storage';
+import { latestRelease } from './data/exams/release-notes';
 import { useI18n } from './i18n';
 import './catalog-updates.css';
 
 const roadmap = [
   { provider: 'AWS', entries: [
-    ['SOA-C03', 'CloudOps Engineer – Associate'],
     ['SAP-C03', 'Solutions Architect – Professional'],
     ['DVA-C03', 'Developer – Associate'],
-    ['DOP-C02', 'DevOps Engineer – Professional'],
-    ['DEA-C01', 'Data Engineer – Associate'],
     ['MLA-C02', 'Machine Learning Engineer – Associate'],
-    ['SCS-C03', 'Security – Specialty'],
   ] },
   { provider: 'Anthropic', entries: [
     ['CCA-F', 'Claude Certified Architect: Foundations'],
@@ -22,6 +19,9 @@ const roadmap = [
     ['CCAR-P', 'Claude Certified Architect: Professional'],
   ] },
 ] as const;
+
+const RECENT_PREVIEW_COUNT = 6;
+const AVAILABLE_PREVIEW_COUNT = 8;
 
 type AvailableCertification = { code: string; title: string; sets: number; questions: number };
 const updatesKey = 'catalog-updates-seen';
@@ -34,6 +34,8 @@ export default function CatalogUpdates({ available, active, guest = false }: { a
     try { return local.getItem(updatesKey); } catch { return null; }
   });
   const [open, setOpen] = useState(false);
+  const [showAllRecent, setShowAllRecent] = useState(false);
+  const [showAllAvailable, setShowAllAvailable] = useState(false);
   const [certification, setCertification] = useState('');
   const [note, setNote] = useState('');
   const [sending, setSending] = useState(false);
@@ -99,11 +101,33 @@ export default function CatalogUpdates({ available, active, guest = false }: { a
         <button type="button" className="secondary" onClick={() => dialog.current?.close()}>{t('common.close')}</button>
       </header>
       <details open>
+        <summary>{t('updates.recentlyAdded', { banks: latestRelease.totalBanks, questions: latestRelease.totalQuestions })}</summary>
+        <p className="catalog-updates-breakdown">{t('notice.banksBreakdown', latestRelease.byProvider)} · {latestRelease.date}</p>
+        <ul>{(showAllRecent ? latestRelease.entries : latestRelease.entries.slice(0, RECENT_PREVIEW_COUNT)).map(item => <li key={item.id}>
+          <strong>{item.code}</strong> {item.title}
+          <span>{t('updates.questionsCount', { count: item.totalQuestions })}</span>
+        </li>)}</ul>
+        {latestRelease.entries.length > RECENT_PREVIEW_COUNT && (
+          <button type="button" className="text-link catalog-updates-toggle" onClick={() => setShowAllRecent(prev => !prev)}>
+            {showAllRecent
+              ? t('updates.showLess')
+              : t('updates.showMore', { count: latestRelease.entries.length - RECENT_PREVIEW_COUNT })}
+          </button>
+        )}
+      </details>
+      <details open>
         <summary>{t('updates.availableNow', { count: available.length })}</summary>
-        <ul>{available.map(cert => <li key={cert.code}>
+        <ul>{(showAllAvailable ? available : available.slice(0, AVAILABLE_PREVIEW_COUNT)).map(cert => <li key={cert.code}>
           <strong>{cert.code}</strong> {cert.title}
           <span>{cert.sets} {cert.sets === 1 ? t('updates.setSingular') : t('updates.setPlural')} · {t('updates.questionsCount', { count: cert.questions })}</span>
         </li>)}</ul>
+        {available.length > AVAILABLE_PREVIEW_COUNT && (
+          <button type="button" className="text-link catalog-updates-toggle" onClick={() => setShowAllAvailable(prev => !prev)}>
+            {showAllAvailable
+              ? t('updates.showLess')
+              : t('updates.showMore', { count: available.length - AVAILABLE_PREVIEW_COUNT })}
+          </button>
+        )}
       </details>
       <details>
         <summary>{t('updates.planned')}</summary>
