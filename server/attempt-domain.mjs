@@ -99,8 +99,9 @@ export function createAttemptDomain(readBank, options = {}) {
 
   function project(row, serverNow, progressOnly = false) {
     const attempt = storedJson(row.state_json);
-    const questions = storedJson(row.questions_json).map(withScenario);
-    const revealed = row.status === 'active' && attempt.mode === 'practice'
+    const skipQuestions = progressOnly && row.status === 'active' && attempt.mode !== 'practice';
+    const questions = skipQuestions ? null : storedJson(row.questions_json).map(withScenario);
+    const revealed = !skipQuestions && row.status === 'active' && attempt.mode === 'practice'
       ? Object.fromEntries(
           questions
             .filter(q => isComplete(q, attempt.answers?.[q.id]))

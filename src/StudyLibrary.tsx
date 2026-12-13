@@ -146,7 +146,7 @@ export function ReviewMistakesPage() {
     Promise.all([getExamHistory(true), accountRequest<ReviewPosition>('/api/account-study-state')]).then(([{ entries }, saved]) => {
       if (!mounted) return;
       const eligible = entries.filter(entry => entry.source === 'server' && (entry.status === 'submitted' || entry.status === 'expired')
-        && Object.values(entry.domains).some(domain => domain.correct < domain.total))
+        && (Object.values(entry.domains).some(domain => domain.correct < domain.total) || entry.percent < 100))
         .sort((a, b) => b.date - a.date);
       setAttempts(eligible);
       setPosition(saved);

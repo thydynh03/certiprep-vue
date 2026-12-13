@@ -126,7 +126,7 @@ export function openEdgeAttempts(db, { now = Date.now, banksBucket = null } = {}
     const since = stamp - DAY_MS;
     const quota = await prepare(`
       SELECT
-        (SELECT COUNT(*) FROM attempts WHERE user_id = ? AND CAST(json_extract(state_json, '$.startedAt') AS INTEGER) >= ?) AS used,
+        (SELECT COUNT(*) FROM attempts WHERE user_id = ? AND coalesce(CAST(json_extract(state_json, '$.startedAt') AS INTEGER), 0) >= ?) AS used,
         (SELECT COALESCE(SUM(CAST(json_extract(detail_json, '$.amount') AS INTEGER)), 0) FROM audit_log WHERE target_id = ? AND action = 'admin.quota_granted' AND outcome = 'success' AND at >= ?) AS bonus
     `, user.id, since, user.id, since).first();
     const used = Number(quota?.used ?? 0);

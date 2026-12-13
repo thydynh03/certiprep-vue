@@ -83,6 +83,10 @@ body:has(.admin-dashboard) { min-width: 0; }
 .admin-attempt-id { margin-top: 2px; font-size: .76rem; }
 .admin-notice { margin: 12px 0; color: #17583f; }
 .admin-error { color: #9b2b1b; }
+:root[data-theme="dark"] .admin-notice { color: #a1edba; }
+:root[data-theme="dark"] .admin-error { color: #ffb9b9; }
+:root[data-theme="dark"] .admin-badge { color: #a1edba; background: #163a33; }
+:root[data-theme="dark"] .admin-badge-muted { color: #ffe0aa; background: #392b19; }
 .admin-dialog { inset: 0; margin: auto; width: min(460px, calc(100% - 28px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid #a3b9c0; border-radius: 10px; padding: 24px; color: #18333e; background: white; }
 .admin-dialog::backdrop { background: #102632a6; }
 .admin-dialog h2 { margin-bottom: 12px; }
@@ -122,7 +126,7 @@ body:has(.admin-dashboard) { min-width: 0; }
   :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; padding: 12px; border: 1px solid var(--admin-border); border-radius: 9px; }
   :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) tbody :is(td, th) { min-width: 0; padding: 0; border: 0; }
   :is(.admin-users-table, .admin-audit-table, .admin-attempts-table, .admin-presence-table) td[data-label]::before { display: block; content: attr(data-label); color: var(--admin-muted); font-size: .75rem; font-weight: 600; }
-  :is(.admin-users-table, .admin-attempts-table, .admin-presence-table) th[scope='row'], .admin-audit-table td:is([data-label='Trace ID'], [data-label='Event']) { grid-column: 1 / -1; }
+  :is(.admin-users-table, .admin-attempts-table, .admin-presence-table) th[scope='row'], .admin-audit-table td.admin-col-span { grid-column: 1 / -1; }
   .admin-users-table td:last-child { align-self: end; }
   .admin-users-table td:last-child button { min-height: 36px; }
 }

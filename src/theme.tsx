@@ -116,7 +116,7 @@ export function GlobalControls() {
   const isDark = resolved === 'dark';
 
   return (
-    <div className="global-controls" role="group" aria-label="Display preferences">
+    <div className="global-controls" role="group" aria-label={locale === 'vi' ? 'Tùy chọn hiển thị' : 'Display preferences'}>
       <button
         type="button"
         className="icon-control-btn"

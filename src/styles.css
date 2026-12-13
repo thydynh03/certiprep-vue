@@ -117,6 +117,7 @@
 :root[data-theme="dark"] .answer-option:hover,
 :root[data-theme="dark"] .provider-tab:hover {
   background: #273549;
+  color: #f1f5f9;
 }
 :root[data-theme="dark"] .answer-option.chosen {
   background: #173347;
@@ -634,6 +635,8 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
 }
 :root[data-theme="dark"] .text-link { color: var(--dark-link); }
 :root[data-theme="dark"] :is(.review-question:hover:not(:disabled), .review-filters button[aria-pressed="true"]) { background: #164a52; color: var(--dark-ink); }
+:root[data-theme="dark"] .flag-button:is(:hover, [aria-pressed="true"]) { background: #164a52; color: var(--dark-link); }
+:root[data-theme="dark"] .catalog-search input:focus { outline-color: var(--dark-link); }
 :root[data-theme="dark"] :is(.pass, .complete, .recent-pass, .status-pass .check-status) { color: #a1edba; }
 :root[data-theme="dark"] :is(.fail, .status-fail .check-status) { color: #ffb9b9; }
 :root[data-theme="dark"] :is(.incomplete, .status-warn .check-status) { color: #ffdb99; }
