@@ -844,3 +844,6 @@ select:focus-visible, textarea:focus-visible, a:focus-visible, [tabindex]:focus-
 .report-top-actions { margin-bottom: 16px; }
 .brand-header a.certiprep-brand { color: inherit; text-decoration: none; }
 .brand-header a.certiprep-brand:hover { text-decoration: underline; }
+
+.back-home-bar { margin-bottom: 16px; display: flex; align-items: center; }
+.back-home-link { display: inline-flex; align-items: center; text-decoration: none; }

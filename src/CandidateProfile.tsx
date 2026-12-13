@@ -46,7 +46,7 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
     [vi ? 'Phút luyện tập' : 'Practice minutes', number.format(Math.round((entries ?? []).reduce((sum, entry) => sum + entry.timeUsedMs, 0) / 60_000))],
   ];
   return <main className="candidate-profile">
-    <a className="text-link" href="/">{t('common.returnToDashboard')}</a>
+    <div className="back-home-bar"><a className="secondary back-home-link" href="/"><span aria-hidden="true">← </span>{t('common.returnToDashboard')}</a></div>
     <h1>{t('dash.profileTitle')}</h1>
     <section className="profile-identity">
       <span className="profile-monogram" aria-hidden="true">{user.displayName.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toLocaleUpperCase()}</span>

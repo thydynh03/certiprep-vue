@@ -202,7 +202,7 @@ function ScoreReport({ questions, attempt, config, score, onDashboard }: { quest
   return <div className="report-page min-h-dvh">
     <header className="brand-header flex items-center justify-between"><a href="/" className="brand certiprep-brand" onClick={e => { e.preventDefault(); onDashboard(); }}>{t('app.brand')}</a><span>{t('report.header')}</span></header>
     <main className="report-content">
-      <div className="report-top-actions"><button className="primary" onClick={onDashboard}>{t('common.returnToDashboard')}</button></div>
+      <div className="back-home-bar"><button className="secondary" onClick={onDashboard}><span aria-hidden="true">← </span>{t('common.returnToDashboard')}</button></div>
       <p className="report-code">{config.code} · {attempt.candidate}</p><h1>{config.title}</h1>
       {attempt.timedOut && <p role="status" className="system-banner">{t('report.timedOut')}</p>}
       <section className="score-summary"><div><h2>{t('report.examResult')} <span className={score.passed ? 'pass' : 'fail'}>{score.passed ? t('common.pass') : t('common.fail')}</span></h2><p>{t('report.correctOf', { correct: score.correct, total: questions.length })}</p></div><div className="score-number"><strong>{score.scaled}</strong><span>{t('report.scaledScore')}</span></div></section>
