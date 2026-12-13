@@ -1,0 +1,64 @@
+name: Upload Exam Banks to R2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/exams/*.json'
+      - 'src/data/exams/imported-manifest.json'
+      - 'scripts/upload-banks-r2.mjs'
+      - '.github/workflows/upload-r2-banks.yml'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Comma-separated exam IDs to upload (leave empty for all)
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upload-r2-banks
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CERTIPREP_R2_BUCKET: ${{ secrets.CERTIPREP_R2_BUCKET }}
+    steps:
+      - name: Verify required secrets
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -n "$CERTIPREP_R2_BUCKET" ] || missing="$missing CERTIPREP_R2_BUCKET"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required repository secrets:$missing"
+            echo "Add them under Settings -> Secrets and variables -> Actions, then re-run this workflow."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install Wrangler CLI
+        run: npm install --global wrangler
+      - name: Upload exam banks to Cloudflare R2
+        env:
+          ONLY_IDS: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY_IDS" ]; then
+            node scripts/upload-banks-r2.mjs --bucket "$CERTIPREP_R2_BUCKET" --remote --only "$ONLY_IDS"
+          else
+            node scripts/upload-banks-r2.mjs --bucket "$CERTIPREP_R2_BUCKET" --remote
+          fi
