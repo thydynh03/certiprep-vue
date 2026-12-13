@@ -632,15 +632,67 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
         const complete = isComplete(item, attempt.answers[item.id]);
         return <button key={item.id} className="review-question" disabled={busy || locked(item)} onClick={() => go(index)}><span className={marked ? 'flag-mark active' : 'flag-mark'}><Icon name="flag" filled={marked} /><span className="sr-only">{marked ? 'Flagged, ' : ''}</span></span><span>{t('exam.questionNum', { num: index + 1 })}{locked(item) ? t('exam.sectionClosed') : ''}</span><span className={complete ? 'complete' : 'incomplete'}>{complete ? t('exam.statusComplete') : t('exam.statusIncomplete')}</span></button>;
       })}</div>{((filter === 'Incomplete' && incomplete === 0) || (filter === 'Flagged' && flagged === 0)) && <p role="status" className="empty-state">{t('exam.noFiltered', { filter: filter === 'Incomplete' ? t('exam.filterIncomplete') : t('exam.filterFlagged') })}</p>}</section>}
-      {screen === 'exam' && question && attempt && <section className="question-content"><h1 className="question-heading" ref={headingRef} tabIndex={-1}>{t('exam.questionNum', { num: attempt.current + 1 })}{attempt.mode === 'practice' ? ` · ${t('exam.practiceModeTag')}` : ''}</h1><fieldset className="question-interaction" disabled={busy}><AdvancedQuestion key={question.id} question={question} answer={attempt.answers[question.id] ?? []} onChange={choices => action({ type: 'answer', questionId: question.id, choices })} /></fieldset>{attempt.mode === 'practice' && snapshot?.status === 'active' && snapshot.revealed?.[question.id] && (() => {
-        const revealed = snapshot.revealed[question.id];
-        const ok = isCorrect({ ...question, answer: revealed.answer } as Question, attempt.answers[question.id]);
-        return <aside className={`practice-feedback ${ok ? 'pass-box' : 'fail-box'}`} role="status">
-          <p><strong className={ok ? 'pass' : 'fail'}>{ok ? t('exam.correctBang') : t('common.incorrect')}</strong>{question.domain ? ` · ${question.domain}` : ''}</p>
-          <p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(question, revealed.answer)}</p>
-          {revealed.explanation && <p className="practice-explanation"><strong>{t('exam.explanationLabel')}</strong> {revealed.explanation}</p>}
-        </aside>;
-      })()}</section>}
+      {screen === 'exam' && question && attempt && (
+        <div className={attempt.mode === 'practice' ? 'practice-exam-layout' : undefined}>
+          <section className="question-content"><h1 className="question-heading" ref={headingRef} tabIndex={-1}>{t('exam.questionNum', { num: attempt.current + 1 })}{attempt.mode === 'practice' ? ` · ${t('exam.practiceModeTag')}` : ''}</h1><fieldset className="question-interaction" disabled={busy}><AdvancedQuestion key={question.id} question={question} answer={attempt.answers[question.id] ?? []} onChange={choices => action({ type: 'answer', questionId: question.id, choices })} /></fieldset>{attempt.mode === 'practice' && snapshot?.status === 'active' && snapshot.revealed?.[question.id] && (() => {
+            const revealed = snapshot.revealed[question.id];
+            const ok = isCorrect({ ...question, answer: revealed.answer } as Question, attempt.answers[question.id]);
+            return <aside className={`practice-feedback ${ok ? 'pass-box' : 'fail-box'}`} role="status">
+              <p><strong className={ok ? 'pass' : 'fail'}>{ok ? t('exam.correctBang') : t('common.incorrect')}</strong>{question.domain ? ` · ${question.domain}` : ''}</p>
+              <p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(question, revealed.answer)}</p>
+              {revealed.explanation && <p className="practice-explanation"><strong>{t('exam.explanationLabel')}</strong> {revealed.explanation}</p>}
+            </aside>;
+          })()}</section>
+          {attempt.mode === 'practice' && (
+            <aside className="practice-navigator" aria-label={t('exam.navigatorTitle')}>
+              <div className="practice-navigator-head">
+                <strong>{t('exam.navigatorTitle')}</strong>
+                <span>{t('exam.navigatorCounts', { done: questions.length - incomplete, total: questions.length, flagged })}</span>
+              </div>
+              <div className="practice-navigator-grid">
+                {questions.map((item, index) => {
+                  const isCurrent = index === attempt.current;
+                  const complete = isComplete(item, attempt.answers[item.id]);
+                  const marked = attempt.flagged.includes(item.id);
+                  const classes = [
+                    'nav-q-btn',
+                    isCurrent && 'is-current',
+                    complete && 'is-complete',
+                    marked && 'is-flagged',
+                  ].filter(Boolean).join(' ');
+                  const label = [
+                    t('exam.questionNum', { num: index + 1 }),
+                    complete ? t('exam.statusComplete') : t('exam.statusIncomplete'),
+                    marked ? t('exam.filterFlagged') : '',
+                  ].filter(Boolean).join(', ');
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={classes}
+                      aria-current={isCurrent ? 'step' : undefined}
+                      aria-label={label}
+                      disabled={busy || locked(item)}
+                      onClick={() => go(index)}
+                    >
+                      <span>{index + 1}</span>
+                      {marked && <span className="nav-q-flag" aria-hidden="true" />}
+                    </button>
+                  );
+                })}
+              </div>
+              <button
+                type="button"
+                className="primary practice-navigator-submit"
+                disabled={busy}
+                onClick={() => setConfirmation(1)}
+              >
+                {t('exam.submitExam')}
+              </button>
+            </aside>
+          )}
+        </div>
+      )}
       </HighlightContext.Provider>
     </main>
     <div className="exam-bottom flex items-center justify-between gap-3">
@@ -648,6 +700,9 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
       {screen === 'review' && snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
       {!agreement && screen !== 'review' && <>
         {canReview && <button className="exam-review-action" disabled={busy} onClick={openReview}><Icon name="grid" /> {t('exam.reviewBtn')}</button>}
+        {attempt?.mode !== 'practice' && (next >= 0 || canReview || (firstUnanswered >= 0 && firstUnanswered !== attempt?.current)) && (
+          <button className="exam-end-action" disabled={busy} onClick={() => setConfirmation(1)}>{t('exam.endExam')}</button>
+        )}
         {snapshot && <ExamTools attemptId={snapshot.id} noteboard={atCenter} />}
         <nav className="exam-navigation" aria-label={t('exam.navigation')}>
           <button disabled={busy || previous < 0} onClick={() => go(previous)}><span className="reverse"><Icon name="arrow" /></span> {t('common.previous')}</button>

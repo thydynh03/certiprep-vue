@@ -379,6 +379,32 @@ strong { font-weight: 600; }
 :root[data-theme="dark"] .flag-button:is(:hover, [aria-pressed="true"]) { background: #294253; }
 .exam-content { padding: 30px 36px 60px; min-height: 0; overflow-y: auto; }
 .question-content { max-width: 1180px; }
+.practice-exam-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; align-items: start; }
+.practice-navigator { position: sticky; top: 0; display: grid; gap: 12px; padding: 14px; border: 1px solid #c9d8d3; border-radius: 10px; background: #f6faf8; }
+.practice-navigator-head { display: grid; gap: 4px; font-size: 0.9rem; }
+.practice-navigator-head span { font-size: 0.8rem; color: #3d635c; }
+.practice-navigator-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-height: 52vh; overflow-y: auto; padding-right: 2px; }
+.nav-q-btn { position: relative; min-height: 36px; border: 1px solid #bdd0c9; border-radius: 6px; background: #fff; color: #1a3b36; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.nav-q-btn.is-complete { background: #e1f3ec; border-color: #2f7d67; color: #124d3d; }
+.nav-q-btn.is-flagged { border-color: #d97706; }
+.nav-q-btn.is-current { background: #164f4a; border-color: #164f4a; color: #fff; box-shadow: 0 0 0 2px rgb(22 79 74 / 22%); }
+.nav-q-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.nav-q-flag { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #d97706; }
+.practice-navigator-submit { width: 100%; }
+:root[data-theme="dark"] .practice-navigator { background: #162925; border-color: #2c4a43; color: #eff9f5; }
+:root[data-theme="dark"] .practice-navigator-head span { color: #a7d4c6; }
+:root[data-theme="dark"] .nav-q-btn { background: #1e3530; border-color: #365951; color: #e6f5ef; }
+:root[data-theme="dark"] .nav-q-btn.is-complete { background: #214f41; border-color: #4aa88c; color: #dff8ef; }
+:root[data-theme="dark"] .nav-q-btn.is-flagged { border-color: #f59e0b; }
+:root[data-theme="dark"] .nav-q-btn.is-current { background: #2f8572; border-color: #7ee7d5; color: #0b241f; }
+@media (max-width: 900px) {
+  .practice-exam-layout { grid-template-columns: 1fr; }
+  .practice-navigator { position: static; }
+  .practice-navigator-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); max-height: 220px; }
+}
+@media (max-width: 520px) {
+  .practice-navigator-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
 .question-heading { font-size: 16px; margin: 0 0 22px; color: #53636e; }
 .question-stem { white-space: pre-wrap; line-height: 1.7; font-size: 16px; margin-bottom: 25px; }
 fieldset { border: 0; padding: 0; margin: 0; }
