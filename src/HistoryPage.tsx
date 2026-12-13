@@ -57,7 +57,7 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
     finally { setImporting(false); }
   }
   return <div className="report-page workspace-page">
-    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('history.header')}</span></header>
+    <header className="brand-header flex items-center justify-between"><a href="/" className="brand certiprep-brand" onClick={e => { e.preventDefault(); onDashboard(); }}>{t('app.brand')}</a><span>{t('history.header')}</span></header>
     <main className="report-content">
       <h1>{t('history.header')}</h1>
       <p className="muted">{t('history.subtitle')}</p>
