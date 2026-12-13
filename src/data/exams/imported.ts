@@ -2105,10 +2105,10 @@ export const importedExamMeta: Record<string, {
 };
 
 export const importedExamCounts: Record<string, number> = {
-  "aif-c01-ep": 414,
+  "aif-c01-ep": 419,
   "aip-c01": 118,
   "ans-c01": 294,
-  "clf-c02-ep-19": 965,
+  "clf-c02-ep-19": 970,
   "clf-c02-ep-20": 712,
   "dea-c01": 318,
   "dop-c02-ep-24": 425,

@@ -13,9 +13,9 @@
     "domains": [
       "Topic 1"
     ],
-    "totalQuestions": 414,
+    "totalQuestions": 419,
     "sourceFile": "examprepper_aws_certified_ai_practitioner_aif_c01_15.json",
-    "rawCount": 445,
+    "rawCount": 450,
     "dropped": {
       "emptyStem": 0,
       "noChoices": 30,
@@ -86,9 +86,9 @@
     "domains": [
       "Topic 1"
     ],
-    "totalQuestions": 965,
+    "totalQuestions": 970,
     "sourceFile": "examprepper_aws_certified_cloud_practitioner_19.json",
-    "rawCount": 983,
+    "rawCount": 988,
     "dropped": {
       "emptyStem": 0,
       "noChoices": 0,
