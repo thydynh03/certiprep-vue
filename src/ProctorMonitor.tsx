@@ -65,11 +65,11 @@ export default function ProctorMonitor({ onIncident, onCameraStream }: { onIncid
     const full = () => { const active = !!document.fullscreenElement; setFullscreen(active); if (active || hadFullscreen) emit({ at: Date.now(), type: 'fullscreen', active }); hadFullscreen = active; };
     const size = () => emit({ at: Date.now(), type: 'size', width: innerWidth, height: innerHeight });
     const block = (event: Event) => { event.preventDefault(); emit({ at: Date.now(), type: 'clipboard' }); };
-    const key = (event: KeyboardEvent) => { if (event.key === 'PrintScreen' || ((event.ctrlKey || event.metaKey) && ['c', 'v', 'x', 'p'].includes(event.key.toLowerCase()))) block(event); };
+    const key = (event: KeyboardEvent) => { if (!event.repeat && (event.key === 'PrintScreen' || ((event.ctrlKey || event.metaKey) && ['c', 'v', 'x', 'p'].includes(event.key.toLowerCase())))) block(event); };
     document.addEventListener('visibilitychange', focus); window.addEventListener('blur', focus); window.addEventListener('focus', focus);
     document.addEventListener('fullscreenchange', full); window.addEventListener('resize', size);
     for (const name of ['copy', 'paste', 'cut', 'contextmenu']) document.addEventListener(name, block);
-    document.addEventListener('keydown', key); document.addEventListener('keyup', key);
+    document.addEventListener('keydown', key);
     size();
     return () => {
       stopped = true; clearInterval(timer); detector?.close(); streams.forEach(s => s.getTracks().forEach(t => t.stop()));
@@ -79,7 +79,7 @@ export default function ProctorMonitor({ onIncident, onCameraStream }: { onIncid
       document.removeEventListener('visibilitychange', focus); window.removeEventListener('blur', focus); window.removeEventListener('focus', focus);
       document.removeEventListener('fullscreenchange', full); window.removeEventListener('resize', size);
       for (const name of ['copy', 'paste', 'cut', 'contextmenu']) document.removeEventListener(name, block);
-      document.removeEventListener('keydown', key); document.removeEventListener('keyup', key);
+      document.removeEventListener('keydown', key);
       if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     };
   }, [onCameraStream]);

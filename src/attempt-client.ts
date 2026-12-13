@@ -21,12 +21,14 @@ export type ExamAction = { type: 'answer'; questionId: string; choices: string[]
 const CATALOG_TTL_MS = 5 * 60 * 1000;
 const HISTORY_TTL_MS = 30 * 1000;
 
+let cacheEpoch = 0;
 let catalogCache: { data: { banks: { examId: string; count: number }[] }; at: number } | null = null;
 let catalogInFlight: Promise<{ banks: { examId: string; count: number }[] }> | null = null;
 let historyCache: { data: { entries: SavedHistory[] }; at: number } | null = null;
 let historyInFlight: Promise<{ entries: SavedHistory[] }> | null = null;
 
 export function clearAttemptClientCaches() {
+  cacheEpoch += 1;
   catalogCache = null;
   catalogInFlight = null;
   historyCache = null;
@@ -36,12 +38,14 @@ export function clearAttemptClientCaches() {
 export async function getExamCatalog(): Promise<{ banks: { examId: string; count: number }[] }> {
   if (catalogCache && Date.now() - catalogCache.at < CATALOG_TTL_MS) return catalogCache.data;
   if (!catalogInFlight) {
-    catalogInFlight = accountRequest<{ banks: { examId: string; count: number }[] }>('/api/exams')
+    const epoch = cacheEpoch;
+    const req = accountRequest<{ banks: { examId: string; count: number }[] }>('/api/exams')
       .then(data => {
-        catalogCache = { data, at: Date.now() };
+        if (epoch === cacheEpoch) catalogCache = { data, at: Date.now() };
         return data;
       })
-      .finally(() => { catalogInFlight = null; });
+      .finally(() => { if (catalogInFlight === req) catalogInFlight = null; });
+    catalogInFlight = req;
   }
   return catalogInFlight;
 }
@@ -50,13 +54,16 @@ export const getActiveAttempt = (signal?: AbortSignal) => accountRequest<{ attem
 
 export async function getExamHistory(force = false): Promise<{ entries: SavedHistory[] }> {
   if (!force && historyCache && Date.now() - historyCache.at < HISTORY_TTL_MS) return historyCache.data;
-  if (!historyInFlight) {
-    historyInFlight = accountRequest<{ entries: SavedHistory[] }>('/api/attempts/history')
+  if (force || !historyInFlight) {
+    const epoch = cacheEpoch;
+    const req = accountRequest<{ entries: SavedHistory[] }>('/api/attempts/history')
       .then(data => {
-        historyCache = { data, at: Date.now() };
+        if (epoch === cacheEpoch) historyCache = { data, at: Date.now() };
         return data;
       })
-      .finally(() => { historyInFlight = null; });
+      .finally(() => { if (historyInFlight === req) historyInFlight = null; });
+    historyInFlight = req;
+    return req;
   }
   return historyInFlight;
 }
@@ -74,7 +81,11 @@ const pathFor = (id: string) => `/api/attempts/${encodeURIComponent(id)}`;
 export const getAttempt = (id: string, signal?: AbortSignal) => accountRequest<ExamSnapshot>(pathFor(id), { signal });
 export async function changeAttempt(current: ActiveExam, action: ExamAction): Promise<ExamSnapshot> {
   const next = await accountRequest<ProgressUpdate>(`${pathFor(current.id)}/actions?view=progress`, { body: { revision: current.revision, ...action } });
-  return next.status === 'active' ? { ...next, questions: current.questions } : next;
+  if (next.status !== 'active') {
+    historyCache = null;
+    return next;
+  }
+  return { ...next, questions: current.questions };
 }
 export async function submitAttempt(id: string, revision: number) {
   const result = await accountRequest<ExamSnapshot>(`${pathFor(id)}/submit`, { body: { revision } });

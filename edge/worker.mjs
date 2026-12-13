@@ -74,18 +74,18 @@ function cookieFor(request, secure) {
 
 const uuidPattern = /^[a-f0-9-]{36}$/i;
 const DAY_WINDOW_MS = 24 * 60 * 60 * 1000;
+const TOUCH_THROTTLE_MS = 30_000;
+const LIFECYCLE_ACTIONS = new Set(['register', 'login', 'session', 'POST /api/attempts']);
+const lastTouchByUser = new Map();
 
 function deviceFor(request, secure) {
   const name = secure ? '__Host-certiprep-device' : 'certiprep-device';
   const rawCookie = request.headers.get('Cookie')?.split(';').map(part => part.trim()).find(part => part.startsWith(`${name}=`))?.slice(name.length + 1);
   const cookieId = rawCookie && uuidPattern.test(rawCookie) ? rawCookie : '';
-  const rawHeader = request.headers.get('X-Certiprep-Device') ?? '';
-  const headerId = uuidPattern.test(rawHeader) ? rawHeader : '';
-  const id = cookieId || headerId || crypto.randomUUID();
+  const id = cookieId || crypto.randomUUID();
   return {
     id,
     cookieId,
-    headerId,
     needsCookie: !cookieId,
     setCookie() {
       return `${name}=${id}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${secure ? '; Secure' : ''}`;
@@ -161,6 +161,13 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
 
   const track = (user, action = route, offline = false) => {
     if (!user) return;
+    const now = Date.now();
+    if (!offline && !LIFECYCLE_ACTIONS.has(action)) {
+      const prev = lastTouchByUser.get(user.id) ?? 0;
+      if (now - prev < TOUCH_THROTTLE_MS) return;
+    }
+    if (lastTouchByUser.size > 5_000) lastTouchByUser.clear();
+    lastTouchByUser.set(user.id, now);
     ctx?.waitUntil(operations.touchUser({
       userId: user.id,
       email: user.email,
@@ -172,14 +179,17 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
       city: geo.city,
       deviceId: device.id,
       action,
-      at: Date.now(),
+      at: now,
       offline,
     }));
   };
 
   switch (route) {
     case 'GET /api/catalog':
-      return Response.json({ banks: attempts.catalog() });
+      return Response.json(
+        { banks: attempts.catalog() },
+        { headers: { 'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' } },
+      );
     case 'GET /api/auth/session': {
       const siteKey = turnstileSiteKey(env);
       const headers = new Headers();
@@ -196,13 +206,16 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
       const address = (isolated && request.headers.get('X-Certiprep-Fixture-Peer')) || request.headers.get('CF-Connecting-IP');
       const security = edgeSecurity(operations);
       try {
-        if (registration && !isolated) {
-          await security.rateLimit(`register:device:${device.id}`, 3, DAY_WINDOW_MS);
+        if (registration && !isolated && address && isIP(address)) {
+          await security.rateLimit(`register:ip:${address}`, 10, DAY_WINDOW_MS);
         }
         await verifyTurnstile(env, {
           token: input.turnstileToken, action: registration ? 'register' : 'login',
           hostname: url.hostname, ip: address && isIP(address) ? address : undefined,
         });
+        if (registration && !isolated && device.cookieId) {
+          await security.rateLimit(`register:device:${device.cookieId}`, 3, DAY_WINDOW_MS);
+        }
         const { user, sessionId } = await accounts[registration ? 'register' : 'login'](
           input, address && isIP(address) ? address : 'unknown', cookie.rawId, request.signal, traceId,
         );
@@ -288,6 +301,7 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
       return handleCheckIn(request, env, await userFor());
     case 'POST /api/relay/pair': {
       const user = await requireUser();
+      if (!isolated) await edgeSecurity(operations).rateLimit(`relay:pair:${user.id}`, 10);
       const response = await handleCheckIn(request, env, user);
       if (response.ok) {
         const { sessionId } = await response.clone().json();
@@ -307,7 +321,10 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
   if (pathname.startsWith('/api/admin/')) {
     const actor = await requireUser();
     if (actor.role !== 'admin') {
-      await audit('admin.access_denied', actor.id, undefined, 'denied');
+      try {
+        if (!isolated) await edgeSecurity(operations).rateLimit(`admin:denied:${actor.id}`, 5);
+        await audit('admin.access_denied', actor.id, undefined, 'denied');
+      } catch { /* Always return 403 even when audit logging is throttled. */ }
       throw fail(403, 'Administrator access required.');
     }
     if (route === 'GET /api/admin/access') return Response.json({ user: actor, features: { operationsConsole: true } });
@@ -362,10 +379,15 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
   track(user, route);
   if (user.role === 'candidate' && await administration.examLock(user.id)) throw examLockError();
   switch (route) {
-    case 'GET /api/exams': return Response.json({ banks: attempts.catalog() });
+    case 'GET /api/exams':
+      return Response.json(
+        { banks: attempts.catalog() },
+        { headers: { 'Cache-Control': 'private, max-age=300' } },
+      );
     case 'GET /api/attempts/active': return Response.json({ attempt: await attempts.active(user.id, traceId) });
     case 'GET /api/attempts/history': return Response.json({ entries: await attempts.history(user.id, traceId) });
     case 'POST /api/attempts/import': {
+      if (!isolated) await edgeSecurity(operations).rateLimit(`attempt:import:${user.id}`, 5);
       const { entries } = await readJson(request, 256 * 1024);
       const result = await attempts.importLegacy((await requireUser()).id, entries);
       if (result.imported) await audit('attempt.history_imported', user.id);
@@ -392,9 +414,8 @@ async function dispatch(request, env, url, traceId, operations, ctx) {
       if (current.role !== 'admin' && !isolated) {
         const security = edgeSecurity(operations);
         await security.rateLimit(`attempt:start:${current.id}`, 5);
-        await security.rateLimit(`attempt:daily:device:${device.id}`, 5, DAY_WINDOW_MS);
-        if (device.headerId && device.headerId !== device.id) {
-          await security.rateLimit(`attempt:daily:device:${device.headerId}`, 5, DAY_WINDOW_MS);
+        if (device.cookieId) {
+          await security.rateLimit(`attempt:daily:device:${device.cookieId}`, 5, DAY_WINDOW_MS);
         }
         if (address && isIP(address)) {
           await security.rateLimit(`attempt:daily:ip:${address}`, 8, DAY_WINDOW_MS);

@@ -140,7 +140,7 @@ function PresenceAndGeoPanel({ presence }: { presence: Presence }) {
               aria-pressed={statusFilter === f}
               onClick={() => { setStatusFilter(f); setPage(1); }}
             >
-              {f === 'all' ? `${t('common.all')} (${presence.users.length})` : f === 'online' ? `${t('admin.statusOnline')} (${presence.onlineCount})` : `${t('admin.statusOffline')} (${presence.users.filter(u => !u.online).length})`}
+              {f === 'all' ? `${t('common.all')} (${presence.users.length})` : f === 'online' ? `${t('admin.statusOnline')} (${presence.onlineCount})` : `${t('admin.statusOffline')} (${presence.offlineCount})`}
             </button>
           ))}
         </div>
@@ -262,7 +262,7 @@ export default function AdminOverview() {
       }
     }
     void poll();
-    const timer = window.setInterval(() => { setClock(Date.now()); void poll(); }, pollIntervalMs);
+    const timer = window.setInterval(() => { if (!document.hidden) { setClock(Date.now()); void poll(); } }, pollIntervalMs);
     const resume = () => { if (!document.hidden) { setClock(Date.now()); void poll(); } };
     document.addEventListener('visibilitychange', resume);
     return () => { request?.abort(); clearInterval(timer); document.removeEventListener('visibilitychange', resume); };

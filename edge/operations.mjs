@@ -122,7 +122,11 @@ export class Operations extends DurableObject {
     const rows = this.ctx.storage.sql.exec(
       'SELECT user_id, email, display_name, role, ip, country, region, city, device_id, last_action, last_seen FROM user_presence ORDER BY last_seen DESC LIMIT 100',
     ).toArray();
-    const onlineCount = rows.filter(r => r.last_seen >= cutoff).length;
+    const onlineRow = this.ctx.storage.sql.exec(
+      'SELECT COUNT(*) AS count FROM user_presence WHERE last_seen >= ?',
+      cutoff,
+    ).toArray()[0];
+    const onlineCount = Number(onlineRow?.count ?? 0);
     const offlineCount = Math.max(0, totalAccounts - onlineCount);
     const regionMap = new Map();
     for (const r of rows) {

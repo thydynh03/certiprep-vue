@@ -69,7 +69,7 @@ function Modal({ title, children, onClose }: { title: string; children: ReactNod
     const dialog = ref.current!;
     const previous = document.activeElement as HTMLElement | null;
     dialog.showModal();
-    return () => { dialog.close(); previous?.focus(); };
+    return () => { dialog.close(); if (previous?.isConnected) previous.focus(); };
   }, []);
   return <dialog ref={ref} className="modal" aria-labelledby="modal-title" onCancel={event => { event.preventDefault(); onClose(); }}>
     <header><h2 id="modal-title">{title}</h2><button aria-label="Close dialog" onClick={onClose}>×</button></header>
@@ -166,9 +166,9 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
           {library.error && <div role="alert" className="fail">{t('study.saveError')} {!library.entries && <button className="text-link" onClick={library.retry}>{t('common.retry')}</button>}</div>}
           <div className="system-banner">{t('dash.systemBannerBefore')}<button className="text-link" onClick={onSystemTest}>{t('dash.systemBannerLink')}</button>{t('dash.systemBannerAfter')}</div>
           {lastTest && <p className={`dashboard-system-result ${lastTest.passed ? 'pass' : 'fail'}`}>{t('dash.systemTestResult', { status: lastTest.passed ? t('dash.systemPassed') : t('dash.systemFailed') })} <time dateTime={lastTest.date}>{new Date(lastTest.date).toLocaleString()}</time></p>}
-          <label className="exam-picker">{t('dash.exam')}<select aria-label="Exam" value={config.id} disabled={!!active} onChange={e => onSelect(e.target.value)}>{examConfigs.map(c => <option key={c.id} value={c.id}>{c.id === 'demo' ? c.title : `${c.code} – ${c.title}`}</option>)}</select></label>
-          <label className="exam-picker">{t('dash.delivery')}<select aria-label="Delivery" value={delivery} disabled={!!active} onChange={e => onDelivery(e.target.value as Delivery)}><option value="onvue">{t('dash.deliveryOnvue')}</option><option value="center">{t('dash.deliveryCenter')}</option></select></label>
-          <label className="exam-picker">{t('dash.mode')}<select aria-label="Mode" value={mode} disabled={!!active} onChange={e => onMode(e.target.value as ExamMode)}><option value="exam">{t('dash.modeExam')}</option><option value="practice">{t('dash.modePractice')}</option></select></label>
+          <label className="exam-picker">{t('dash.exam')}<select aria-label={t('dash.exam')} value={config.id} disabled={!!active} onChange={e => onSelect(e.target.value)}>{examConfigs.map(c => <option key={c.id} value={c.id}>{c.id === 'demo' ? c.title : `${c.code} – ${c.title}`}</option>)}</select></label>
+          <label className="exam-picker">{t('dash.delivery')}<select aria-label={t('dash.delivery')} value={delivery} disabled={!!active} onChange={e => onDelivery(e.target.value as Delivery)}><option value="onvue">{t('dash.deliveryOnvue')}</option><option value="center">{t('dash.deliveryCenter')}</option></select></label>
+          <label className="exam-picker">{t('dash.mode')}<select aria-label={t('dash.mode')} value={mode} disabled={!!active} onChange={e => onMode(e.target.value as ExamMode)}><option value="exam">{t('dash.modeExam')}</option><option value="practice">{t('dash.modePractice')}</option></select></label>
           {plan.scaled && <p className="system-banner scaled-note" role="note">{t('dash.scaledNote', { bankCount, configCount: config.count, planCount: plan.count, planMinutes: plan.minutes, configMinutes: config.minutes })}</p>}<section className="details-panel" aria-label="Exam appointment">
             <div className="table-scroll"><table className="details-table">
               <thead><tr><th>{t('dash.colExam')}</th><th>{t('dash.colDelivery')}</th><th>{t('dash.colStatus')}</th></tr></thead>
@@ -264,7 +264,7 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const [busy, setBusy] = useState(false);
   const pending = useRef<Promise<void>>(Promise.resolve());
   const queueDepth = useRef(0);
-  const offlineActions = useRef<{ change: ExamAction; view?: WorkspaceScreen }[]>([]);
+  const offlineActions = useRef<{ attemptId: string; change: ExamAction; view?: WorkspaceScreen }[]>([]);
   const [accepted, setAccepted] = useState(false);
   const [leaveCase, setLeaveCase] = useState<{ index?: number; review?: boolean } | null>(null);
   const [filter, setFilter] = useState<'All' | 'Incomplete' | 'Flagged'>('All');
@@ -339,6 +339,10 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   }, [screen, session]);
 
   function applySnapshot(next: ExamSnapshot | null) {
+    const previousId = latest.current?.id;
+    if (!next || next.status !== 'active' || (previousId && previousId !== next.id)) {
+      offlineActions.current = [];
+    }
     const receivedAt = performance.now();
     latest.current = next;
     setSnapshot(next);
@@ -376,10 +380,11 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
           } catch { setNotice('Progress could not be reloaded. Check your connection and try again.'); }
         } else if (
           offlineChange
+          && current?.status === 'active'
           && error instanceof AccountRequestError
           && (error.code === 'network_offline' || error.code === 'request_timeout' || error.code === 'network_error')
         ) {
-          offlineActions.current.push({ change: offlineChange, view });
+          offlineActions.current.push({ attemptId: current.id, change: offlineChange, view });
           setNotice(`Connection lost: queued ${offlineActions.current.length} change(s) to sync automatically when reconnected.`);
         } else {
           setQuotaBlocked(error instanceof AccountRequestError && error.code === 'daily_limit_reached');
@@ -403,9 +408,10 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   useEffect(() => {
     const flushOffline = () => {
       if (offlineActions.current.length === 0) return;
+      const activeId = latest.current?.status === 'active' ? latest.current.id : undefined;
       const queued = offlineActions.current.splice(0, offlineActions.current.length);
       for (const item of queued) {
-        action(item.change, item.view);
+        if (activeId && item.attemptId === activeId) action(item.change, item.view);
       }
     };
     window.addEventListener('online', flushOffline);

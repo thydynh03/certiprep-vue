@@ -133,11 +133,11 @@ function AuditTable({ events, users, audit, onView }: { events: Entry[]; users: 
     <thead><tr><th scope="col">{t('admin.colTime')}</th><th scope="col">{t('admin.colEvent')}</th><th scope="col">{t('admin.colActor')}</th><th scope="col">{t('admin.colTarget')}</th><th scope="col">{t('admin.colOutcome')}</th>{audit && <th scope="col">{t('admin.colTraceId')}</th>}</tr></thead>
     <tbody role="rowgroup">{events.map(entry => <tr key={entry.id} role="row">
       <td role="cell" data-label={t('admin.colTime')}><time dateTime={new Date(entry.at).toISOString()}>{new Date(entry.at).toLocaleString()}</time></td>
-      <td role="cell" data-label={t('admin.colEvent')}><button className="text-link admin-cell-link" onClick={() => onView(entry)}>{entry.action}</button>{entry.detail && <span className="admin-subtext">{[entry.detail.previousRole !== entry.detail.role && `${t('admin.role')} ${entry.detail.previousRole} → ${entry.detail.role}`, entry.detail.previousStatus !== entry.detail.status && `${t('admin.status')} ${entry.detail.previousStatus} → ${entry.detail.status}`].filter(Boolean).join(' · ')}</span>}</td>
+      <td role="cell" className="admin-col-span" data-label={t('admin.colEvent')}><button className="text-link admin-cell-link" onClick={() => onView(entry)}>{entry.action}</button>{entry.detail && <span className="admin-subtext">{[entry.detail.previousRole !== entry.detail.role && `${t('admin.role')} ${entry.detail.previousRole} → ${entry.detail.role}`, entry.detail.previousStatus !== entry.detail.status && `${t('admin.status')} ${entry.detail.previousStatus} → ${entry.detail.status}`].filter(Boolean).join(' · ')}</span>}</td>
       <td role="cell" data-label={t('admin.colActor')}>{entry.actorId ? entry.actorName ?? labels.get(entry.actorId) ?? entry.actorId : '—'}</td>
       <td role="cell" data-label={t('admin.colTarget')}>{entry.targetId ? entry.targetName ?? labels.get(entry.targetId) ?? entry.targetId : '—'}</td>
       <td role="cell" data-label={t('admin.colOutcome')}><span className={`admin-badge ${entry.outcome === 'denied' ? 'admin-badge-muted' : ''}`}>{entry.outcome === 'success' ? t('admin.outcomeSuccess') : t('admin.outcomeDenied')}</span></td>
-      {audit && <td role="cell" data-label={t('admin.colTraceId')}>{entry.traceId ? <code className="admin-trace">{entry.traceId}</code> : '—'}</td>}
+      {audit && <td role="cell" className="admin-col-span" data-label={t('admin.colTraceId')}>{entry.traceId ? <code className="admin-trace">{entry.traceId}</code> : '—'}</td>}
     </tr>)}</tbody>
   </table></div>;
 }
@@ -231,6 +231,7 @@ function listPath(section: ListSection, filters: ListFilters, cursor: string, ed
 function Filters({ section, value, edgeConsole, onApply }: { section: ListSection; value: ListFilters; edgeConsole: boolean; onApply: (filters: ListFilters) => void }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState(value);
+  useEffect(() => { setDraft(value); }, [value]);
   const hasFilters = Object.values(value).some(Boolean);
   const set = (name: keyof ListFilters, option: string) => setDraft(current => ({ ...current, [name]: option }));
   const submit = () => onApply({ ...draft, q: draft.q?.trim(), trace: draft.trace?.trim().toLowerCase() });
@@ -273,6 +274,7 @@ export default function AdminDashboard({ onDashboard }: { onDashboard: () => voi
   const [eventDetail, setEventDetail] = useState<Entry>();
   const [error, setError] = useState<{ key: string; message: string }>();
   const [notice, setNotice] = useState('');
+  const [grantingUserId, setGrantingUserId] = useState<string | null>(null);
   const filters = section === 'Overview' ? {} : filtersBySection[section] ?? {};
   const path = section === 'Overview' ? '' : listPath(section, filters, pages.at(-1) ?? '', edgeConsole);
   const requestKey = `${section}:${path}:${reload}`;
@@ -362,7 +364,7 @@ export default function AdminDashboard({ onDashboard }: { onDashboard: () => voi
               <div><h2 id="admin-section-title">{section}</h2><p>{guidance[section]}</p></div>
               <button className="secondary" onClick={() => setReload(current => current + 1)} disabled={!result && !errorMessageForView}>Refresh</button>
             </div>
-            <Filters key={`${section}:${JSON.stringify(filters)}`} section={section} value={filters} edgeConsole={edgeConsole} onApply={value => applyFilters(section, value)} />
+            <Filters key={section} section={section} value={filters} edgeConsole={edgeConsole} onApply={value => applyFilters(section, value)} />
             {notice && <p className="admin-notice" role="status">{notice}</p>}
             {errorMessageForView && <div className="admin-empty"><p className="admin-error" role="alert">{errorMessageForView}</p><button className="secondary" onClick={() => setReload(current => current + 1)}>Retry</button></div>}
             {!errorMessageForView && !result && <p className="admin-empty" role="status">Loading {section.toLowerCase()}…</p>}
@@ -378,11 +380,13 @@ export default function AdminDashboard({ onDashboard }: { onDashboard: () => voi
                 <td role="cell" data-label="Role">{user.role === 'admin' ? 'Administrator' : 'Candidate'}</td>
                 <td role="cell" data-label="Status"><span className={`admin-badge ${user.status === 'disabled' ? 'admin-badge-muted' : ''}`}>{user.status === 'active' ? 'Active' : 'Disabled'}</span></td>
                 <td role="cell" data-label="Created">{timeLabel(user.createdAt)}</td>
-                <td role="cell"><button className="text-link" onClick={() => { setNotice(''); setAccount(user); }}>{t('admin.editAccount')}</button>{edgeConsole && user.role !== 'admin' && <> · <button className="text-link" onClick={() => {
+                <td role="cell"><button className="text-link" onClick={() => { setNotice(''); setAccount(user); }}>{t('admin.editAccount')}</button>{edgeConsole && user.role !== 'admin' && <> · <button className="text-link" disabled={grantingUserId === user.id} onClick={() => {
                   setNotice('');
+                  setGrantingUserId(user.id);
                   void accountRequest<{ granted: number }>(`/api/admin/users/${encodeURIComponent(user.id)}/quota`, { body: { amount: 5 } })
                     .then(() => { setNotice(`Granted +5 daily attempts to ${user.displayName}.`); setReload(current => current + 1); })
-                    .catch(reason => setNotice(errorMessage(reason)));
+                    .catch(reason => setNotice(errorMessage(reason)))
+                    .finally(() => setGrantingUserId(current => current === user.id ? null : current));
                 }}>{t('admin.grant5')}</button></>}</td>
               </tr>)}</tbody>
             </table></div>}

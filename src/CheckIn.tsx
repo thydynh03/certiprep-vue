@@ -66,12 +66,15 @@ export default function CheckIn({ onDashboard, onLaunch }: { onDashboard: () => 
   const [error, setError] = useState('');
   const [now, setNow] = useState(Date.now());
   const heading = useRef<HTMLHeadingElement>(null);
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const target = captureTarget(state);
   const remaining = Math.max(0, Math.ceil(((state.queueEnd ?? now) - now) / 1000));
   function dispatch(event: CheckInEvent) {
-    const updated = checkInReducer(state, event);
-    if (updated === state) return;
-    try { session.setItem(CHECKIN_KEY, JSON.stringify(updated)); setError(''); setState(updated); }
+    const current = stateRef.current;
+    const updated = checkInReducer(current, event);
+    if (updated === current) return;
+    try { session.setItem(CHECKIN_KEY, JSON.stringify(updated)); stateRef.current = updated; setError(''); setState(updated); }
     catch { setError(t('checkin.saveError')); }
   }
   useEffect(() => { heading.current?.focus(); window.scrollTo(0, 0); }, [state.step, target]);

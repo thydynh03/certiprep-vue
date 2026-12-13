@@ -254,7 +254,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       changeSession(null);
       location.replace('/');
     } catch {
-      setSignOutError('Could not sign out. Check your connection and try again.');
+      setSignOutError(t('auth.signOutError'));
     } finally {
       setSigningOut(false);
     }

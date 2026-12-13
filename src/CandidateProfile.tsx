@@ -13,6 +13,7 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
   const { locale, setLocale, t } = useI18n();
   const [entries, setEntries] = useState<SavedHistory[]>();
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const vi = locale === 'vi';
   useEffect(() => {
     function focusSection() {
@@ -29,11 +30,12 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
 
   useEffect(() => {
     let mounted = true;
+    setFailed(false);
     getExamHistory(true).then(({ entries }) => {
       if (mounted) setEntries(entries.filter(entry => entry.source === 'server').sort((a, b) => b.date - a.date));
     }).catch(() => { if (mounted) setFailed(true); });
     return () => { mounted = false; };
-  }, [user.id]);
+  }, [user.id, retry]);
   const number = new Intl.NumberFormat(locale);
   const results = entries?.filter(entry => entry.status === 'submitted') ?? [];
   const recent = entries?.slice(0, 5) ?? [];
@@ -52,12 +54,12 @@ export default function CandidateProfile({ user, delivery, mode, onDelivery, onM
     </section>
     <section className="profile-section">
       <div className="profile-section-heading"><h2 id="practice-progress" tabIndex={-1}>{t('dash.practiceProgress')}</h2><a className="text-link" href="/history">{t('dash.history')}</a></div>
-      {failed ? <p role="alert">{vi ? 'Không tải được lịch sử luyện thi.' : 'Could not load your practice history.'}</p>
+      {failed ? <div role="alert"><p>{vi ? 'Không tải được lịch sử luyện thi.' : 'Could not load your practice history.'}</p><button type="button" className="text-link" onClick={() => setRetry(n => n + 1)}>{t('common.retry')}</button></div>
         : !entries ? <p role="status">{t('history.loading')}</p> : <>
         <dl className="profile-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         {recent.length ? <div className="profile-progress">
           <section><h3>{vi ? 'Lượt thi gần đây' : 'Recent attempts'}</h3><ul>{recent.map(entry => <li key={entry.id}><span><a className="text-link" href={`/report/${encodeURIComponent(entry.id)}`}>{entry.examCode}</a> · {new Date(entry.date).toLocaleDateString(locale)}</span><strong>{entry.percent}%</strong></li>)}</ul></section>
-          <section><h3>{t('history.weakTitle')}</h3><ul>{weakestDomains(entries).map(domain => <li key={domain.domain}><span>{domain.domain}</span><strong>{domain.accuracy}%</strong></li>)}</ul></section>
+          <section><h3>{t('history.weakTitle')}</h3>{weakestDomains(entries).length ? <ul>{weakestDomains(entries).map(domain => <li key={domain.domain}><span>{domain.domain}</span><strong>{domain.accuracy}%</strong></li>)}</ul> : <p>{t('report.noDomains')}</p>}</section>
         </div> : <p>{t('history.empty')}</p>}
       </>}
     </section>

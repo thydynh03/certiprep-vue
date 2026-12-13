@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AccountRequestError, accountRequest } from './account-client';
 import { usePracticeStorage } from './account-storage';
@@ -29,7 +29,10 @@ const updatesKey = 'catalog-updates-seen';
 export default function CatalogUpdates({ available, active, guest = false }: { available: AvailableCertification[]; active: boolean; guest?: boolean }) {
   const { t } = useI18n();
   const { local } = usePracticeStorage();
-  const revision = JSON.stringify([roadmap, available.map(cert => [cert.code, cert.sets, cert.questions])]);
+  const revision = useMemo(
+    () => JSON.stringify([roadmap, available.map(cert => [cert.code, cert.sets, cert.questions])]),
+    [available],
+  );
   const [seen, setSeen] = useState(() => {
     try { return local.getItem(updatesKey); } catch { return null; }
   });
@@ -141,13 +144,13 @@ export default function CatalogUpdates({ available, active, guest = false }: { a
         <h3>{t('updates.requestHeading')}</h3>
         <label htmlFor="certification-request">{t('updates.requestNameLabel')}</label>
         <input id="certification-request" list="certification-request-options" value={certification} maxLength={100} required
-          onChange={event => setCertification(event.target.value)} />
+          onChange={event => { setCertification(event.target.value); setError(''); setSent(false); }} />
         <datalist id="certification-request-options">
           {available.map(cert => <option key={cert.code} value={cert.code}>{cert.title}</option>)}
           {roadmap.flatMap(group => group.entries.map(([code, title]) => <option key={code} value={code}>{title}</option>))}
         </datalist>
         <label htmlFor="certification-request-note">{t('updates.requestNoteLabel')}</label>
-        <textarea id="certification-request-note" value={note} maxLength={240} rows={2} onChange={event => setNote(event.target.value)} />
+        <textarea id="certification-request-note" value={note} maxLength={240} rows={2} onChange={event => { setNote(event.target.value); setError(''); setSent(false); }} />
         {error && <p role="alert">{error}</p>}
         {sent && <p role="status">{t('updates.requestSent')}</p>}
         <button type="submit" className="primary" disabled={sending}>{sending ? t('updates.sending') : t('updates.send')}</button>
