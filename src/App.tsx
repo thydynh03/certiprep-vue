@@ -200,8 +200,9 @@ function ScoreReport({ questions, attempt, config, score, onDashboard }: { quest
   const { t } = useI18n();
   const wrong = questions.filter(q => !isCorrect(q, attempt.answers[q.id]));
   return <div className="report-page min-h-dvh">
-    <header className="brand-header flex items-center justify-between"><div className="brand certiprep-brand">{t('app.brand')}</div><span>{t('report.header')}</span></header>
+    <header className="brand-header flex items-center justify-between"><a href="/" className="brand certiprep-brand" onClick={e => { e.preventDefault(); onDashboard(); }}>{t('app.brand')}</a><span>{t('report.header')}</span></header>
     <main className="report-content">
+      <div className="report-top-actions"><button className="primary" onClick={onDashboard}>{t('common.returnToDashboard')}</button></div>
       <p className="report-code">{config.code} · {attempt.candidate}</p><h1>{config.title}</h1>
       {attempt.timedOut && <p role="status" className="system-banner">{t('report.timedOut')}</p>}
       <section className="score-summary"><div><h2>{t('report.examResult')} <span className={score.passed ? 'pass' : 'fail'}>{score.passed ? t('common.pass') : t('common.fail')}</span></h2><p>{t('report.correctOf', { correct: score.correct, total: questions.length })}</p></div><div className="score-number"><strong>{score.scaled}</strong><span>{t('report.scaledScore')}</span></div></section>
@@ -214,9 +215,25 @@ function ScoreReport({ questions, attempt, config, score, onDashboard }: { quest
       <section className="report-section"><h2>{t('report.domainPerfTitle')}</h2>{Object.keys(score.domains).length ? <table className="domain-table"><thead><tr><th>{t('report.colDomain')}</th><th>{t('report.colCorrect')}</th><th>{t('report.colAccuracy')}</th></tr></thead><tbody>{Object.entries(score.domains).map(([domain, value]) => <tr key={domain}><td>{domain}</td><td>{value.correct} / {value.total}</td><td>{Math.round(value.correct / value.total * 100)}%</td></tr>)}</tbody></table> : <p>{t('report.noDomains')}</p>}</section>
       <section className="report-section"><h2>{t('report.wrongTitle', { count: wrong.length })}</h2>{!wrong.length && <p>{t('report.allCorrect')}</p>}{wrong.map(q => <details className="wrong-answer" key={q.id}><summary>{t('exam.questionNum', { num: attempt.ids.indexOf(q.id) + 1 })} — {(attempt.answers[q.id] ?? []).length ? t('common.incorrect') : t('common.unanswered')}</summary><p className="question-stem">{q.stem}</p><ul className="answer-list">{q.options.map(o => <li key={o.key}><strong>{o.key}.</strong> {o.text}{q.answer.includes(o.key) && <strong className="pass"> ({t('common.correct')})</strong>}{attempt.answers[q.id]?.includes(o.key) && <em> ({t('report.yourAnswer')})</em>}</li>)}</ul><p><strong>{t('report.yourAnswer')}</strong> {describeAnswer(q, attempt.answers[q.id])}<br /><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><p><strong>{t('exam.explanationLabel')}</strong> {q.explanation || t('report.noExp')}</p></details>)}</section>
       <section className="report-section"><h2>{t('report.allExpTitle')}</h2><details><summary>{t('report.showAllExp', { count: questions.length })}</summary><ol className="all-explanations">{questions.map(q => <li key={q.id}><p className="question-stem">{q.stem}</p><p><span className={isCorrect(q, attempt.answers[q.id]) ? 'pass' : 'fail'}>{isCorrect(q, attempt.answers[q.id]) ? t('common.correct') : t('common.incorrect')}</span>{q.domain ? ` · ${q.domain}` : ''}</p><p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><p><strong>{t('exam.explanationLabel')}</strong> {q.explanation || t('report.noExp')}</p></li>)}</ol></details></section>
-      <button className="primary" onClick={onDashboard}>{t('common.returnToDashboard')}</button>
     </main><footer className="portal-footer">{t('app.disclaimer')}</footer>
   </div>;
+}
+
+function WorkspaceSidebar({ activePath, onDashboard, onHistory, onSystemTest, expanded, onToggle }: { activePath: 'history' | 'report'; onDashboard: () => void; onHistory: () => void; onSystemTest: () => void; expanded: boolean; onToggle: () => void }) {
+  const { t } = useI18n();
+  return (
+    <nav className={`sidebar candidate-sidebar ${expanded ? 'expanded' : ''}`} aria-label={t('dash.nav')}>
+      <button type="button" className="sidebar-toggle" aria-label={t('dash.nav')} title={t('dash.nav')} aria-expanded={expanded} onClick={onToggle}><Icon name="chevron" />{expanded && <span>{t('dash.nav')}</span>}</button>
+      <a href="/" onClick={e => { e.preventDefault(); onDashboard(); }} aria-label={t('dash.library')} title={t('dash.library')}><Icon name="grid" />{expanded && <span>{t('dash.library')}</span>}</a>
+      <button type="button" onClick={onSystemTest} aria-label={t('sys.title')} title={t('sys.title')}><Icon name="monitor" />{expanded && <span>{t('sys.title')}</span>}</button>
+      <a href="/saved-exams" aria-label={t('study.savedExams')} title={t('study.savedExams')}><Icon name="bookmark" />{expanded && <span>{t('study.savedExams')}</span>}</a>
+      <a href="/review-mistakes" aria-label={t('study.reviewMistakes')} title={t('study.reviewMistakes')}><Icon name="book" />{expanded && <span>{t('study.reviewMistakes')}</span>}</a>
+      <button type="button" className={activePath === 'history' ? 'selected' : undefined} aria-current={activePath === 'history' ? 'page' : undefined} onClick={onHistory} aria-label={t('dash.history')} title={t('dash.history')}><Icon name="clock" />{expanded && <span>{t('dash.history')}</span>}</button>
+      <a href="/profile#practice-progress" aria-label={t('dash.practiceProgress')} title={t('dash.practiceProgress')}><Icon name="chart" />{expanded && <span>{t('dash.practiceProgress')}</span>}</a>
+      <a href="/profile" aria-label={t('dash.profileTitle')} title={t('dash.profileTitle')}><Icon name="user" />{expanded && <span>{t('dash.profileTitle')}</span>}</a>
+      <a href="/profile#practice-preferences" aria-label={t('settings.panelTitle')} title={t('settings.panelTitle')}><Icon name="sliders" />{expanded && <span>{t('settings.panelTitle')}</span>}</a>
+    </nav>
+  );
 }
 
 const viewedAttemptKey = 'certiprep.viewed-attempt';
@@ -245,6 +262,14 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
   const screenFallback = <div className="workspace-page"><main className="report-content" role="status">{t('history.loading')}</main><footer className="portal-footer">{t('app.disclaimer')}</footer></div>;
   const { local, session } = usePracticeStorage();
   const [bankSizes, setBankSizes] = useState<Record<string, number>>();
+  const [subSidebarExpanded, setSubSidebarExpanded] = useState(() => {
+    try { return local.getItem('certiprep.sidebar') === 'expanded'; } catch { return false; }
+  });
+  const toggleSubSidebar = () => setSubSidebarExpanded(prev => {
+    const next = !prev;
+    try { local.setItem('certiprep.sidebar', next ? 'expanded' : 'collapsed'); } catch { /* Keeps toggle working. */ }
+    return next;
+  });
   const [snapshot, setSnapshot] = useState<ExamSnapshot | null>(null);
   const latest = useRef<ExamSnapshot | null>(null);
   const [anchor, setAnchor] = useState(0);
@@ -591,10 +616,10 @@ export default function App({ user, turnstileSiteKey }: { user: AccountUser; tur
     navigate('nda');
   }} /></Suspense>;
   if (screen === 'testcenter') return <Suspense fallback={screenFallback}><TestCenter onDashboard={() => navigate('dashboard')} onLaunch={ms => { checkinMs.current = ms; navigate('nda'); }} /></Suspense>;
-  if (screen === 'history') return <>{warning}<Suspense fallback={screenFallback}><HistoryPage onDashboard={() => navigate('dashboard')} onReport={id => run(() => getAttempt(id), 'report')} /></Suspense></>;
+  if (screen === 'history') return <div className="dashboard min-h-dvh flex flex-col"><div className="portal-layout flex flex-1"><WorkspaceSidebar activePath="history" expanded={subSidebarExpanded} onToggle={toggleSubSidebar} onDashboard={() => navigate('dashboard')} onHistory={() => navigate('history')} onSystemTest={() => navigate('systemtest')} /><div className="flex-1 min-w-0">{warning}<Suspense fallback={screenFallback}><HistoryPage onDashboard={() => navigate('dashboard')} onReport={id => run(() => getAttempt(id), 'report')} /></Suspense></div></div></div>;
   if (screen === 'systemtest') return <Suspense fallback={screenFallback}><SystemTest onDashboard={() => navigate('dashboard')} onSkip={() => beginCheckin(true)} /></Suspense>;
   if (screen === 'revoked') return <main className="revoked"><h1>{t('exam.revokedTitle')}</h1><p>{t('exam.revokedMsg')}</p><button className="primary" onClick={() => navigate('report')}>{t('dash.viewScoreReport')}</button><button className="primary" onClick={returnFromReport}>{t('common.returnToDashboard')}</button></main>;
-  if (screen === 'report' && snapshot && snapshot.status !== 'active') return <>{warning}<ScoreReport questions={snapshot.questions} attempt={snapshot.attempt} config={snapshot.config} score={snapshot.score} onDashboard={returnFromReport} /></>;
+  if (screen === 'report' && snapshot && snapshot.status !== 'active') return <div className="dashboard min-h-dvh flex flex-col"><div className="portal-layout flex flex-1"><WorkspaceSidebar activePath="report" expanded={subSidebarExpanded} onToggle={toggleSubSidebar} onDashboard={returnFromReport} onHistory={() => navigate('history')} onSystemTest={() => navigate('systemtest')} /><div className="flex-1 min-w-0">{warning}<ScoreReport questions={snapshot.questions} attempt={snapshot.attempt} config={snapshot.config} score={snapshot.score} onDashboard={returnFromReport} /></div></div></div>;
   if (screen === 'tutorial') return <div className="workspace-page"><ExamTutorial onReturn={() => navigate('nda')} /><footer className="portal-footer">{t('app.disclaimer')}</footer></div>;
 
   let previous = (attempt?.current ?? 0) - 1;
