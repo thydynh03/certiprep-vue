@@ -26,6 +26,8 @@ test('guests browse the catalog and return to their chosen exam after signing in
   await page.getByRole('button', { name: /DVA-C02/ }).click();
   await expect(page).toHaveURL(/\/courses\/DVA-C02$/);
   await expect(page.getByRole('heading', { name: /DVA-C02/ })).toBeVisible();
+  await page.getByRole('button', { name: /Source: SPM/ }).click();
+  await expect(page).toHaveURL(/\/courses\/DVA-C02\?source=SPM$/);
   await page.getByRole('button', { name: /SPM.*Practice Set 2/ }).click();
   await expect(page).toHaveURL(url => url.pathname === '/login' && url.searchParams.get('next') === '/exam-details?exam=dva-c02-2');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
