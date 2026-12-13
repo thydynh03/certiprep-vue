@@ -59,6 +59,7 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
   return <div className="report-page workspace-page">
     <header className="brand-header flex items-center justify-between"><a href="/" className="brand certiprep-brand" onClick={e => { e.preventDefault(); onDashboard(); }}>{t('app.brand')}</a><span>{t('history.header')}</span></header>
     <main className="report-content">
+      <div className="back-home-bar"><button className="secondary" onClick={onDashboard}><span aria-hidden="true">← </span>{t('common.returnToDashboard')}</button></div>
       <h1>{t('history.header')}</h1>
       <p className="muted">{t('history.subtitle')}</p>
       {legacy.length > 0 && <section className="report-section"><h2>{t('history.olderTitle')}</h2>{confirm ? <><p>{t('history.importConfirm', { count: legacy.length })}</p><div className="flex gap-2"><button className="secondary" disabled={importing} onClick={() => setConfirm(false)}>{t('history.cancelImport')}</button><button className="primary" disabled={importing} onClick={() => { void confirmImport(); }}>{t('history.confirmImport')}</button></div></> : <button className="secondary" onClick={() => setConfirm(true)}>{t('history.importBtn')}</button>}</section>}
@@ -77,7 +78,6 @@ export default function HistoryPage({ onDashboard, onReport }: { onDashboard: ()
           )}
         </section>
       </>}
-      <button className="primary" onClick={onDashboard}>{t('common.returnToDashboard')}</button>
     </main>
     <footer className="portal-footer">{t('app.disclaimer')}</footer>
   </div>;
