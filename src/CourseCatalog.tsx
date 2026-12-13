@@ -33,13 +33,31 @@ interface PlannedCert {
   badge?: string;
 }
 
+interface CertSet {
+  config: ExamConfig;
+  setLabel: string;
+  source: string;
+  count: number;
+  minutes: number;
+}
+
 interface CertGroup {
   code: string;
   title: string;
   provider: ProviderId;
   tier: CertTier;
   badge: string;
-  sets: { config: ExamConfig; setLabel: string; count: number; minutes: number }[];
+  sets: CertSet[];
+}
+
+function sourceOf(setLabel: string): string {
+  const dash = /^([^—–]+?)\s*[—–]\s*/.exec(setLabel);
+  if (dash) return dash[1].trim();
+  const paren = /\(([^)·]+?)(?:\s*·.*)?\)/.exec(setLabel);
+  if (paren) return paren[1].trim();
+  const ep = /^(ExamPrepper)\b/i.exec(setLabel);
+  if (ep) return 'ExamPrepper';
+  return setLabel.trim();
 }
 
 const PLANNED_PAGE_SIZE = 12;
@@ -185,14 +203,25 @@ export default function CourseCatalog({ banks, selected, active, guest = false, 
   const [query, setQuery] = useState('');
   const [plannedPage, setPlannedPage] = useState(1);
   const readCourse = () => /^\/courses\/([A-Z0-9-]{1,24})\/?$/.exec(location.pathname)?.[1] ?? null;
+  const readSource = () => new URLSearchParams(location.search).get('source');
   const [openCertCode, setOpenCertCode] = useState<string | null>(readCourse);
-  function openCourse(code: string | null) {
-    history.pushState(null, '', code ? `/courses/${code}` : '/');
+  const [openSource, setOpenSource] = useState<string | null>(readSource);
+  function openCourse(code: string | null, source: string | null = null) {
+    const path = code
+      ? source
+        ? `/courses/${code}?${new URLSearchParams({ source })}`
+        : `/courses/${code}`
+      : '/';
+    history.pushState(null, '', path);
     setOpenCertCode(code);
+    setOpenSource(source);
     window.scrollTo(0, 0);
   }
   useEffect(() => {
-    const sync = () => setOpenCertCode(readCourse());
+    const sync = () => {
+      setOpenCertCode(readCourse());
+      setOpenSource(readSource());
+    };
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, []);
@@ -216,9 +245,11 @@ export default function CourseCatalog({ banks, selected, active, guest = false, 
         };
         map.set(course.code, group);
       }
+      const setLabel = meta?.setLabel ?? course.title;
       group.sets.push({
         config: course,
-        setLabel: meta?.setLabel ?? course.title,
+        setLabel,
+        source: sourceOf(setLabel),
         count: plan.count,
         minutes: plan.minutes,
       });
@@ -237,9 +268,10 @@ export default function CourseCatalog({ banks, selected, active, guest = false, 
 
   const visibleGroups = useMemo(() => certGroups.filter(g => {
     const providerLabel = PROVIDERS[g.provider].label;
+    const sourceMatch = !normalizedQuery || g.sets.some(s => s.source.toLowerCase().includes(normalizedQuery) || s.setLabel.toLowerCase().includes(normalizedQuery));
     return (filter === 'all' || g.provider === filter)
       && (tier === 'all' || g.tier === tier)
-      && matchesSearch(g.code, g.title, providerLabel);
+      && (matchesSearch(g.code, g.title, providerLabel) || sourceMatch);
   }), [certGroups, filter, tier, normalizedQuery]);
 
   const visiblePlanned = useMemo(() => PLANNED_CERTS.filter(c => {
@@ -260,19 +292,35 @@ export default function CourseCatalog({ banks, selected, active, guest = false, 
   const openGroup = openCertCode ? certGroups.find(g => g.code === openCertCode) : undefined;
 
   if (openGroup) {
-    const totalQuestions = openGroup.sets.reduce((sum, s) => sum + s.count, 0);
+    const sourceMap = new Map<string, CertSet[]>();
+    for (const set of openGroup.sets) {
+      const list = sourceMap.get(set.source) ?? [];
+      list.push(set);
+      sourceMap.set(set.source, list);
+    }
+    const sourceEntries = [...sourceMap.entries()];
+    const activeSourceSets = openSource ? sourceMap.get(openSource) : undefined;
+    const displayedSets = activeSourceSets ?? openGroup.sets;
+    const totalQuestions = displayedSets.reduce((sum, s) => sum + s.count, 0);
+
     return (
       <section aria-labelledby="course-catalog-title" className="course-catalog">
         <div className="cert-detail-header">
-          <button type="button" className="secondary" onClick={() => openCourse(null)}>
-            {t('catalog.allCerts')}
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => activeSourceSets ? openCourse(openGroup.code) : openCourse(null)}
+          >
+            {activeSourceSets ? t('catalog.backToCert', { code: openGroup.code }) : t('catalog.allCerts')}
           </button>
           <div className="cert-detail-title">
             <img className="course-badge-img" src={openGroup.badge} alt="" width={48} height={48} decoding="async" />
             <div>
-              <h1 id="course-catalog-title">{openGroup.code} — {openGroup.title}</h1>
+              <h1 id="course-catalog-title">
+                {openGroup.code} — {activeSourceSets ? `${openSource} (${openGroup.title})` : openGroup.title}
+              </h1>
               <p className="course-details">
-                {PROVIDERS[openGroup.provider].label} · {openGroup.tier} · {t('catalog.practiceSets', { count: openGroup.sets.length })} · {t('catalog.questions', { count: totalQuestions })}
+                {PROVIDERS[openGroup.provider].label} · {openGroup.tier} · {t('catalog.practiceSets', { count: displayedSets.length })} · {t('catalog.questions', { count: totalQuestions })}
               </p>
             </div>
           </div>
@@ -280,33 +328,90 @@ export default function CourseCatalog({ banks, selected, active, guest = false, 
 
         {active && <p>{t('catalog.finishAttempt')}</p>}
 
-        <ul className="course-grid">
-          {openGroup.sets.map(set => {
-            const isSelected = set.config.id === selected;
-            return (
-              <li className={isSelected ? 'course-selected' : undefined} key={set.config.id}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(set.config.id)}
-                  disabled={active && !isSelected}
-                >
-                  <span className="course-card-top">
-                    <img className="course-badge-img" src={openGroup.badge} alt="" width={36} height={36} decoding="async" />
-                    <span className="course-meta-tags">
-                      <span className="course-code">{openGroup.code}</span>
-                      <span className={`course-tier tier-${openGroup.tier.toLowerCase()}`}>{openGroup.tier}</span>
+        {activeSourceSets ? (
+          <ul className="course-grid">
+            {activeSourceSets.map(set => {
+              const isSelected = set.config.id === selected;
+              return (
+                <li className={isSelected ? 'course-selected' : undefined} key={set.config.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(set.config.id)}
+                    disabled={active && !isSelected}
+                  >
+                    <span className="course-card-top">
+                      <img className="course-badge-img" src={openGroup.badge} alt="" width={36} height={36} decoding="async" />
+                      <span className="course-meta-tags">
+                        <span className="course-code">{openGroup.code}</span>
+                        <span className={`course-tier tier-${openGroup.tier.toLowerCase()}`}>{openGroup.tier}</span>
+                      </span>
                     </span>
-                  </span>
-                  <strong>{set.setLabel}</strong>
-                  <span className="course-details">{t('catalog.questions', { count: set.count })} · {t('catalog.min', { count: set.minutes })}</span>
-                  <span className="course-link">
-                    {guest ? t('catalog.signInToPractice') : active && isSelected ? t('catalog.viewAttempt') : isSelected ? t('catalog.selectedDetails') : t('catalog.selectSet')} <span aria-hidden="true">→</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                    <strong>{set.setLabel}</strong>
+                    <span className="course-details">{t('catalog.questions', { count: set.count })} · {t('catalog.min', { count: set.minutes })}</span>
+                    <span className="course-link">
+                      {guest ? t('catalog.signInToPractice') : active && isSelected ? t('catalog.viewAttempt') : isSelected ? t('catalog.selectedDetails') : t('catalog.selectSet')} <span aria-hidden="true">→</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <ul className="course-grid">
+            {sourceEntries.map(([sourceName, sets]) => {
+              if (sets.length === 1) {
+                const set = sets[0];
+                const isSelected = set.config.id === selected;
+                return (
+                  <li className={isSelected ? 'course-selected' : undefined} key={set.config.id}>
+                    <button
+                      type="button"
+                      onClick={() => onSelect(set.config.id)}
+                      disabled={active && !isSelected}
+                    >
+                      <span className="course-card-top">
+                        <img className="course-badge-img" src={openGroup.badge} alt="" width={36} height={36} decoding="async" />
+                        <span className="course-meta-tags">
+                          <span className="course-code">{openGroup.code}</span>
+                          <span className={`course-tier tier-${openGroup.tier.toLowerCase()}`}>{openGroup.tier}</span>
+                        </span>
+                      </span>
+                      <strong>{set.setLabel}</strong>
+                      <span className="course-details">{t('catalog.questions', { count: set.count })} · {t('catalog.min', { count: set.minutes })}</span>
+                      <span className="course-link">
+                        {guest ? t('catalog.signInToPractice') : active && isSelected ? t('catalog.viewAttempt') : isSelected ? t('catalog.selectedDetails') : t('catalog.selectSet')} <span aria-hidden="true">→</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              }
+              const groupSelected = sets.some(s => s.config.id === selected);
+              const groupQuestions = sets.reduce((sum, s) => sum + s.count, 0);
+              return (
+                <li className={groupSelected ? 'course-selected' : undefined} key={`source:${sourceName}`}>
+                  <button
+                    type="button"
+                    onClick={() => openCourse(openGroup.code, sourceName)}
+                    disabled={active && !groupSelected}
+                  >
+                    <span className="course-card-top">
+                      <img className="course-badge-img" src={openGroup.badge} alt="" width={36} height={36} decoding="async" />
+                      <span className="course-meta-tags">
+                        <span className="course-code">{openGroup.code}</span>
+                        <span className={`course-tier tier-${openGroup.tier.toLowerCase()}`}>{openGroup.tier}</span>
+                      </span>
+                    </span>
+                    <strong>{t('catalog.sourceSets', { source: sourceName })}</strong>
+                    <span className="course-details">{t('catalog.practiceSets', { count: sets.length })} · {t('catalog.questions', { count: groupQuestions })}</span>
+                    <span className="course-link">
+                      {t('catalog.chooseSet', { count: sets.length })} <span aria-hidden="true">→</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </section>
     );
   }
