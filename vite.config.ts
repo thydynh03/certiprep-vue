@@ -30,13 +30,10 @@ export default defineConfig({
       runtimeCaching: [
         {
           urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate'
-            && (url.pathname === '/' || url.pathname === '/index.html'),
-          handler: 'NetworkFirst',
+            && !url.pathname.startsWith('/api/'),
+          handler: 'NetworkOnly',
           options: {
-            cacheName: 'certiprep-home-v1',
             fetchOptions: { cache: 'no-cache' },
-            cacheableResponse: { statuses: [200] },
-            expiration: { maxEntries: 5, maxAgeSeconds: 7 * 24 * 60 * 60 },
             precacheFallback: { fallbackURL: '/offline.html' },
           },
         },
@@ -46,15 +43,6 @@ export default defineConfig({
           options: {
             cacheName: 'certiprep-logos',
             expiration: { maxEntries: 100, maxAgeSeconds: 30 * 24 * 60 * 60 },
-          },
-        },
-        {
-          urlPattern: /^\/api\/exams$/i,
-          handler: 'NetworkFirst',
-          options: {
-            cacheName: 'certiprep-exam-catalog',
-            networkTimeoutSeconds: 3,
-            expiration: { maxEntries: 5, maxAgeSeconds: 24 * 60 * 60 },
           },
         },
       ],

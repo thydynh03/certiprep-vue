@@ -27,28 +27,70 @@ function SignedInPractice({ user, turnstileSiteKey }: { user: AccountUser; turns
 }
 
 const mobile = location.pathname.match(/^\/m\/([a-zA-Z0-9-]{16,80})\/?$/);
-const isHome = location.pathname === '/' || location.pathname === '/index.html';
 const isAdmin = /^\/admin-cert(?:\/(?:exams|users|activity|audit))?\/?$/.test(location.pathname);
+const safeReloadRoute = /^\/(?:history|saved-exams|report\/[a-zA-Z0-9-]{1,80})\/?$/;
+const PRELOAD_RELOAD_KEY = 'certiprep.preload-reload-at';
+const LEGACY_RUNTIME_CACHES = ['certiprep-home-v1', 'certiprep-exam-catalog'];
 
-if (isHome && import.meta.env.PROD && 'serviceWorker' in navigator) {
-  const workers = navigator.serviceWorker;
-  let controller = workers.controller;
-  workers.addEventListener('controllerchange', () => {
-    const previous = controller;
-    controller = workers.controller;
-    // Refresh the catalog automatically. Other screens can finish before the next navigation.
-    if (previous && controller && controller !== previous && document.getElementById('course-catalog-title')) {
+function canReloadNow(pathname = location.pathname) {
+  if (document.querySelector('dialog[open]')) return false;
+  return isPublicCatalogPath(pathname) || isAuthPath(pathname) || safeReloadRoute.test(pathname);
+}
+
+if (import.meta.env.PROD) {
+  window.addEventListener('vite:preloadError', event => {
+    try {
+      const last = Number(sessionStorage.getItem(PRELOAD_RELOAD_KEY) || 0);
+      if (Date.now() - last < 15_000) return;
+      sessionStorage.setItem(PRELOAD_RELOAD_KEY, String(Date.now()));
+    } catch { /* Proceed with single reload attempt if sessionStorage is blocked. */ }
+    if (canReloadNow()) {
+      event.preventDefault();
       location.reload();
     }
   });
-  void workers.register('/sw.js', { updateViaCache: 'none' }).then(registration => {
-    function checkForUpdate() {
-      if (!document.hidden && navigator.onLine) void registration.update().catch(() => {});
+
+  if ('caches' in window) {
+    for (const name of LEGACY_RUNTIME_CACHES) void caches.delete(name).catch(() => {});
+  }
+
+  if (!mobile && 'serviceWorker' in navigator) {
+    const workers = navigator.serviceWorker;
+    let controller = workers.controller;
+    let pendingReload = false;
+    const flushPendingReload = () => {
+      if (pendingReload && canReloadNow()) {
+        pendingReload = false;
+        location.reload();
+      }
+    };
+    window.addEventListener('popstate', flushPendingReload);
+    for (const method of ['pushState', 'replaceState'] as const) {
+      const original = history[method].bind(history);
+      history[method] = (...args) => {
+        original(...args);
+        queueMicrotask(flushPendingReload);
+      };
     }
-    document.addEventListener('visibilitychange', checkForUpdate);
-    window.addEventListener('online', checkForUpdate);
-    window.setInterval(checkForUpdate, 60_000);
-  }).catch(() => {});
+
+    workers.addEventListener('controllerchange', () => {
+      const previous = controller;
+      controller = workers.controller;
+      if (!previous || !controller || controller === previous) return;
+      if (canReloadNow()) location.reload();
+      else pendingReload = true;
+    });
+
+    void workers.register('/sw.js', { updateViaCache: 'none' }).then(registration => {
+      function checkForUpdate() {
+        if (!document.hidden && navigator.onLine) void registration.update().catch(() => {});
+      }
+      checkForUpdate();
+      document.addEventListener('visibilitychange', checkForUpdate);
+      window.addEventListener('online', checkForUpdate);
+      window.setInterval(checkForUpdate, 60_000);
+    }).catch(() => {});
+  }
 }
 
 root.render(<React.StrictMode>
