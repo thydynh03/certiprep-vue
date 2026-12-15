@@ -14,11 +14,16 @@ function locatePanel(panel: HTMLElement, anchor: HTMLButtonElement) {
   panel.style.right = `min(${offset}px, max(1rem, calc(100vw - 22rem)))`;
 }
 
-export default function Announcements() {
-  const { t } = useI18n();
+export default function Announcements({ accountId }: { accountId: string }) {
+  const { t, locale } = useI18n();
+  const seenKey = 'certiprep:sap-c03:v1:' + accountId;
+  const [sapUnread, setSapUnread] = useState(() => {
+    try { return !localStorage.getItem(seenKey); } catch { return true; }
+  });
   const title = useId();
   const description = useId();
   const menuId = useId();
+  const sapTitle = useId();
   const banksTitle = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const banksDialog = useRef<HTMLDialogElement>(null);
@@ -47,19 +52,27 @@ export default function Announcements() {
 
   return <>
     <button type="button" ref={trigger} className="icon-control-btn announcements-button"
-      aria-label={t('notice.button')} aria-description={unread ? t('notice.unread') : undefined} title={t('notice.button')}
+      aria-label={t('notice.button')} aria-describedby={sapUnread ? sapTitle : undefined} aria-description={unread ? t('notice.unread') : undefined} title={t('notice.button')}
       popoverTarget={menuId} onClick={event => {
+        setSapUnread(false);
+        try { localStorage.setItem(seenKey, '1'); } catch { /* Session only */ }
         if (menu.current) locatePanel(menu.current, event.currentTarget);
       }}>
       <span className="announcements-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M18 9a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8M10 20a2 2 0 0 0 4 0" />
         </svg>
-        {unread && <span className="announcements-unread" />}
+        {(unread || sapUnread) && <span className="announcements-unread" />}
       </span>
     </button>
     <div id={menuId} ref={menu} popover="auto" className="announcements-dropdown" role="region" aria-label={t('notice.system')}>
       <h2>{t('notice.system')}</h2>
+      <article className="announcement-pinned announcement-release">
+        <p className="announcement-category">AWS · Solutions Architect Professional</p>
+        <h3 id={sapTitle}>{locale === 'vi' ? 'Đã có 500 câu luyện thi SAP-C03' : '500 SAP-C03 practice questions now available'}</h3>
+        <p className="announcement-summary">{locale === 'vi' ? 'SAP-C03 thay thế SAP-C02 từ 17/11/2026. Xem bảng so sánh và chọn bộ đề mới.' : 'SAP-C03 replaced SAP-C02 on November 17, 2026. Compare the exams and choose a new set.'}</p>
+        <a className="text-link" href="/courses/SAP-C03">{locale === 'vi' ? 'Xem SAP-C03' : 'Explore SAP-C03'} →</a>
+      </article>
       <article className="announcement-pinned">
         <p className="announcement-category">{t('notice.pinned')} · {t('notice.category')}</p>
         <h3>{t('notice.title')}</h3>

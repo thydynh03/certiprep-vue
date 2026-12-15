@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { examConfigs, examPlan } from './data/exams';
+import { examConfigs, examPlan, sapSets } from './data/exams';
 import type { ExamConfig } from './data/exams';
 import { importedExamMeta } from './data/exams/imported';
 import { useI18n } from './i18n';
+import SapComparison from './SapComparison';
 import CatalogUpdates from './CatalogUpdates';
 
 type ProviderId = 'aws' | 'anthropic' | 'gcp' | 'azure' | 'devops' | 'comptia' | 'isc2' | 'cisco' | 'pmi' | 'tutorial';
@@ -109,6 +110,10 @@ const ACTIVE_META: Record<string, CertMeta> = {
   'ai-102': { provider: 'azure', tier: 'Associate', badge: '/logos/badges/ai-102.png', baseTitle: 'Microsoft Azure AI Engineer Associate (legacy practice)', setLabel: 'Practice Set 1' },
   'gcp-cdl': { provider: 'gcp', tier: 'Foundational', badge: '/logos/badges/gcp-cdl.png', baseTitle: 'Google Cloud Digital Leader', setLabel: 'Practice Set 1' },
   demo: { provider: 'tutorial', tier: 'Tutorial', badge: '/logos/tutorial.svg', baseTitle: 'Advanced question types demo', setLabel: 'Interactive Demo' },
+  ...Object.fromEntries(sapSets.map(set => [set.id, {
+    provider: 'aws', tier: 'Professional', badge: '/logos/badges/sap-c02.png',
+    baseTitle: 'AWS Certified Solutions Architect - Professional', setLabel: set.setLabel,
+  } satisfies CertMeta])),
   ...importedExamMeta,
 };
 
@@ -326,6 +331,8 @@ export default function CourseCatalog({ banks, selected, active, guest = false, 
           </div>
         </div>
 
+        {(openGroup.code === 'SAP-C02' || openGroup.code === 'SAP-C03') && activeCodes.has('SAP-C03') &&
+          <SapComparison legacy={openGroup.code === 'SAP-C02'} onSwitch={() => openCourse('SAP-C03')} />}
         {active && <p>{t('catalog.finishAttempt')}</p>}
 
         {activeSourceSets ? (

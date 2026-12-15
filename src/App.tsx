@@ -157,6 +157,7 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
           {mistakesPage && <ReviewMistakesPage />}
           {details && <div className="exam-details-page">
           <button className="text-link" onClick={openCatalog}>{t('common.backToCourses')}</button>
+          {config.code === 'SAP-C02' && <p className="announcement-pinned"><a className="text-link" href="/courses/SAP-C03">{t('notice.sapAvailable')} →</a></p>}
           <div className="study-heading-actions">
             <h2 className="course-exam-heading" ref={detailsHeading} tabIndex={-1}>{t('dash.onlineExamDetails')}</h2>
             <button className="secondary" disabled={!library.entries || library.pending} aria-pressed={saved} onClick={() => void library.setSaved(config.id, !saved)}>
@@ -196,25 +197,34 @@ function Dashboard({ config, onSelect, snapshot, banks, bankCount, onBegin, onRe
   </div>;
 }
 
+function AnswerExplanation({ question }: { question: Question }) {
+  const { t } = useI18n();
+  return <div>
+    <p className="practice-explanation"><strong>{t('exam.explanationLabel')}</strong> {question.explanation || t('report.noExp')}</p>
+    {question.references?.map((url, index) => <a key={url} className="text-link" href={url} target="_blank" rel="noreferrer">AWS [{index + 1}] ↗ </a>)}
+  </div>;
+}
+
 function ScoreReport({ questions, attempt, config, score, onDashboard }: { questions: Question[]; attempt: Attempt; config: ExamConfig; score: ReturnType<typeof scoreAttempt>; onDashboard: () => void }) {
   const { t } = useI18n();
-  const wrong = questions.filter(q => !isCorrect(q, attempt.answers[q.id]));
+  const scoredCount = score.scoredCount ?? questions.length;
+  const wrong = questions.filter(q => !q.unscored && !isCorrect(q, attempt.answers[q.id]));
   return <div className="report-page min-h-dvh">
     <header className="brand-header flex items-center justify-between"><a href="/" className="brand certiprep-brand" onClick={e => { e.preventDefault(); onDashboard(); }}>{t('app.brand')}</a><span>{t('report.header')}</span></header>
     <main className="report-content">
       <div className="back-home-bar"><button className="secondary" onClick={onDashboard}><span aria-hidden="true">← </span>{t('common.returnToDashboard')}</button></div>
       <p className="report-code">{config.code} · {attempt.candidate}</p><h1>{config.title}</h1>
       {attempt.timedOut && <p role="status" className="system-banner">{t('report.timedOut')}</p>}
-      <section className="score-summary"><div><h2>{t('report.examResult')} <span className={score.passed ? 'pass' : 'fail'}>{score.passed ? t('common.pass') : t('common.fail')}</span></h2><p>{t('report.correctOf', { correct: score.correct, total: questions.length })}</p></div><div className="score-number"><strong>{score.scaled}</strong><span>{t('report.scaledScore')}</span></div></section>
-      <p>{t('report.deliveryLine', { delivery: attempt.delivery === 'center' ? t('dash.deliveryCenter') : t('dash.deliveryOnvue'), percent: percentCorrect(score.correct, questions.length) })}</p>
+      <section className="score-summary"><div><h2>{t('report.examResult')} <span className={score.passed ? 'pass' : 'fail'}>{score.passed ? t('common.pass') : t('common.fail')}</span></h2><p>{t('report.correctOf', { correct: score.correct, total: scoredCount })}</p></div><div className="score-number"><strong>{score.scaled}</strong><span>{t('report.scaledScore')}</span></div></section>
+      <p>{t('report.deliveryLine', { delivery: attempt.delivery === 'center' ? t('dash.deliveryCenter') : t('dash.deliveryOnvue'), percent: percentCorrect(score.correct, scoredCount) })}</p>
       {questions.length < config.count && <p className="muted">{t('report.scaledNote', { used: questions.length, total: config.count })}</p>}
       <p>{config.passPercent ? <>{t('report.passingRule', { percent: config.passPercent })}</> : null}{t('report.passingScore', { score: config.passScore })}</p>
-      <p className="muted">{t('report.calcNote', { total: questions.length })}</p>
+      <p className="muted">{t('report.calcNote', { total: scoredCount })}</p>
       {attempt.revoked && <p role="alert">{t('report.revokedNote')}</p>}
       <section className="report-section"><h2>{t('report.incidentsTitle')}</h2>{attempt.incidents?.length ? <ol>{attempt.incidents.map((incident, index) => <li key={index}><time dateTime={new Date(incident.at).toISOString()}>{new Date(incident.at).toLocaleString()}</time> — {incident.message}</li>)}</ol> : <p>{t('report.noIncidents')}</p>}</section>
       <section className="report-section"><h2>{t('report.domainPerfTitle')}</h2>{Object.keys(score.domains).length ? <table className="domain-table"><thead><tr><th>{t('report.colDomain')}</th><th>{t('report.colCorrect')}</th><th>{t('report.colAccuracy')}</th></tr></thead><tbody>{Object.entries(score.domains).map(([domain, value]) => <tr key={domain}><td>{domain}</td><td>{value.correct} / {value.total}</td><td>{Math.round(value.correct / value.total * 100)}%</td></tr>)}</tbody></table> : <p>{t('report.noDomains')}</p>}</section>
-      <section className="report-section"><h2>{t('report.wrongTitle', { count: wrong.length })}</h2>{!wrong.length && <p>{t('report.allCorrect')}</p>}{wrong.map(q => <details className="wrong-answer" key={q.id}><summary>{t('exam.questionNum', { num: attempt.ids.indexOf(q.id) + 1 })} — {(attempt.answers[q.id] ?? []).length ? t('common.incorrect') : t('common.unanswered')}</summary><p className="question-stem">{q.stem}</p><ul className="answer-list">{q.options.map(o => <li key={o.key}><strong>{o.key}.</strong> {o.text}{q.answer.includes(o.key) && <strong className="pass"> ({t('common.correct')})</strong>}{attempt.answers[q.id]?.includes(o.key) && <em> ({t('report.yourAnswer')})</em>}</li>)}</ul><p><strong>{t('report.yourAnswer')}</strong> {describeAnswer(q, attempt.answers[q.id])}<br /><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><p><strong>{t('exam.explanationLabel')}</strong> {q.explanation || t('report.noExp')}</p></details>)}</section>
-      <section className="report-section"><h2>{t('report.allExpTitle')}</h2><details><summary>{t('report.showAllExp', { count: questions.length })}</summary><ol className="all-explanations">{questions.map(q => <li key={q.id}><p className="question-stem">{q.stem}</p><p><span className={isCorrect(q, attempt.answers[q.id]) ? 'pass' : 'fail'}>{isCorrect(q, attempt.answers[q.id]) ? t('common.correct') : t('common.incorrect')}</span>{q.domain ? ` · ${q.domain}` : ''}</p><p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><p><strong>{t('exam.explanationLabel')}</strong> {q.explanation || t('report.noExp')}</p></li>)}</ol></details></section>
+      <section className="report-section"><h2>{t('report.wrongTitle', { count: wrong.length })}</h2>{!wrong.length && <p>{t('report.allCorrect')}</p>}{wrong.map(q => <details className="wrong-answer" key={q.id}><summary>{t('exam.questionNum', { num: attempt.ids.indexOf(q.id) + 1 })} — {(attempt.answers[q.id] ?? []).length ? t('common.incorrect') : t('common.unanswered')}</summary><p className="question-stem">{q.stem}</p><ul className="answer-list">{q.options.map(o => <li key={o.key}><strong>{o.key}.</strong> {o.text}{q.answer.includes(o.key) && <strong className="pass"> ({t('common.correct')})</strong>}{attempt.answers[q.id]?.includes(o.key) && <em> ({t('report.yourAnswer')})</em>}</li>)}</ul><p><strong>{t('report.yourAnswer')}</strong> {describeAnswer(q, attempt.answers[q.id])}<br /><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><AnswerExplanation question={q} /></details>)}</section>
+      <section className="report-section"><h2>{t('report.allExpTitle')}</h2><details><summary>{t('report.showAllExp', { count: questions.length })}</summary><ol className="all-explanations">{questions.map(q => <li key={q.id}><p className="question-stem">{q.stem}</p><p><span className={isCorrect(q, attempt.answers[q.id]) ? 'pass' : 'fail'}>{isCorrect(q, attempt.answers[q.id]) ? t('common.correct') : t('common.incorrect')}</span>{q.unscored && <strong> · {t('report.unscored')}</strong>}{q.domain ? ` · ${q.domain}` : ''}</p><p><strong>{t('exam.correctAnswerLabel')}</strong> {describeAnswer(q, q.answer)}</p><AnswerExplanation question={q} /></li>)}</ol></details></section>
     </main><footer className="portal-footer">{t('app.disclaimer')}</footer>
   </div>;
 }

@@ -24,6 +24,27 @@ async function fixtures({ database = ':memory:', now = Date.now } = {}) {
   }
 }
 
+test('SAP-C03 persists a 65-question grade and keeps the 10 pilots private until submission', async t => {
+  const { accounts, candidate, attempts } = await fixtures();
+  t.after(() => accounts.close());
+  const bank = JSON.parse(readFileSync(new URL('../src/data/exams/sap-c03-a.json', import.meta.url), 'utf8'));
+  let snapshot = attempts.start(candidate, { ...exam, examId: 'sap-c03-a' });
+  assert.equal(snapshot.questions.length, 75);
+  assert.ok(snapshot.questions.every(q => !('unscored' in q || 'decisions' in q || 'answer' in q)));
+  const act = input => { snapshot = attempts.act(candidate.id, snapshot.id, { revision: snapshot.revision, ...input }); };
+  for (const [index, question] of snapshot.questions.entries()) {
+    const item = bank.find(q => q.id === question.id);
+    if (item.unscored) continue;
+    if (index > 0) act({ type: 'navigate', current: index });
+    act({ type: 'answer', questionId: question.id, choices: item.answer });
+  }
+  const report = attempts.submit(candidate.id, snapshot.id, { revision: snapshot.revision });
+  assert.equal(report.score.correct, 65);
+  assert.equal(report.score.scoredCount, 65);
+  assert.equal(report.score.scaled, 1000);
+  assert.equal(attempts.history(candidate.id)[0].percent, 100);
+});
+
 test('practice attempts reveal feedback only after answering', async t => {
   const { accounts, candidate, attempts } = await fixtures();
   t.after(() => accounts.close());

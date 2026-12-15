@@ -21,10 +21,12 @@ export interface Question {
   caseId?: string;
   scenario?: CaseScenario;
   explanation?: string;
+  unscored?: boolean;
+  references?: string[];
   domain?: string;
 }
 
-export type PresentedQuestion = Omit<Question, 'answer' | 'explanation'> & { requiredAnswers: number };
+export type PresentedQuestion = Omit<Question, 'answer' | 'explanation' | 'unscored' | 'references'> & { requiredAnswers: number };
 
 export function presentQuestion(q: Question): PresentedQuestion {
   const { id, stem, options, multi, items, targets, ordered, rows, variant, caseId, scenario, domain } = q;
@@ -106,17 +108,18 @@ export const remainingSeconds = (attempt: Attempt, now = Date.now()) => Math.max
 export const formatTime = (seconds: number) => `${Math.floor(seconds / 3600).toString().padStart(2, '0')}:${Math.floor(seconds / 60 % 60).toString().padStart(2, '0')}:${(seconds % 60).toString().padStart(2, '0')}`;
 
 export function scoreAttempt(questions: Question[], attempt: Attempt, config: ExamConfig = examConfigs.find(c => c.id === attempt.examId) ?? examConfigs[0]) {
-  const correct = questions.filter(q => isCorrect(q, attempt.answers[q.id])).length;
-  const scaled = Math.round(100 + 900 * correct / questions.length);
+  const scored = questions.filter(q => !q.unscored);
+  const correct = scored.filter(q => isCorrect(q, attempt.answers[q.id])).length;
+  const scaled = Math.round(100 + 900 * correct / Math.max(1, scored.length));
   const domains: Record<string, { total: number; correct: number }> = {};
-  for (const q of questions) {
+  for (const q of scored) {
     if (!q.domain) continue;
     domains[q.domain] ??= { total: 0, correct: 0 };
     domains[q.domain].total++;
     if (isCorrect(q, attempt.answers[q.id])) domains[q.domain].correct++;
   }
-  const percent = questions.length ? Math.round(correct / questions.length * 100) : 0;
-  return { correct, scaled, passed: config.passPercent ? percent >= config.passPercent : scaled >= config.passScore, domains };
+  const percent = percentCorrect(correct, scored.length);
+  return { ...(scored.length !== questions.length ? { scoredCount: scored.length } : {}), correct, scaled, passed: config.passPercent ? percent >= config.passPercent : scaled >= config.passScore, domains };
 }
 
 // Reject stale or corrupt data rather than entering an unusable attempt.

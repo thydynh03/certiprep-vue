@@ -8,7 +8,6 @@ import './catalog-updates.css';
 
 const roadmap = [
   { provider: 'AWS', entries: [
-    ['SAP-C03', 'Solutions Architect – Professional'],
     ['DVA-C03', 'Developer – Associate'],
     ['MLA-C02', 'Machine Learning Engineer – Associate'],
   ] },

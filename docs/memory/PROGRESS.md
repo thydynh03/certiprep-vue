@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-15 · SAP-C03 pilot
+
+- Added the [AWS Professional comparison](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html) on both catalog pages. The bell links to /courses/SAP-C03. The legacy details screen links there too.
+- Registered 500 original English items with Vietnamese explanations across four 75-question mocks and four 50-question practice sets. All 200 non-mock questions are available for practice, including the 50 previously considered for a reserve.
+- Mock exams exclude ten pilot items from the grade, domain breakdown, history and mistake queue. Review after submission identifies them. The simulator retains its practice score formula.
+- Primary domain counts are 125/125/75/75/100. Tests check all 115 skill identifiers, 21 scored tasks per mock, distinct stems, decision combinations and option sets. The bank combines reusable decision components. Difficulty bands estimate complexity from constraints and response type. Independent technical review and learner calibration are pending.
+- Tests cover catalog navigation, responsive width, presentation privacy and a persisted 65/65 submission. Changes are bundled with the edge runtime and local server and do not require an R2 upload.
+
 ## Exam and check-in adjustments
 
 - Test center check-in can be skipped from any step after confirmation. The practice agreement still gates exam start.

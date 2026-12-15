@@ -26,7 +26,7 @@ export function openMistakeReview(db, runtime, attempts) {
     if (!validId(attemptId)) throw invalid();
     const report = await attempts.get(userId, attemptId);
     if (!eligible(report.status)) throw invalid();
-    return report.questions.filter(question => !isCorrect(question, report.attempt.answers[question.id]));
+    return report.questions.filter(question => !question.unscored && !isCorrect(question, report.attempt.answers[question.id]));
   }
   async function reviewedIds(userId, attemptId) {
     const rows = await query('SELECT question_id FROM reviewed_mistakes WHERE user_id = ? AND attempt_id = ?', [userId, attemptId], true);

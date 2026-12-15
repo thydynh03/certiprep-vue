@@ -1,3 +1,11 @@
+import sap0 from '../src/data/exams/sap-c03-a.json' with { type: 'json' };
+import sap1 from '../src/data/exams/sap-c03-b.json' with { type: 'json' };
+import sap2 from '../src/data/exams/sap-c03-c.json' with { type: 'json' };
+import sap3 from '../src/data/exams/sap-c03-d.json' with { type: 'json' };
+import sap4 from '../src/data/exams/sap-c03-1.json' with { type: 'json' };
+import sap5 from '../src/data/exams/sap-c03-2.json' with { type: 'json' };
+import sap6 from '../src/data/exams/sap-c03-3.json' with { type: 'json' };
+import sap7 from '../src/data/exams/sap-c03-4.json' with { type: 'json' };
 import saa from '../src/data/exams/saa-c03.json' with { type: 'json' };
 import saa2 from '../src/data/exams/saa-c03-2.json' with { type: 'json' };
 import saa3 from '../src/data/exams/saa-c03-3.json' with { type: 'json' };
@@ -37,6 +45,7 @@ import { prepareAudit } from './audit.mjs';
 import { importedEdgeBankCounts } from './imported-banks.mjs';
 
 const banks = {
+  'sap-c03-a': sap0, 'sap-c03-b': sap1, 'sap-c03-c': sap2, 'sap-c03-d': sap3, 'sap-c03-1': sap4, 'sap-c03-2': sap5, 'sap-c03-3': sap6, 'sap-c03-4': sap7,
   'saa-c03': saa,
   'saa-c03-2': saa2, 'saa-c03-3': saa3, 'saa-c03-4': saa4,
   'saa-c03-5': saa5, 'saa-c03-6': saa6, 'saa-c03-7': saa7,
