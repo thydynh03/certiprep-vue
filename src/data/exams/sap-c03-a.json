@@ -1,0 +1,2898 @@
+[
+  {
+    "id": "sap-c03-a-q001",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A hotel operator runs interactive applications, machine learning workloads and flexible batch queues with markedly different usage profiles. The team needs to reduce per-record inference fees for millions of independent overnight requests on a model with discounted batch rates and find oversized EC2 instances by comparing historical CPU and memory demand with alternative sizes. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Submit each request synchronously at the standard rate with a fresh uncached context. Configure EC2 Auto Scaling target tracking on ALBRequestCountPerTarget."
+      },
+      {
+        "key": "B",
+        "text": "Submit supported Bedrock batch inference jobs from S3. Configure EC2 Auto Scaling target tracking on ALBRequestCountPerTarget."
+      },
+      {
+        "key": "C",
+        "text": "Submit supported Bedrock batch inference jobs from S3. Enable Compute Optimizer and publish guest memory metrics with the CloudWatch agent."
+      },
+      {
+        "key": "D",
+        "text": "Submit each request synchronously at the standard rate with a fresh uncached context. Enable Compute Optimizer and publish guest memory metrics with the CloudWatch agent."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "unscored": true,
+    "explanation": "Đáp án C. Số liệu bộ nhớ bổ sung cho CPU giúp nhận ra cấu hình dư thừa. Gom tác vụ ngoại tuyến hưởng giá lô khi không cần phản hồi tức thì.\nA — Từng request tính giá chuẩn nên không hưởng ưu đãi theo lô hoặc tái dùng token. Số request trên mỗi đích giúp thay đổi công suất theo tải thực. Điểm phân biệt: Số liệu bộ nhớ bổ sung cho CPU giúp nhận ra cấu hình dư thừa.\nB — Số request trên mỗi đích giúp thay đổi công suất theo tải thực. Điểm phân biệt: Số liệu bộ nhớ bổ sung cho CPU giúp nhận ra cấu hình dư thừa.\nD — Từng request tính giá chuẩn nên không hưởng ưu đãi theo lô hoặc tái dùng token.\nAWS SAP-C03 · 3.1.3 / 3.1.4",
+    "skill": "3.1.3",
+    "topic": "Rightsizing",
+    "difficulty": "M",
+    "decisions": "m3.1.3+m3.1.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q002",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A regional airline maintains a common infrastructure baseline across multiple accounts with independent development and operations teams. Two teams share the platform. Together they need to define reusable infrastructure constructs in TypeScript while retaining declarative stack deployments and keep database passwords out of templates and source control while resolving them during supported stack operations. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Review a CloudFormation change set before execution. Embed a base64-encoded database password in the infrastructure template."
+      },
+      {
+        "key": "B",
+        "text": "Review a CloudFormation change set before execution. Use Secrets Manager dynamic references for supported CloudFormation resource properties."
+      },
+      {
+        "key": "C",
+        "text": "Synthesize AWS CDK constructs into CloudFormation templates. Use Secrets Manager dynamic references for supported CloudFormation resource properties."
+      },
+      {
+        "key": "D",
+        "text": "Synthesize AWS CDK constructs into CloudFormation templates. Embed a base64-encoded database password in the infrastructure template."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Template chỉ chứa tham chiếu và giá trị được phân giải khi xử lý resource. CDK tái sử dụng logic lập trình và sinh template khai báo.\nA — Change set thể hiện thay đổi dự kiến và khả năng thay thế. Điểm phân biệt: CDK tái sử dụng logic lập trình và sinh template khai báo. Base64 có thể giải ngược và không hỗ trợ rotation.\nB — Change set thể hiện thay đổi dự kiến và khả năng thay thế. Điểm phân biệt: CDK tái sử dụng logic lập trình và sinh template khai báo.\nD — Base64 có thể giải ngược và không hỗ trợ rotation.\nAWS SAP-C03 · 5.1.3 / 5.1.1",
+    "skill": "5.1.3",
+    "topic": "Quản lý secret",
+    "difficulty": "H",
+    "decisions": "m5.1.1+m5.1.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q003",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A university is revising cryptographic controls for a regulated service that exchanges data with external partners. To pass the readiness review, the team must automatically renew public TLS certificates on an internet-facing ALB without managing private keys and give an existing PKCS#11 application exclusive hardware modules under customer administration. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Install a manually renewed self-signed certificate on application instances. Use a shared AWS managed KMS key without a custom key store."
+      },
+      {
+        "key": "B",
+        "text": "Install a manually renewed self-signed certificate on application instances. Deploy an AWS CloudHSM cluster with the PKCS#11 library."
+      },
+      {
+        "key": "C",
+        "text": "Attach an eligible DNS-validated ACM public certificate and retain its validation records. Deploy an AWS CloudHSM cluster with the PKCS#11 library."
+      },
+      {
+        "key": "D",
+        "text": "Attach an eligible DNS-validated ACM public certificate and retain its validation records. Use a shared AWS managed KMS key without a custom key store."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Khách hàng quản trị người dùng và khóa trên HSM chuyên dụng. ACM duy trì xác thực DNS và gia hạn chứng thư đang dùng.\nA — Chứng thư trên backend không xử lý xác thực client hoặc gia hạn tại điểm vào. Khóa AWS quản lý không cung cấp quyền quản trị module hay nơi lưu ngoài AWS.\nB — Chứng thư trên backend không xử lý xác thực client hoặc gia hạn tại điểm vào.\nD — Khóa AWS quản lý không cung cấp quyền quản trị module hay nơi lưu ngoài AWS.\nAWS SAP-C03 · 2.2.3 / 2.2.2",
+    "skill": "2.2.3",
+    "topic": "HSM riêng",
+    "difficulty": "H",
+    "decisions": "m2.2.2+m2.2.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q004",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A software vendor is revising cryptographic controls for a regulated service that exchanges data with external partners. To pass the readiness review, the team must establish a shared secret using post-quantum key encapsulation instead of signing messages and require public API clients to present trusted client certificates at the API Gateway custom domain. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use KMS ML-KEM key encapsulation and decapsulation operations."
+      },
+      {
+        "key": "B",
+        "text": "Configure mutual TLS with a versioned S3 truststore on the Regional custom domain."
+      },
+      {
+        "key": "C",
+        "text": "Attach an eligible DNS-validated ACM public certificate and retain its validation records."
+      },
+      {
+        "key": "D",
+        "text": "Enable automatic rotation on a supported customer managed KMS key."
+      },
+      {
+        "key": "E",
+        "text": "Hash each message with SHA-256 and publish the digest without a signature."
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "multi": true,
+    "unscored": true,
+    "explanation": "Đáp án A, B. ML-KEM thiết lập bí mật chung khác với thuật toán ký số. mTLS xác minh chứng thư phía client theo chuỗi tin cậy.\nC — ACM duy trì xác thực DNS và gia hạn chứng thư đang dùng. Điểm phân biệt: mTLS xác minh chứng thư phía client theo chuỗi tin cậy.\nD — KMS giữ định danh và phiên bản vật liệu cũ để giải mã. Đây là yêu cầu khác về Mã hóa và rotation.\nE — Hash thuần không xác minh người ký hoặc thiết lập bí mật chung.\nAWS SAP-C03 · 2.2.4 / 2.2.2",
+    "skill": "2.2.4",
+    "topic": "Hậu lượng tử",
+    "difficulty": "X",
+    "decisions": "n2.2.2+n2.2.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/dochistory.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q005",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A credit union is consolidating telemetry for customer-facing services, Kubernetes applications and inference workloads. The team needs to stream log events from multiple accounts into a protected central S3 archive and collect container stdout and stderr into searchable log streams without app-specific AWS SDK code on ECS Fargate. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Forward CloudWatch Logs subscriptions through a cross-account destination to Firehose and S3. Configure the awslogs driver in the ECS task definition."
+      },
+      {
+        "key": "B",
+        "text": "Set up CloudWatch cross-account observability using OAM links and a monitoring sink. Configure the awslogs driver in the ECS task definition."
+      },
+      {
+        "key": "C",
+        "text": "Set up CloudWatch cross-account observability using OAM links and a monitoring sink. Enable CloudWatch Container Insights for the EKS cluster."
+      },
+      {
+        "key": "D",
+        "text": "Forward CloudWatch Logs subscriptions through a cross-account destination to Firehose and S3. Enable CloudWatch Container Insights for the EKS cluster."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Log driver đưa stdout và stderr tới CloudWatch mà không sửa ứng dụng. Subscription chuyển sự kiện sang luồng thu nhận và lưu trữ tập trung.\nB — OAM cấp khả năng quan sát tại chỗ thay vì tạo kho bản sao. Điểm phân biệt: Subscription chuyển sự kiện sang luồng thu nhận và lưu trữ tập trung.\nC — OAM cấp khả năng quan sát tại chỗ thay vì tạo kho bản sao. Điểm phân biệt: Subscription chuyển sự kiện sang luồng thu nhận và lưu trữ tập trung. Telemetry container giữ chiều phân tích namespace và pod. Điểm phân biệt: Log driver đưa stdout và stderr tới CloudWatch mà không sửa ứng dụng.\nD — Telemetry container giữ chiều phân tích namespace và pod. Điểm phân biệt: Log driver đưa stdout và stderr tới CloudWatch mà không sửa ứng dụng.\nAWS SAP-C03 · 5.3.2 / 5.3.3",
+    "skill": "5.3.2",
+    "topic": "Container",
+    "difficulty": "M",
+    "decisions": "m5.3.3+n5.3.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q006",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A travel marketplace is replacing ad hoc access to production accounts with a common identity architecture for customers, employees and automation. The platform must cap the privileges that delegated administrators can grant through newly created application roles and evaluate fine-grained application permissions from a centralized Cedar policy store. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Require an approved IAM permissions boundary on new roles and prevent its removal. Use a Cognito user pool with an application client and authorization code flow."
+      },
+      {
+        "key": "B",
+        "text": "Require a unique vendor-issued external ID in the delegated IAM role trust policy. Use a Cognito user pool with an application client and authorization code flow."
+      },
+      {
+        "key": "C",
+        "text": "Require an approved IAM permissions boundary on new roles and prevent its removal. Call Amazon Verified Permissions with the validated principal, action and resource."
+      },
+      {
+        "key": "D",
+        "text": "Require a unique vendor-issued external ID in the delegated IAM role trust policy. Call Amazon Verified Permissions with the validated principal, action and resource."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Boundary giới hạn quyền do identity policy cấp cho role mới. Cedar phân quyền thao tác theo ngữ cảnh sau khi xác thực.\nA — User pool xác thực khách hàng và phát token cho ứng dụng. Điểm phân biệt: Cedar phân quyền thao tác theo ngữ cảnh sau khi xác thực.\nB — Điều kiện ExternalId gắn yêu cầu assume role với đúng khách hàng. Điểm phân biệt: Boundary giới hạn quyền do identity policy cấp cho role mới. User pool xác thực khách hàng và phát token cho ứng dụng. Điểm phân biệt: Cedar phân quyền thao tác theo ngữ cảnh sau khi xác thực.\nD — Điều kiện ExternalId gắn yêu cầu assume role với đúng khách hàng. Điểm phân biệt: Boundary giới hạn quyền do identity policy cấp cho role mới.\nAWS SAP-C03 · 2.1.3 / 2.1.2",
+    "skill": "2.1.3",
+    "topic": "Least privilege",
+    "difficulty": "M",
+    "decisions": "n2.1.2+n2.1.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q007",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A managed services company is replacing ad hoc access to production accounts with a common identity architecture for customers, employees and automation. The team needs to exchange existing on-premises X.509 workload certificates for temporary AWS credentials and automatically synchronize joiners and leavers from an external identity directory into the workforce portal. Which solution addresses both objectives?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Trust the OIDC provider with constrained subject and audience conditions for web identity federation. Create matching IAM users manually in every member account."
+      },
+      {
+        "key": "B",
+        "text": "Configure IAM Roles Anywhere with the corporate CA as a trust anchor. Enable SCIM provisioning from the IdP to IAM Identity Center."
+      },
+      {
+        "key": "C",
+        "text": "Trust the OIDC provider with constrained subject and audience conditions for web identity federation. Enable SCIM provisioning from the IdP to IAM Identity Center."
+      },
+      {
+        "key": "D",
+        "text": "Configure IAM Roles Anywhere with the corporate CA as a trust anchor. Create matching IAM users manually in every member account."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. SCIM đồng bộ vòng đời người dùng và nhóm khác với xác thực SAML. Chuỗi chứng thư xác minh workload trước khi cấp thông tin ngắn hạn.\nA — STS kiểm tra token và điều kiện trust trước khi cấp phiên. Điểm phân biệt: Chuỗi chứng thư xác minh workload trước khi cấp thông tin ngắn hạn. Danh tính tĩnh riêng lẻ không liên kết IdP hay đồng bộ vòng đời.\nC — STS kiểm tra token và điều kiện trust trước khi cấp phiên. Điểm phân biệt: Chuỗi chứng thư xác minh workload trước khi cấp thông tin ngắn hạn.\nD — Danh tính tĩnh riêng lẻ không liên kết IdP hay đồng bộ vòng đời.\nAWS SAP-C03 · 2.1.1 / 2.1.5",
+    "skill": "2.1.1",
+    "topic": "Federation",
+    "difficulty": "H",
+    "decisions": "m2.1.5+n2.1.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q008",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A transportation operator is updating its continuity plan after a recovery exercise exposed gaps in protection and fault isolation. The platform must check the restore duration of protected volumes regularly without diverting live requests and allow a downstream API to recover without being flooded by synchronized retry attempts. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run continuous synthetic transactions before and during failover and record the outage interval. Bound retries and apply exponential backoff with jitter to transient failures."
+      },
+      {
+        "key": "B",
+        "text": "Schedule AWS Backup restore tests and record job duration for each volume. Enable ELB health checks for a multi-AZ EC2 Auto Scaling group."
+      },
+      {
+        "key": "C",
+        "text": "Run continuous synthetic transactions before and during failover and record the outage interval. Enable ELB health checks for a multi-AZ EC2 Auto Scaling group."
+      },
+      {
+        "key": "D",
+        "text": "Schedule AWS Backup restore tests and record job duration for each volume. Bound retries and apply exponential backoff with jitter to transient failures."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Khôi phục thử tách biệt cho phép đo thời gian mà không chuyển traffic. Jitter tách thời điểm thử lại giữa nhiều client.\nA — Giao dịch từ bên ngoài đo khoảng gián đoạn mà khách hàng thực sự thấy. Điểm phân biệt: Khôi phục thử tách biệt cho phép đo thời gian mà không chuyển traffic.\nB — Auto Scaling dùng kết quả kiểm tra ứng dụng để thay instance lỗi. Điểm phân biệt: Jitter tách thời điểm thử lại giữa nhiều client.\nC — Giao dịch từ bên ngoài đo khoảng gián đoạn mà khách hàng thực sự thấy. Điểm phân biệt: Khôi phục thử tách biệt cho phép đo thời gian mà không chuyển traffic. Auto Scaling dùng kết quả kiểm tra ứng dụng để thay instance lỗi. Điểm phân biệt: Jitter tách thời điểm thử lại giữa nhiều client.\nAWS SAP-C03 · 4.3.2 / 4.3.3",
+    "skill": "4.3.2",
+    "topic": "Đo failover",
+    "difficulty": "H",
+    "decisions": "n4.3.2+n4.3.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q009",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A vehicle leasing company uses a central delivery account for several applications, including an AI assistant and containerized APIs. An internal review requires the company to stop a pipeline until the change manager explicitly approves the production deployment and compare predictions from a candidate model against actual live inputs without returning its output to users. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Sign packages with AWS Signer and enforce Lambda code signing configuration."
+      },
+      {
+        "key": "B",
+        "text": "Run a versioned evaluation dataset through both prompt versions and enforce a release threshold."
+      },
+      {
+        "key": "C",
+        "text": "Add a CodePipeline manual approval action before the production stage."
+      },
+      {
+        "key": "D",
+        "text": "Connect source and CodeBuild actions to ordered CodePipeline stages with approval gates."
+      },
+      {
+        "key": "E",
+        "text": "Configure a SageMaker shadow variant and compare its responses offline."
+      }
+    ],
+    "answer": [
+      "C",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án C, E. Shadow nhận bản sao lưu lượng trong khi người dùng vẫn nhận kết quả model chính. Bước duyệt chặn triển khai cho tới khi có quyết định.\nA — Chữ ký kiểm tra nguồn và tính toàn vẹn của code package. Đây là yêu cầu khác về Scan và ký.\nB — Bộ dữ liệu cố định giúp so chất lượng phản hồi giữa hai phiên bản. Điểm phân biệt: Shadow nhận bản sao lưu lượng trong khi người dùng vẫn nhận kết quả model chính.\nD — CodePipeline điều phối thứ tự và giữ bước phát hành đến khi được duyệt. Điểm phân biệt: Bước duyệt chặn triển khai cho tới khi có quyết định.\nAWS SAP-C03 · 5.2.4 / 5.2.1",
+    "skill": "5.2.4",
+    "topic": "Đánh giá output AI",
+    "difficulty": "H",
+    "decisions": "n5.2.1+n5.2.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q010",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "An international trading company runs interactive applications, machine learning workloads and flexible batch queues with markedly different usage profiles. The company wants to lower token processing costs for repeated identical long prompt prefixes on a supported interactive model, discount a stable hourly compute baseline spanning EC2 instance families and Fargate under one commitment, and reduce the price of restartable EC2 batch jobs that can tolerate interruptions. Which combination of actions meets these requirements? (Select THREE.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use diversified EC2 Spot fleets with frequent checkpoints."
+      },
+      {
+        "key": "B",
+        "text": "Buy regional EC2 Standard Reserved Instances for a single instance family."
+      },
+      {
+        "key": "C",
+        "text": "Invoke standard Lambda functions directly from supported event sources on demand."
+      },
+      {
+        "key": "D",
+        "text": "Purchase a Compute Savings Plan sized to sustained usage."
+      },
+      {
+        "key": "E",
+        "text": "Submit supported Bedrock batch inference jobs from S3."
+      },
+      {
+        "key": "F",
+        "text": "Configure Bedrock prompt caching checkpoints for stable reusable prefixes."
+      }
+    ],
+    "answer": [
+      "A",
+      "D",
+      "F"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, D, F. Tái dùng phần đầu prompt làm giảm số token phải xử lý lại trong thời hạn cache. Spot giảm chi phí đổi lại khả năng bị thu hồi nên cần checkpoint. Cam kết mức chi theo giờ áp dụng cho nhiều họ máy và Fargate.\nB — Ưu đãi này không bao phủ Fargate hay bảo đảm chỗ tại AZ chỉ định.\nC — Tác vụ ngắn rời rạc không cần giữ máy chủ chạy khi rỗi. Điểm phân biệt: Spot giảm chi phí đổi lại khả năng bị thu hồi nên cần checkpoint.\nE — Gom tác vụ ngoại tuyến hưởng giá lô khi không cần phản hồi tức thì. Điểm phân biệt: Tái dùng phần đầu prompt làm giảm số token phải xử lý lại trong thời hạn cache.\nAWS SAP-C03 · 3.1.4 / 3.1.2 / 3.1.1",
+    "skill": "3.1.4",
+    "topic": "Chi phí inference",
+    "difficulty": "H",
+    "decisions": "m3.1.1+m3.1.2+n3.1.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q011",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A payment processor is preparing for a regulatory review of its data handling, including customer records and use of AI services. The team needs to keep Bedrock inference processing inside the approved Region rather than routing requests across borders and inventory security findings across accounts and prioritize high-severity issues in one delegated account. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use an approved single-Region Bedrock model endpoint and disallow cross-Region inference profiles. Aggregate supported security findings centrally in AWS Security Hub."
+      },
+      {
+        "key": "B",
+        "text": "Use an approved single-Region Bedrock model endpoint and disallow cross-Region inference profiles. Review only historical cost variance across business units."
+      },
+      {
+        "key": "C",
+        "text": "Restrict configured S3 replication to an approved export prefix and control writes to that prefix. Review only historical cost variance across business units."
+      },
+      {
+        "key": "D",
+        "text": "Restrict configured S3 replication to an approved export prefix and control writes to that prefix. Aggregate supported security findings centrally in AWS Security Hub."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Chọn đường suy luận cục bộ để tránh điều phối sang Region khác. Tập hợp finding giúp phân loại rủi ro đã phát hiện trên nhiều tài khoản.\nB — Biến động chi tiêu không mô hình hóa nguy cơ hay phân loại phát hiện bảo mật.\nC — Phạm vi prefix giới hạn đối tượng được cơ chế replication chuyển ra ngoài. Điểm phân biệt: Chọn đường suy luận cục bộ để tránh điều phối sang Region khác. Biến động chi tiêu không mô hình hóa nguy cơ hay phân loại phát hiện bảo mật.\nD — Phạm vi prefix giới hạn đối tượng được cơ chế replication chuyển ra ngoài. Điểm phân biệt: Chọn đường suy luận cục bộ để tránh điều phối sang Region khác.\nAWS SAP-C03 · 2.4.4 / 2.4.6",
+    "skill": "2.4.4",
+    "topic": "Giới hạn vùng",
+    "difficulty": "H",
+    "decisions": "m2.4.4+n2.4.6",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q012",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A procurement platform is replacing ad hoc access to production accounts with a common identity architecture for customers, employees and automation. Two teams share the platform. Together they need to identify existing resource policies that grant access outside the organization and cap the privileges that delegated administrators can grant through newly created application roles. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Require an approved IAM permissions boundary on new roles and prevent its removal."
+      },
+      {
+        "key": "B",
+        "text": "Use a Cognito user pool with an application client and authorization code flow."
+      },
+      {
+        "key": "C",
+        "text": "Apply an Organizations resource control policy with reviewed principal and service exceptions."
+      },
+      {
+        "key": "D",
+        "text": "Create an external access analyzer in IAM Access Analyzer with the organization as its trust zone."
+      },
+      {
+        "key": "E",
+        "text": "Require a unique vendor-issued external ID in the delegated IAM role trust policy."
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, D. Analyzer so sánh quyền công khai hoặc liên tài khoản với vùng tin cậy. Boundary giới hạn quyền do identity policy cấp cho role mới.\nB — User pool xác thực khách hàng và phát token cho ứng dụng. Đây là yêu cầu khác về Xác thực ứng dụng.\nC — RCP giới hạn quyền hiệu lực trên resource thành viên kể cả với principal ngoài tổ chức. Điểm phân biệt: Analyzer so sánh quyền công khai hoặc liên tài khoản với vùng tin cậy.\nE — Điều kiện ExternalId gắn yêu cầu assume role với đúng khách hàng. Điểm phân biệt: Boundary giới hạn quyền do identity policy cấp cho role mới.\nAWS SAP-C03 · 2.1.4 / 2.1.3",
+    "skill": "2.1.4",
+    "topic": "Data perimeter",
+    "difficulty": "X",
+    "decisions": "m2.1.4+n2.1.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q013",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A financial technology company processes customer orders across several AWS accounts and runs a mix of containerized services, event consumers and web clients. The delivery team must forward non-HTTP TCP sessions through fixed zonal addresses and give ECS services short names and proxy-level traffic metrics across clusters before the next release. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use path conditions on an Application Load Balancer. Use DNS records alone to resolve service IP addresses."
+      },
+      {
+        "key": "B",
+        "text": "Configure a Network Load Balancer with a TCP listener and static addresses. Use DNS records alone to resolve service IP addresses."
+      },
+      {
+        "key": "C",
+        "text": "Use path conditions on an Application Load Balancer. Configure ECS Service Connect in a shared namespace."
+      },
+      {
+        "key": "D",
+        "text": "Configure a Network Load Balancer with a TCP listener and static addresses. Configure ECS Service Connect in a shared namespace."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "unscored": true,
+    "explanation": "Đáp án D. Proxy do ECS quản lý cung cấp tên dịch vụ và số liệu kết nối. NLB hỗ trợ TCP và địa chỉ ổn định theo AZ.\nA — ALB đọc đường dẫn HTTP để chọn nhóm đích. Điểm phân biệt: NLB hỗ trợ TCP và địa chỉ ổn định theo AZ. DNS phân giải tên nhưng không có kiểm soát IAM hay số liệu proxy.\nB — DNS phân giải tên nhưng không có kiểm soát IAM hay số liệu proxy.\nC — ALB đọc đường dẫn HTTP để chọn nhóm đích. Điểm phân biệt: NLB hỗ trợ TCP và địa chỉ ổn định theo AZ.\nAWS SAP-C03 · 1.1.7 / 1.1.10",
+    "skill": "1.1.7",
+    "topic": "Service mesh",
+    "difficulty": "M",
+    "decisions": "m1.1.7+n1.1.10",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q014",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A supermarket chain operates an internal support assistant alongside a custom fraud model and is preparing an AI platform for a second business unit. The architecture must return only relevant document passages for a custom generation pipeline without invoking a generator during retrieval and let multiple application accounts use a centrally managed Bedrock invocation identity without permanent credentials. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Embed a list of tool names in the system prompt without provisioning integrations."
+      },
+      {
+        "key": "B",
+        "text": "Use the Bedrock Knowledge Bases Retrieve API with metadata filters."
+      },
+      {
+        "key": "C",
+        "text": "Store the policy links in a static model prompt without a retrieval step."
+      },
+      {
+        "key": "D",
+        "text": "Send signed model requests through a public NAT gateway using a shared IAM user."
+      },
+      {
+        "key": "E",
+        "text": "Allow the application roles to assume a scoped inference role in the model account."
+      }
+    ],
+    "answer": [
+      "B",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án B, E. Retrieve trả đoạn phù hợp để ứng dụng tự tạo câu trả lời. STS cấp phiên tạm thời và tập trung quyền InvokeModel.\nA — Prompt không triển khai công cụ hoặc môi trường thực thi được cô lập.\nC — URL trong prompt không tự đọc tài liệu mới và không trả đoạn liên quan.\nD — Đường ra công cộng và credential dùng chung không đáp ứng biên truy cập đã nêu.\nAWS SAP-C03 · 1.2.4 / 1.2.1",
+    "skill": "1.2.4",
+    "topic": "RAG nhập và truy xuất",
+    "difficulty": "X",
+    "decisions": "n1.2.1+n1.2.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html",
+      "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q015",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A consumer bank is consolidating transactional workloads, shared file services and analytics into a managed data platform. The team needs to deliver buffered streaming records to S3 with automatic format conversion and no custom consumers and share a writable POSIX file tree across Linux instances in several AZs. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Deliver each event to a standard SQS queue and delete it after the first read. Deploy FSx for Windows File Server joined to the directory."
+      },
+      {
+        "key": "B",
+        "text": "Configure Amazon Data Firehose with a Glue schema for Parquet conversion. Deploy FSx for Windows File Server joined to the directory."
+      },
+      {
+        "key": "C",
+        "text": "Configure Amazon Data Firehose with a Glue schema for Parquet conversion. Mount a Regional EFS file system through local mount targets."
+      },
+      {
+        "key": "D",
+        "text": "Deliver each event to a standard SQS queue and delete it after the first read. Mount a Regional EFS file system through local mount targets."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. EFS Regional cung cấp namespace chung qua nhiều AZ. Firehose gom lô và đổi định dạng trước khi ghi xuống S3.\nA — Xóa sau khi đọc không hỗ trợ replay hay chuyển định dạng tự động. FSx hỗ trợ SMB và danh tính Windows. Điểm phân biệt: EFS Regional cung cấp namespace chung qua nhiều AZ.\nB — FSx hỗ trợ SMB và danh tính Windows. Điểm phân biệt: EFS Regional cung cấp namespace chung qua nhiều AZ.\nD — Xóa sau khi đọc không hỗ trợ replay hay chuyển định dạng tự động.\nAWS SAP-C03 · 1.5.5 / 1.5.2",
+    "skill": "1.5.5",
+    "topic": "Storage theo I/O",
+    "difficulty": "M",
+    "decisions": "m1.5.5+n1.5.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q016",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A delivery company is preparing for a regulatory review of its data handling, including customer records and use of AI services. The delivery team must keep regulated encryption key material in a designated Region without creating replicas and identify trust boundaries and rank abuse cases before deployment before the next release. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Apply a Region-deny SCP with reviewed global service exceptions. Review only historical cost variance across business units."
+      },
+      {
+        "key": "B",
+        "text": "Apply a Region-deny SCP with reviewed global service exceptions. Conduct a threat-modeling review using data-flow diagrams and a mitigation register."
+      },
+      {
+        "key": "C",
+        "text": "Provision single-Region customer managed KMS keys in the approved Region. Conduct a threat-modeling review using data-flow diagrams and a mitigation register."
+      },
+      {
+        "key": "D",
+        "text": "Provision single-Region customer managed KMS keys in the approved Region. Review only historical cost variance across business units."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Mô hình hóa luồng dữ liệu phát hiện rủi ro thiết kế trước khi triển khai. Khóa một Region không có bản sao liên vùng nhưng không tự ngăn sao chép dữ liệu.\nA — Điều kiện RequestedRegion giới hạn nơi gọi API và ngoại lệ giữ dịch vụ toàn cục hoạt động. Điểm phân biệt: Khóa một Region không có bản sao liên vùng nhưng không tự ngăn sao chép dữ liệu. Biến động chi tiêu không mô hình hóa nguy cơ hay phân loại phát hiện bảo mật.\nB — Điều kiện RequestedRegion giới hạn nơi gọi API và ngoại lệ giữ dịch vụ toàn cục hoạt động. Điểm phân biệt: Khóa một Region không có bản sao liên vùng nhưng không tự ngăn sao chép dữ liệu.\nD — Biến động chi tiêu không mô hình hóa nguy cơ hay phân loại phát hiện bảo mật.\nAWS SAP-C03 · 2.4.6 / 2.4.2",
+    "skill": "2.4.6",
+    "topic": "Đánh giá rủi ro",
+    "difficulty": "H",
+    "decisions": "m2.4.6+n2.4.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q017",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A subscription business is testing recovery procedures for a regional outage affecting a portfolio of databases, virtual machines and containers. The company wants to maintain low-lag block-level recovery for supported EC2 servers without running full recovery instances continuously and ensure operators have an ordered recovery procedure with explicit decision owners and rollback checkpoints. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Create an Aurora global database with a provisioned secondary cluster. Maintain a versioned recovery runbook with dependency gates and accountable owners."
+      },
+      {
+        "key": "B",
+        "text": "Replicate disks continuously into an AWS Elastic Disaster Recovery staging area. Maintain a versioned recovery runbook with dependency gates and accountable owners."
+      },
+      {
+        "key": "C",
+        "text": "Create an Aurora global database with a provisioned secondary cluster. Assess the application against a resilience policy with AWS Resilience Hub."
+      },
+      {
+        "key": "D",
+        "text": "Replicate disks continuously into an AWS Elastic Disaster Recovery staging area. Assess the application against a resilience policy with AWS Resilience Hub."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần. Runbook làm rõ trình tự phục hồi và điều kiện quay lại từng bước.\nA — Secondary ở vùng khác nhận thay đổi và có thể thăng cấp khi xảy ra lỗi. Điểm phân biệt: Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần.\nC — Secondary ở vùng khác nhận thay đổi và có thể thăng cấp khi xảy ra lỗi. Điểm phân biệt: Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần. Assessment đối chiếu kiến trúc với mục tiêu phục hồi. Điểm phân biệt: Runbook làm rõ trình tự phục hồi và điều kiện quay lại từng bước.\nD — Assessment đối chiếu kiến trúc với mục tiêu phục hồi. Điểm phân biệt: Runbook làm rõ trình tự phục hồi và điều kiện quay lại từng bước.\nAWS SAP-C03 · 4.2.2 / 4.2.3",
+    "skill": "4.2.2",
+    "topic": "Sao chép liên tục",
+    "difficulty": "M",
+    "decisions": "m4.2.2+m4.2.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q018",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A healthcare provider is moving a portfolio of virtual machines, databases and legacy services into AWS in stages while keeping operations online. An internal review requires the company to replace individual monolith routes incrementally while the remaining features stay on the legacy backend and move a supported relational database while continuing to capture committed source changes until cutover. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Switch the entire monolith to a larger instance before releasing any code changes. Run AWS DMS full load and change data capture after preparing the target schema."
+      },
+      {
+        "key": "B",
+        "text": "Introduce a strangler fig routing layer in front of the new and legacy services. Run AWS DMS full load and change data capture after preparing the target schema."
+      },
+      {
+        "key": "C",
+        "text": "Introduce a strangler fig routing layer in front of the new and legacy services. Take a single offline export at the start of the migration and reopen source writes."
+      },
+      {
+        "key": "D",
+        "text": "Switch the entire monolith to a larger instance before releasing any code changes. Take a single offline export at the start of the migration and reopen source writes."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Full load chuyển dữ liệu nền còn CDC theo kịp giao dịch phát sinh. Router chuyển từng chức năng và giữ đường lui cho phần chưa tách.\nA — Scale up giữ nguyên cách ghép nối và không tách luồng.\nC — Thay đổi phát sinh sau bản export bị bỏ sót.\nD — Scale up giữ nguyên cách ghép nối và không tách luồng. Thay đổi phát sinh sau bản export bị bỏ sót.\nAWS SAP-C03 · 4.1.3 / 4.1.5",
+    "skill": "4.1.3",
+    "topic": "Di chuyển DB/file",
+    "difficulty": "H",
+    "decisions": "m4.1.3+m4.1.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q019",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A telecommunications provider is consolidating transactional workloads, shared file services and analytics into a managed data platform. The delivery team must support atomic updates and snapshot queries on lake tables stored in S3 and share a writable POSIX file tree across Linux instances in several AZs before the next release. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Create a Glue crawler and grant analysts unrestricted S3 object access. Mount a Regional EFS file system through local mount targets."
+      },
+      {
+        "key": "B",
+        "text": "Use Apache Iceberg tables in the Glue Data Catalog. Mount a Regional EFS file system through local mount targets."
+      },
+      {
+        "key": "C",
+        "text": "Use Apache Iceberg tables in the Glue Data Catalog. Deploy FSx for Windows File Server joined to the directory."
+      },
+      {
+        "key": "D",
+        "text": "Create a Glue crawler and grant analysts unrestricted S3 object access. Deploy FSx for Windows File Server joined to the directory."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Metadata snapshot của Iceberg hỗ trợ commit nguyên tử và truy vấn phiên bản. EFS Regional cung cấp namespace chung qua nhiều AZ.\nA — Crawler chỉ thu metadata và quyền trực tiếp bỏ qua giới hạn theo cột.\nC — FSx hỗ trợ SMB và danh tính Windows. Điểm phân biệt: EFS Regional cung cấp namespace chung qua nhiều AZ.\nD — Crawler chỉ thu metadata và quyền trực tiếp bỏ qua giới hạn theo cột. FSx hỗ trợ SMB và danh tính Windows. Điểm phân biệt: EFS Regional cung cấp namespace chung qua nhiều AZ.\nAWS SAP-C03 · 1.5.1 / 1.5.5",
+    "skill": "1.5.1",
+    "topic": "Lakehouse Iceberg",
+    "difficulty": "M",
+    "decisions": "m1.5.1+m1.5.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q020",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A booking platform is redesigning a shared network for independently operated application teams that require controlled connectivity. The architecture must allow outbound IPv6 sessions while blocking unsolicited inbound IPv6 connections and expose one TCP service to overlapping consumer VPCs without routing the networks together. Which solution addresses both objectives?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Route IPv6 internet traffic through an egress-only internet gateway. Attach the VPCs and VPN to an AWS Transit Gateway."
+      },
+      {
+        "key": "B",
+        "text": "Enable DNS64 and route the synthesized prefix to a public NAT gateway for NAT64. Publish a PrivateLink endpoint service behind a Network Load Balancer."
+      },
+      {
+        "key": "C",
+        "text": "Route IPv6 internet traffic through an egress-only internet gateway. Publish a PrivateLink endpoint service behind a Network Load Balancer."
+      },
+      {
+        "key": "D",
+        "text": "Enable DNS64 and route the synthesized prefix to a public NAT gateway for NAT64. Attach the VPCs and VPN to an AWS Transit Gateway."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Gateway chỉ cho phép kết nối khởi tạo từ bên trong và lưu lượng trả về. PrivateLink chỉ công bố dịch vụ qua endpoint nên không cần nối hai CIDR.\nA — Hub định tuyến trung chuyển giữa các attachment. Điểm phân biệt: PrivateLink chỉ công bố dịch vụ qua endpoint nên không cần nối hai CIDR.\nB — DNS64 tạo địa chỉ đích tổng hợp còn NAT64 chuyển đổi giao thức. Điểm phân biệt: Gateway chỉ cho phép kết nối khởi tạo từ bên trong và lưu lượng trả về.\nD — DNS64 tạo địa chỉ đích tổng hợp còn NAT64 chuyển đổi giao thức. Điểm phân biệt: Gateway chỉ cho phép kết nối khởi tạo từ bên trong và lưu lượng trả về. Hub định tuyến trung chuyển giữa các attachment. Điểm phân biệt: PrivateLink chỉ công bố dịch vụ qua endpoint nên không cần nối hai CIDR.\nAWS SAP-C03 · 1.4.4 / 1.4.1",
+    "skill": "1.4.4",
+    "topic": "IPv6 dual-stack",
+    "difficulty": "M",
+    "decisions": "m1.4.4+n1.4.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q021",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A media company runs a production platform with variable demand and needs consistent operational responses across application teams. The delivery team must recover a supported singleton EC2 instance after underlying hardware failure while retaining its instance identity and bound the number of concurrent remediations and halt new work after repeated failures before the next release. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run remediation immediately on every target with no gating conditions."
+      },
+      {
+        "key": "B",
+        "text": "Scale solely when average host memory crosses a fixed upper bound."
+      },
+      {
+        "key": "C",
+        "text": "Use Systems Manager Automation rate controls for concurrency and error thresholds."
+      },
+      {
+        "key": "D",
+        "text": "Configure a CloudWatch recovery action for failed EC2 system status checks on a supported instance."
+      },
+      {
+        "key": "E",
+        "text": "Use application health checks from the load balancer for EC2 Auto Scaling replacement."
+      }
+    ],
+    "answer": [
+      "C",
+      "D"
+    ],
+    "multi": true,
+    "explanation": "Đáp án C, D. Giới hạn song song giảm phạm vi ảnh hưởng và ngưỡng lỗi chặn tác vụ tiếp theo. Recover giữ định danh máy khi chuyển sang phần cứng khỏe.\nA — Chạy đồng loạt bỏ qua phê duyệt và giới hạn phạm vi ảnh hưởng.\nB — Ngưỡng bộ nhớ không dự báo lịch tải và không phản ánh backlog mỗi worker.\nE — Health check của ứng dụng phát hiện lỗi mà trạng thái máy ảo bỏ sót. Điểm phân biệt: Recover giữ định danh máy khi chuyển sang phần cứng khỏe.\nAWS SAP-C03 · 5.4.2 / 5.4.4",
+    "skill": "5.4.2",
+    "topic": "Remediation giới hạn",
+    "difficulty": "X",
+    "decisions": "m5.4.2+n5.4.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q022",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "An online learning provider is standardizing controls across its production and development accounts as new subsidiaries join its AWS organization. The company wants to install approved operating system fixes on a managed fleet during approved windows and limit the maximum permissions of member-account IAM roles even when local administrators grant broader access. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Attach a restrictive service control policy at the parent OU."
+      },
+      {
+        "key": "B",
+        "text": "Peer VPCs and add routes without creating any resource shares."
+      },
+      {
+        "key": "C",
+        "text": "Enforce resource control policies at the resource owners’ OU with service exceptions."
+      },
+      {
+        "key": "D",
+        "text": "Run Systems Manager Patch Manager with patch baselines and maintenance windows."
+      },
+      {
+        "key": "E",
+        "text": "Subscribe administrators to patch release newsletters."
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, D. Baseline chọn bản vá và cửa sổ bảo trì giới hạn giờ cài. SCP giới hạn quyền hiệu lực của principal thành viên và không tự cấp quyền.\nB — Có kết nối mạng không đồng nghĩa được phép dùng chung subnet hoặc rule.\nC — RCP kiểm soát phía resource thay vì chỉ giới hạn principal nội bộ. Điểm phân biệt: SCP giới hạn quyền hiệu lực của principal thành viên và không tự cấp quyền.\nE — Thông báo bản vá không kiểm tra trạng thái thực hoặc cài bản vá.\nAWS SAP-C03 · 2.3.6 / 2.3.4",
+    "skill": "2.3.6",
+    "topic": "Quét và vá",
+    "difficulty": "X",
+    "decisions": "m2.3.4+m2.3.6",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q023",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A wholesale distributor is testing recovery procedures for a regional outage affecting a portfolio of databases, virtual machines and containers. Two teams share the platform. Together they need to keep a second Region ready for relational database promotion using Aurora storage-level replication and avoid relying on a source Region container registry during EKS recovery. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Replicate disks continuously into an AWS Elastic Disaster Recovery staging area. Enable ECR cross-Region replication and prepopulate required existing images in the destination."
+      },
+      {
+        "key": "B",
+        "text": "Replicate disks continuously into an AWS Elastic Disaster Recovery staging area. Provision a second EKS cluster and synchronize versioned manifests and required regional dependencies."
+      },
+      {
+        "key": "C",
+        "text": "Create an Aurora global database with a provisioned secondary cluster. Enable ECR cross-Region replication and prepopulate required existing images in the destination."
+      },
+      {
+        "key": "D",
+        "text": "Create an Aurora global database with a provisioned secondary cluster. Provision a second EKS cluster and synchronize versioned manifests and required regional dependencies."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Registry đích giữ image cần thiết kể cả image có trước khi bật replication. Secondary ở vùng khác nhận thay đổi và có thể thăng cấp khi xảy ra lỗi.\nA — Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần. Điểm phân biệt: Secondary ở vùng khác nhận thay đổi và có thể thăng cấp khi xảy ra lỗi.\nB — Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần. Điểm phân biệt: Secondary ở vùng khác nhận thay đổi và có thể thăng cấp khi xảy ra lỗi. Cluster độc lập giữ khả năng triển khai khi control plane nguồn mất. Điểm phân biệt: Registry đích giữ image cần thiết kể cả image có trước khi bật replication.\nD — Cluster độc lập giữ khả năng triển khai khi control plane nguồn mất. Điểm phân biệt: Registry đích giữ image cần thiết kể cả image có trước khi bật replication.\nAWS SAP-C03 · 4.2.6 / 4.2.2",
+    "skill": "4.2.6",
+    "topic": "Đa cluster",
+    "difficulty": "H",
+    "decisions": "n4.2.2+n4.2.6",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q024",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A research consortium is preparing a customer-facing AI assistant that can draft responses, look up account balances and initiate financial workflows. The delivery team must block generated recommendations on prohibited financial topics even when no personal data is present and pause high-value transfers until a named reviewer approves the exact request before the next release. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Restrict the agent execution role to read-only ledger operations."
+      },
+      {
+        "key": "B",
+        "text": "Configure denied topics on the Bedrock guardrail applied to responses."
+      },
+      {
+        "key": "C",
+        "text": "Use a Step Functions Standard callback with a verified reviewer and a fail-closed timeout."
+      },
+      {
+        "key": "D",
+        "text": "Send a notification to the reviewer after each transaction completes."
+      },
+      {
+        "key": "E",
+        "text": "Apply only a profanity filter to incoming user messages."
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "multi": true,
+    "explanation": "Đáp án B, C. Denied topics giới hạn chủ đề độc lập với dữ liệu nhận dạng. Workflow chỉ tiếp tục sau xác nhận hợp lệ gắn với giao dịch.\nA — Quyền ở lớp thực thi ngăn agent gọi API ghi kể cả khi model yêu cầu. Đây là yêu cầu khác về Quyền agent.\nD — Thông báo hậu kiểm không chặn giao dịch trước khi người dùng đồng ý.\nE — Lọc từ thô tục đầu vào không xử lý PII hoặc chủ đề bị cấm ở đầu ra.\nAWS SAP-C03 · 2.5.1 / 2.5.3",
+    "skill": "2.5.1",
+    "topic": "Lọc nội dung",
+    "difficulty": "X",
+    "decisions": "m2.5.3+n2.5.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html",
+      "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q025",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "An insurance company runs interactive applications, machine learning workloads and flexible batch queues with markedly different usage profiles. The architecture must avoid continuously running server instances for short independent event handlers with long idle intervals, discount a stable hourly compute baseline spanning EC2 instance families and Fargate under one commitment, and scale the number of web instances to a measured requests-per-target baseline instead of provisioning for peak traffic all day. Which combination of actions meets these requirements? (Select THREE.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use diversified EC2 Spot fleets with frequent checkpoints."
+      },
+      {
+        "key": "B",
+        "text": "Purchase a Compute Savings Plan sized to sustained usage."
+      },
+      {
+        "key": "C",
+        "text": "Invoke standard Lambda functions directly from supported event sources on demand."
+      },
+      {
+        "key": "D",
+        "text": "Enable Compute Optimizer and publish guest memory metrics with the CloudWatch agent."
+      },
+      {
+        "key": "E",
+        "text": "Configure EC2 Auto Scaling target tracking on ALBRequestCountPerTarget."
+      },
+      {
+        "key": "F",
+        "text": "Provision matching On-Demand Capacity Reservations in the required AZ ahead of the event."
+      }
+    ],
+    "answer": [
+      "B",
+      "C",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án B, C, E. Cam kết mức chi theo giờ áp dụng cho nhiều họ máy và Fargate. Tác vụ ngắn rời rạc không cần giữ máy chủ chạy khi rỗi. Số request trên mỗi đích giúp thay đổi công suất theo tải thực.\nA — Spot giảm chi phí đổi lại khả năng bị thu hồi nên cần checkpoint. Điểm phân biệt: Tác vụ ngắn rời rạc không cần giữ máy chủ chạy khi rỗi.\nD — Số liệu bộ nhớ bổ sung cho CPU giúp nhận ra cấu hình dư thừa. Điểm phân biệt: Số request trên mỗi đích giúp thay đổi công suất theo tải thực.\nF — Đặt chỗ bảo đảm công suất trong AZ còn cam kết giá chỉ giảm phí. Điểm phân biệt: Cam kết mức chi theo giờ áp dụng cho nhiều họ máy và Fargate.\nAWS SAP-C03 · 3.1.1 / 3.1.2 / 3.1.3",
+    "skill": "3.1.1",
+    "topic": "Mua và cam kết",
+    "difficulty": "X",
+    "decisions": "m3.1.1+n3.1.2+n3.1.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q026",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A logistics provider processes customer orders across several AWS accounts and runs a mix of containerized services, event consumers and web clients. The architecture must prevent duplicate database effects when a worker crashes after commit but before queue deletion, coordinate long-running code steps that must resume after interruptions without redoing checkpointed work, and track average CPU utilization by changing the number of running ECS tasks. Which combination of actions meets these requirements? (Select THREE.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Conditionally record the event ID in the same transaction as the business update."
+      },
+      {
+        "key": "B",
+        "text": "Use an SQS FIFO queue grouped by order ID."
+      },
+      {
+        "key": "C",
+        "text": "Configure provisioned concurrency on the production function alias."
+      },
+      {
+        "key": "D",
+        "text": "Suspend a Step Functions Standard task with a callback token."
+      },
+      {
+        "key": "E",
+        "text": "Apply target tracking to the ECS service desired count."
+      },
+      {
+        "key": "F",
+        "text": "Implement checkpointed steps with Lambda durable functions."
+      }
+    ],
+    "answer": [
+      "A",
+      "E",
+      "F"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, E, F. Checkpoint cho phép phát lại luồng và dùng lại kết quả bước đã lưu. Điều khiển số task theo CPU thay vì chỉ tăng máy chủ. Idempotency bảo vệ side effect cả khi SQS giao lại sau commit.\nB — FIFO chỉ tuần tự hóa trong cùng nhóm đơn hàng. Điểm phân biệt: Idempotency bảo vệ side effect cả khi SQS giao lại sau commit.\nC — Provisioned concurrency chuẩn bị môi trường trước khi có yêu cầu. Điểm phân biệt: Điều khiển số task theo CPU thay vì chỉ tăng máy chủ.\nD — Token liên kết quyết định với lần chạy đang chờ. Điểm phân biệt: Checkpoint cho phép phát lại luồng và dùng lại kết quả bước đã lưu.\nAWS SAP-C03 · 1.1.4 / 1.1.9 / 1.1.1",
+    "skill": "1.1.4",
+    "topic": "Workflow bền vững",
+    "difficulty": "X",
+    "decisions": "m1.1.9+n1.1.1+n1.1.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html",
+      "https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html",
+      "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q027",
+    "domain": "Operational Excellence and Automation",
+    "stem": "An investment firm uses a central delivery account for several applications, including an AI assistant and containerized APIs. The delivery team must coordinate source changes, managed builds and gated releases in a single AWS workflow and prevent vulnerable container artifacts from being promoted when scan findings exceed policy before the next release. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Apply a human-readable release tag to every package without checking its contents."
+      },
+      {
+        "key": "B",
+        "text": "Overwrite the running version in place and delete the previous deployment immediately."
+      },
+      {
+        "key": "C",
+        "text": "Gate promotion on enhanced ECR scan results from Inspector for the image digest."
+      },
+      {
+        "key": "D",
+        "text": "Add a CodePipeline manual approval action before the production stage."
+      },
+      {
+        "key": "E",
+        "text": "Connect source and CodeBuild actions to ordered CodePipeline stages with approval gates."
+      }
+    ],
+    "answer": [
+      "C",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án C, E. Kiểm tra theo digest buộc artifact được phát hành trùng với bản đã quét. CodePipeline điều phối thứ tự và giữ bước phát hành đến khi được duyệt.\nA — Nhãn không kiểm tra CVE hoặc xác thực chữ ký.\nB — Mất phiên bản cũ khiến rollback tự động không khả thi.\nD — Bước duyệt chặn triển khai cho tới khi có quyết định. Điểm phân biệt: CodePipeline điều phối thứ tự và giữ bước phát hành đến khi được duyệt.\nAWS SAP-C03 · 5.2.2 / 5.2.1",
+    "skill": "5.2.2",
+    "topic": "Scan và ký",
+    "difficulty": "H",
+    "decisions": "m5.2.1+m5.2.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q028",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A manufacturing group is updating its continuity plan after a recovery exercise exposed gaps in protection and fault isolation. Two teams share the platform. Together they need to allow a downstream API to recover without being flooded by synchronized retry attempts and hold recovery copies under a separate AWS account so compromised workload administrators cannot erase the only copy. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run continuous synthetic transactions before and during failover and record the outage interval."
+      },
+      {
+        "key": "B",
+        "text": "Bound retries and apply exponential backoff with jitter to transient failures."
+      },
+      {
+        "key": "C",
+        "text": "Attach AWS Organizations backup policies to the production OUs."
+      },
+      {
+        "key": "D",
+        "text": "Increase the connection timeout and leave retry and replacement policies unchanged."
+      },
+      {
+        "key": "E",
+        "text": "Configure supported AWS Backup cross-account copies to a restricted central vault."
+      }
+    ],
+    "answer": [
+      "B",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án B, E. Jitter tách thời điểm thử lại giữa nhiều client. Vault ở tài khoản khác tách quyền quản trị khỏi workload.\nA — Giao dịch từ bên ngoài đo khoảng gián đoạn mà khách hàng thực sự thấy. Đây là yêu cầu khác về Đo failover.\nC — Tài khoản thuộc OU kế thừa chính sách sao lưu tập trung. Điểm phân biệt: Vault ở tài khoản khác tách quyền quản trị khỏi workload.\nD — Timeout dài hơn không thay thế node lỗi hoặc phân tán các lần retry.\nAWS SAP-C03 · 4.3.3 / 4.3.1",
+    "skill": "4.3.3",
+    "topic": "Tự chữa lỗi",
+    "difficulty": "X",
+    "decisions": "n4.3.1+n4.3.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q029",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A digital publisher is reviewing its network bill after consolidating regional data processing, inference and public content delivery. The delivery team must avoid sending large analytical datasets between Regions for small summary reports and avoid repeated origin downloads for public objects that change only when versioned before the next release. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run Athena queries in the data Region and transfer only aggregated results."
+      },
+      {
+        "key": "B",
+        "text": "Configure a CloudFront origin group with explicit failover status codes."
+      },
+      {
+        "key": "C",
+        "text": "Centralize all processing behind a single NAT gateway in the primary Region."
+      },
+      {
+        "key": "D",
+        "text": "Configure CloudFront caching with versioned object paths and long TTLs."
+      },
+      {
+        "key": "E",
+        "text": "Install another NAT gateway in each subnet and route all S3 requests through it."
+      }
+    ],
+    "answer": [
+      "A",
+      "D"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, D. Đưa compute tới dữ liệu giảm lượng byte liên vùng. URL có phiên bản cho phép cache lâu mà không trả nhầm nội dung mới.\nB — Origin group chuyển yêu cầu đọc đủ điều kiện khi origin chính trả lỗi đã chọn. Điểm phân biệt: URL có phiên bản cho phép cache lâu mà không trả nhầm nội dung mới.\nC — Tập trung đường đi có thể tăng lưu lượng liên AZ và liên vùng.\nE — Đường qua NAT vẫn chịu phí xử lý theo dung lượng.\nAWS SAP-C03 · 3.2.2 / 3.2.1",
+    "skill": "3.2.2",
+    "topic": "Đường truyền theo AZ",
+    "difficulty": "X",
+    "decisions": "m3.2.1+n3.2.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q030",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A ticketing platform operates an internal support assistant alongside a custom fraud model and is preparing an AI platform for a second business unit. To pass the readiness review, the team must queue large asynchronous inference payloads in S3 and return results there without holding client connections and let a model choose and call approved order lookup functions with structured inputs. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Configure SageMaker Asynchronous Inference with S3 input and output locations. Expose a typed action group to a Bedrock agent."
+      },
+      {
+        "key": "B",
+        "text": "Configure SageMaker Asynchronous Inference with S3 input and output locations. Deploy agents on Bedrock AgentCore Runtime with separate session IDs."
+      },
+      {
+        "key": "C",
+        "text": "Schedule SageMaker Batch Transform once per day. Expose a typed action group to a Bedrock agent."
+      },
+      {
+        "key": "D",
+        "text": "Schedule SageMaker Batch Transform once per day. Deploy agents on Bedrock AgentCore Runtime with separate session IDs."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Action group mô tả tham số và thao tác mà agent được gọi. Endpoint bất đồng bộ xếp hàng và ghi kết quả về S3.\nB — AgentCore Runtime tách phiên thực thi của agent. Điểm phân biệt: Action group mô tả tham số và thao tác mà agent được gọi.\nC — Xử lý theo đợt định kỳ không cung cấp endpoint phục vụ từng yêu cầu đến.\nD — Xử lý theo đợt định kỳ không cung cấp endpoint phục vụ từng yêu cầu đến. AgentCore Runtime tách phiên thực thi của agent. Điểm phân biệt: Action group mô tả tham số và thao tác mà agent được gọi.\nAWS SAP-C03 · 1.2.2 / 1.2.3",
+    "skill": "1.2.2",
+    "topic": "Agent và công cụ",
+    "difficulty": "H",
+    "decisions": "m1.2.2+n1.2.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q031",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "An online retailer is reviewing its network bill after consolidating regional data processing, inference and public content delivery. Two teams share the platform. Together they need to eliminate cross-AZ transit for private workloads that currently share a NAT gateway in another AZ and limit new S3 replication charges to objects explicitly classified for disaster recovery. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run Athena queries in the data Region and transfer only aggregated results. Use S3 Same-Region Replication to a separately owned destination bucket."
+      },
+      {
+        "key": "B",
+        "text": "Route each subnet to a NAT gateway in its own Availability Zone. Use S3 Same-Region Replication to a separately owned destination bucket."
+      },
+      {
+        "key": "C",
+        "text": "Route each subnet to a NAT gateway in its own Availability Zone. Filter S3 Cross-Region Replication rules by the designated object tag."
+      },
+      {
+        "key": "D",
+        "text": "Run Athena queries in the data Region and transfer only aggregated results. Filter S3 Cross-Region Replication rules by the designated object tag."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Bộ lọc giới hạn tập đối tượng mới phải truyền và lưu bản sao. Đường đi nội bộ AZ bỏ chặng liên AZ nhưng cần cân nhắc phí gateway theo giờ.\nA — Đưa compute tới dữ liệu giảm lượng byte liên vùng. Điểm phân biệt: Đường đi nội bộ AZ bỏ chặng liên AZ nhưng cần cân nhắc phí gateway theo giờ. Bản sao khác tài khoản cùng vùng tránh truyền liên vùng. Điểm phân biệt: Bộ lọc giới hạn tập đối tượng mới phải truyền và lưu bản sao.\nB — Bản sao khác tài khoản cùng vùng tránh truyền liên vùng. Điểm phân biệt: Bộ lọc giới hạn tập đối tượng mới phải truyền và lưu bản sao.\nD — Đưa compute tới dữ liệu giảm lượng byte liên vùng. Điểm phân biệt: Đường đi nội bộ AZ bỏ chặng liên AZ nhưng cần cân nhắc phí gateway theo giờ.\nAWS SAP-C03 · 3.2.3 / 3.2.2",
+    "skill": "3.2.3",
+    "topic": "Replication liên vùng",
+    "difficulty": "H",
+    "decisions": "m3.2.2+m3.2.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q032",
+    "domain": "Operational Excellence and Automation",
+    "stem": "An energy company runs a production platform with variable demand and needs consistent operational responses across application teams. The platform must notify affected resource owners automatically about upcoming AWS maintenance events and recover a supported singleton EC2 instance after underlying hardware failure while retaining its instance identity. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Route relevant AWS Health events from EventBridge to an SNS operations topic."
+      },
+      {
+        "key": "B",
+        "text": "Track SQS backlog per running worker with an Auto Scaling target derived from service time."
+      },
+      {
+        "key": "C",
+        "text": "Subscribe only to daily application access log summaries."
+      },
+      {
+        "key": "D",
+        "text": "Use application health checks from the load balancer for EC2 Auto Scaling replacement."
+      },
+      {
+        "key": "E",
+        "text": "Configure a CloudWatch recovery action for failed EC2 system status checks on a supported instance."
+      }
+    ],
+    "answer": [
+      "A",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, E. Recover giữ định danh máy khi chuyển sang phần cứng khỏe. Sự kiện Health chuyển thông tin bảo trì đến đúng nhóm quản lý.\nB — Số message mỗi worker thể hiện nhu cầu theo công suất thực. Đây là yêu cầu khác về Scaling policy.\nC — Log truy cập không bao quát quota hoặc sự kiện bảo trì AWS.\nD — Health check của ứng dụng phát hiện lỗi mà trạng thái máy ảo bỏ sót. Điểm phân biệt: Recover giữ định danh máy khi chuyển sang phần cứng khỏe.\nAWS SAP-C03 · 5.4.4 / 5.4.1",
+    "skill": "5.4.4",
+    "topic": "Thay thế tự động",
+    "difficulty": "H",
+    "decisions": "n5.4.1+n5.4.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q033",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A hotel operator runs interactive applications, machine learning workloads and flexible batch queues with markedly different usage profiles. The team needs to secure EC2 launch capacity for a specific instance type in a single AZ on a particular date without assuming a discount guarantees supply and reduce the price of restartable EC2 batch jobs that can tolerate interruptions. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Provision matching On-Demand Capacity Reservations in the required AZ ahead of the event. Use diversified EC2 Spot fleets with frequent checkpoints."
+      },
+      {
+        "key": "B",
+        "text": "Buy regional EC2 Standard Reserved Instances for a single instance family. Run a fixed fleet of dedicated On-Demand instances throughout the year."
+      },
+      {
+        "key": "C",
+        "text": "Provision matching On-Demand Capacity Reservations in the required AZ ahead of the event. Run a fixed fleet of dedicated On-Demand instances throughout the year."
+      },
+      {
+        "key": "D",
+        "text": "Buy regional EC2 Standard Reserved Instances for a single instance family. Use diversified EC2 Spot fleets with frequent checkpoints."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Spot giảm chi phí đổi lại khả năng bị thu hồi nên cần checkpoint. Đặt chỗ bảo đảm công suất trong AZ còn cam kết giá chỉ giảm phí.\nB — Ưu đãi này không bao phủ Fargate hay bảo đảm chỗ tại AZ chỉ định. Công suất cố định tính phí cả khi rỗi và bỏ qua khả năng chịu gián đoạn.\nC — Công suất cố định tính phí cả khi rỗi và bỏ qua khả năng chịu gián đoạn.\nD — Ưu đãi này không bao phủ Fargate hay bảo đảm chỗ tại AZ chỉ định.\nAWS SAP-C03 · 3.1.2 / 3.1.1",
+    "skill": "3.1.2",
+    "topic": "Chọn cấu hình",
+    "difficulty": "M",
+    "decisions": "m3.1.2+n3.1.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q034",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A regional airline processes customer orders across several AWS accounts and runs a mix of containerized services, event consumers and web clients. The team needs to sequence writes for each order while unrelated orders progress concurrently and query archived JSON events with SQL without provisioning a cluster. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Set the SQS message deduplication ID to the order ID for all changes. Run Athena against cataloged S3 objects."
+      },
+      {
+        "key": "B",
+        "text": "Set the SQS message deduplication ID to the order ID for all changes. Schedule a Glue crawler to populate the Data Catalog."
+      },
+      {
+        "key": "C",
+        "text": "Use an SQS FIFO queue grouped by order ID. Schedule a Glue crawler to populate the Data Catalog."
+      },
+      {
+        "key": "D",
+        "text": "Use an SQS FIFO queue grouped by order ID. Run Athena against cataloged S3 objects."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Athena đọc dữ liệu tại S3 theo schema mà không cần giữ cụm chạy. FIFO chỉ tuần tự hóa trong cùng nhóm đơn hàng.\nA — Cùng deduplication ID có thể loại nhầm hai cập nhật hợp lệ trong cùng cửa sổ.\nB — Cùng deduplication ID có thể loại nhầm hai cập nhật hợp lệ trong cùng cửa sổ. Crawler khám phá schema và cập nhật metadata. Điểm phân biệt: Athena đọc dữ liệu tại S3 theo schema mà không cần giữ cụm chạy.\nC — Crawler khám phá schema và cập nhật metadata. Điểm phân biệt: Athena đọc dữ liệu tại S3 theo schema mà không cần giữ cụm chạy.\nAWS SAP-C03 · 1.1.3 / 1.1.1",
+    "skill": "1.1.3",
+    "topic": "Pipeline serverless",
+    "difficulty": "H",
+    "decisions": "m1.1.1+m1.1.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-understanding-logic.html",
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q035",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A university is consolidating transactional workloads, shared file services and analytics into a managed data platform. The team needs to let two organizations compute permitted aggregates without exchanging raw customer rows and provide managed SMB shares with Active Directory integration for Windows clients. Which solution addresses both objectives?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Share Lake Formation table permissions across accounts and create consumer resource links. Attach separate gp3 disks to each application server."
+      },
+      {
+        "key": "B",
+        "text": "Share Lake Formation table permissions across accounts and create consumer resource links. Deploy FSx for Windows File Server joined to the directory."
+      },
+      {
+        "key": "C",
+        "text": "Use AWS Clean Rooms with restrictive aggregation analysis rules. Attach separate gp3 disks to each application server."
+      },
+      {
+        "key": "D",
+        "text": "Use AWS Clean Rooms with restrictive aggregation analysis rules. Deploy FSx for Windows File Server joined to the directory."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Quy tắc cộng tác giới hạn truy vấn và kết quả trả về. FSx hỗ trợ SMB và danh tính Windows.\nA — Resource link tham chiếu bảng chia sẻ mà không sao chép dữ liệu. Điểm phân biệt: Quy tắc cộng tác giới hạn truy vấn và kết quả trả về. Ổ riêng không tạo hệ thống file chia sẻ giữa nhiều client.\nB — Resource link tham chiếu bảng chia sẻ mà không sao chép dữ liệu. Điểm phân biệt: Quy tắc cộng tác giới hạn truy vấn và kết quả trả về.\nC — Ổ riêng không tạo hệ thống file chia sẻ giữa nhiều client.\nAWS SAP-C03 · 1.5.7 / 1.5.5",
+    "skill": "1.5.7",
+    "topic": "Chia sẻ cross-account",
+    "difficulty": "H",
+    "decisions": "m1.5.7+n1.5.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q036",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A software vendor runs a production platform with variable demand and needs consistent operational responses across application teams. The company wants to invoke a repeatable recovery procedure when a matching service event arrives without polling and increase fleet capacity before a predictable daily rush even when current load is low. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Route the event through EventBridge to an authorized Systems Manager Automation runbook. Schedule EC2 Auto Scaling actions ahead of the expected surge."
+      },
+      {
+        "key": "B",
+        "text": "Route the event through EventBridge to an authorized Systems Manager Automation runbook. Scale solely when average host memory crosses a fixed upper bound."
+      },
+      {
+        "key": "C",
+        "text": "Register a Run Command task with a Systems Manager Maintenance Window and tagged targets. Scale solely when average host memory crosses a fixed upper bound."
+      },
+      {
+        "key": "D",
+        "text": "Register a Run Command task with a Systems Manager Maintenance Window and tagged targets. Schedule EC2 Auto Scaling actions ahead of the expected surge."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "unscored": true,
+    "explanation": "Đáp án A. Lịch chủ động tăng công suất trước khi metric thay đổi. EventBridge chọn sự kiện và kích hoạt tài liệu khắc phục đã định nghĩa.\nB — Ngưỡng bộ nhớ không dự báo lịch tải và không phản ánh backlog mỗi worker.\nC — Maintenance Window giới hạn thời gian thực hiện theo lịch. Điểm phân biệt: EventBridge chọn sự kiện và kích hoạt tài liệu khắc phục đã định nghĩa. Ngưỡng bộ nhớ không dự báo lịch tải và không phản ánh backlog mỗi worker.\nD — Maintenance Window giới hạn thời gian thực hiện theo lịch. Điểm phân biệt: EventBridge chọn sự kiện và kích hoạt tài liệu khắc phục đã định nghĩa.\nAWS SAP-C03 · 5.4.3 / 5.4.5",
+    "skill": "5.4.3",
+    "topic": "Scaling policy",
+    "difficulty": "H",
+    "decisions": "m5.4.3+m5.4.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q037",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A credit union is reviewing its network bill after consolidating regional data processing, inference and public content delivery. The platform must avoid sending large analytical datasets between Regions for small summary reports and avoid application-managed replication of large prompts to multiple Regions while permitting managed inference routing inside one geography. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Configure a CloudFront origin group with explicit failover status codes."
+      },
+      {
+        "key": "B",
+        "text": "Route each subnet to a NAT gateway in its own Availability Zone."
+      },
+      {
+        "key": "C",
+        "text": "Use an approved geographic Bedrock cross-Region inference profile from the source Region."
+      },
+      {
+        "key": "D",
+        "text": "Run Athena queries in the data Region and transfer only aggregated results."
+      },
+      {
+        "key": "E",
+        "text": "Invoke the supported regional model directly from workloads co-located with their input data."
+      }
+    ],
+    "answer": [
+      "C",
+      "D"
+    ],
+    "multi": true,
+    "explanation": "Đáp án C, D. Profile điều phối trong tập Region được duyệt mà ứng dụng không phải tự nhân bản payload. Đưa compute tới dữ liệu giảm lượng byte liên vùng.\nA — Origin group chuyển yêu cầu đọc đủ điều kiện khi origin chính trả lỗi đã chọn. Đây là yêu cầu khác về CDN origin.\nB — Đường đi nội bộ AZ bỏ chặng liên AZ nhưng cần cân nhắc phí gateway theo giờ. Điểm phân biệt: Đưa compute tới dữ liệu giảm lượng byte liên vùng.\nE — Đặt inference cạnh dữ liệu loại bỏ chặng truyền đầu vào liên vùng. Điểm phân biệt: Profile điều phối trong tập Region được duyệt mà ứng dụng không phải tự nhân bản payload.\nAWS SAP-C03 · 3.2.5 / 3.2.2",
+    "skill": "3.2.5",
+    "topic": "Định tuyến inference",
+    "difficulty": "X",
+    "decisions": "m3.2.5+n3.2.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q038",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A travel marketplace is redesigning a shared network for independently operated application teams that require controlled connectivity. An internal review requires the company to direct DNS clients toward a healthy Region with low network latency and block common malicious HTTP requests before they reach an ALB target group. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Assign Route 53 weighted records to the two regional endpoints. Attach a web ACL with managed AWS WAF rules to the ALB."
+      },
+      {
+        "key": "B",
+        "text": "Combine Route 53 latency records with health evaluation. Attach a web ACL with managed AWS WAF rules to the ALB."
+      },
+      {
+        "key": "C",
+        "text": "Assign Route 53 weighted records to the two regional endpoints. Route both flow directions through the same Network Firewall endpoint per AZ."
+      },
+      {
+        "key": "D",
+        "text": "Combine Route 53 latency records with health evaluation. Route both flow directions through the same Network Firewall endpoint per AZ."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. WAF kiểm tra yêu cầu HTTP ở tầng ứng dụng. DNS chọn độ trễ thấp trong tập đích còn khỏe.\nA — Trọng số điều khiển tỷ lệ câu trả lời DNS thay vì tối ưu độ trễ. Điểm phân biệt: DNS chọn độ trễ thấp trong tập đích còn khỏe.\nC — Trọng số điều khiển tỷ lệ câu trả lời DNS thay vì tối ưu độ trễ. Điểm phân biệt: DNS chọn độ trễ thấp trong tập đích còn khỏe. Kiểm tra có trạng thái cần nhìn thấy hai chiều của phiên. Điểm phân biệt: WAF kiểm tra yêu cầu HTTP ở tầng ứng dụng.\nD — Kiểm tra có trạng thái cần nhìn thấy hai chiều của phiên. Điểm phân biệt: WAF kiểm tra yêu cầu HTTP ở tầng ứng dụng.\nAWS SAP-C03 · 1.4.3 / 1.4.5",
+    "skill": "1.4.3",
+    "topic": "Lọc và kiểm tra",
+    "difficulty": "M",
+    "decisions": "m1.4.5+n1.4.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q039",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A managed services company uses a central delivery account for several applications, including an AI assistant and containerized APIs. To pass the readiness review, the team must reject a new AI prompt version if its grounded answer quality regresses before production and stop a pipeline until the change manager explicitly approves the production deployment. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Approve the model whenever its endpoint passes a simple HTTP status check. Add a CodePipeline manual approval action before the production stage."
+      },
+      {
+        "key": "B",
+        "text": "Approve the model whenever its endpoint passes a simple HTTP status check. Connect source and CodeBuild actions to ordered CodePipeline stages with approval gates."
+      },
+      {
+        "key": "C",
+        "text": "Run a versioned evaluation dataset through both prompt versions and enforce a release threshold. Add a CodePipeline manual approval action before the production stage."
+      },
+      {
+        "key": "D",
+        "text": "Run a versioned evaluation dataset through both prompt versions and enforce a release threshold. Connect source and CodeBuild actions to ordered CodePipeline stages with approval gates."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Bước duyệt chặn triển khai cho tới khi có quyết định. Bộ dữ liệu cố định giúp so chất lượng phản hồi giữa hai phiên bản.\nA — HTTP thành công không phản ánh chất lượng dự đoán hoặc suy giảm nội dung.\nB — HTTP thành công không phản ánh chất lượng dự đoán hoặc suy giảm nội dung. CodePipeline điều phối thứ tự và giữ bước phát hành đến khi được duyệt. Điểm phân biệt: Bước duyệt chặn triển khai cho tới khi có quyết định.\nD — CodePipeline điều phối thứ tự và giữ bước phát hành đến khi được duyệt. Điểm phân biệt: Bước duyệt chặn triển khai cho tới khi có quyết định.\nAWS SAP-C03 · 5.2.1 / 5.2.4",
+    "skill": "5.2.1",
+    "topic": "Điều phối pipeline",
+    "difficulty": "H",
+    "decisions": "m5.2.4+n5.2.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q040",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A transportation operator is consolidating transactional workloads, shared file services and analytics into a managed data platform. The team needs to keep relational writes available after a single AZ loss with automatic standby promotion and deliver buffered streaming records to S3 with automatic format conversion and no custom consumers. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use an RDS Multi-AZ DB instance deployment with synchronous standby. Deliver each event to a standard SQS queue and delete it after the first read."
+      },
+      {
+        "key": "B",
+        "text": "Increase the instance size of a single writer in one Availability Zone. Configure Amazon Data Firehose with a Glue schema for Parquet conversion."
+      },
+      {
+        "key": "C",
+        "text": "Increase the instance size of a single writer in one Availability Zone. Deliver each event to a standard SQS queue and delete it after the first read."
+      },
+      {
+        "key": "D",
+        "text": "Use an RDS Multi-AZ DB instance deployment with synchronous standby. Configure Amazon Data Firehose with a Glue schema for Parquet conversion."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Firehose gom lô và đổi định dạng trước khi ghi xuống S3. Standby đồng bộ được thăng cấp khi primary lỗi.\nA — Xóa sau khi đọc không hỗ trợ replay hay chuyển định dạng tự động.\nB — Scale up không phân phối kết nối đọc hoặc tạo standby.\nC — Scale up không phân phối kết nối đọc hoặc tạo standby. Xóa sau khi đọc không hỗ trợ replay hay chuyển định dạng tự động.\nAWS SAP-C03 · 1.5.2 / 1.5.4",
+    "skill": "1.5.2",
+    "topic": "Stream và batch",
+    "difficulty": "H",
+    "decisions": "n1.5.2+n1.5.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q041",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A vehicle leasing company runs a production platform with variable demand and needs consistent operational responses across application teams. The architecture must bound the number of concurrent remediations and halt new work after repeated failures and alert the platform team before supported regional resource quotas are exhausted. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use Systems Manager Automation rate controls for concurrency and error thresholds. Route relevant AWS Health events from EventBridge to an SNS operations topic."
+      },
+      {
+        "key": "B",
+        "text": "Run remediation immediately on every target with no gating conditions. Compare CloudWatch usage metrics with corresponding Service Quotas limits and alarm on utilization."
+      },
+      {
+        "key": "C",
+        "text": "Use Systems Manager Automation rate controls for concurrency and error thresholds. Compare CloudWatch usage metrics with corresponding Service Quotas limits and alarm on utilization."
+      },
+      {
+        "key": "D",
+        "text": "Run remediation immediately on every target with no gating conditions. Route relevant AWS Health events from EventBridge to an SNS operations topic."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "explanation": "Đáp án C. Tỷ lệ tiêu thụ hạn mức báo hiệu sớm rủi ro thiếu công suất. Giới hạn song song giảm phạm vi ảnh hưởng và ngưỡng lỗi chặn tác vụ tiếp theo.\nA — Sự kiện Health chuyển thông tin bảo trì đến đúng nhóm quản lý. Điểm phân biệt: Tỷ lệ tiêu thụ hạn mức báo hiệu sớm rủi ro thiếu công suất.\nB — Chạy đồng loạt bỏ qua phê duyệt và giới hạn phạm vi ảnh hưởng.\nD — Chạy đồng loạt bỏ qua phê duyệt và giới hạn phạm vi ảnh hưởng. Sự kiện Health chuyển thông tin bảo trì đến đúng nhóm quản lý. Điểm phân biệt: Tỷ lệ tiêu thụ hạn mức báo hiệu sớm rủi ro thiếu công suất.\nAWS SAP-C03 · 5.4.1 / 5.4.2",
+    "skill": "5.4.1",
+    "topic": "Sức khỏe và dung lượng",
+    "difficulty": "H",
+    "decisions": "m5.4.1+m5.4.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q042",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "An international trading company operates an internal support assistant alongside a custom fraud model and is preparing an AI platform for a second business unit. To pass the readiness review, the team must return only relevant document passages for a custom generation pipeline without invoking a generator during retrieval, invoke an AWS-managed foundation model from private subnets without internet egress, and serve a proprietary model continuously with low-latency synchronous predictions. Which combination of actions meets these requirements? (Select THREE.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use Bedrock Knowledge Bases with synchronized sources and RetrieveAndGenerate."
+      },
+      {
+        "key": "B",
+        "text": "Create a Bedrock Runtime interface endpoint with private DNS."
+      },
+      {
+        "key": "C",
+        "text": "Deploy a SageMaker AI real-time endpoint with provisioned instances."
+      },
+      {
+        "key": "D",
+        "text": "Use the Bedrock Knowledge Bases Retrieve API with metadata filters."
+      },
+      {
+        "key": "E",
+        "text": "Schedule SageMaker Batch Transform once per day."
+      },
+      {
+        "key": "F",
+        "text": "Allow the application roles to assume a scoped inference role in the model account."
+      }
+    ],
+    "answer": [
+      "B",
+      "C",
+      "D"
+    ],
+    "multi": true,
+    "unscored": true,
+    "explanation": "Đáp án B, C, D. Endpoint luôn có compute sẵn để trả kết quả đồng bộ. Endpoint tạo đường riêng tới API suy luận của Bedrock. Retrieve trả đoạn phù hợp để ứng dụng tự tạo câu trả lời.\nA — Truy xuất đoạn tài liệu khi hỏi cung cấp căn cứ và nguồn trích dẫn. Điểm phân biệt: Retrieve trả đoạn phù hợp để ứng dụng tự tạo câu trả lời.\nE — Xử lý theo đợt định kỳ không cung cấp endpoint phục vụ từng yêu cầu đến.\nF — STS cấp phiên tạm thời và tập trung quyền InvokeModel. Điểm phân biệt: Endpoint tạo đường riêng tới API suy luận của Bedrock.\nAWS SAP-C03 · 1.2.3 / 1.2.1 / 1.2.4",
+    "skill": "1.2.3",
+    "topic": "Endpoint inference",
+    "difficulty": "X",
+    "decisions": "m1.2.1+m1.2.3+n1.2.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html",
+      "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q043",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A payment processor is consolidating telemetry for customer-facing services, Kubernetes applications and inference workloads. An internal review requires the company to warn operators when Bedrock model invocation latency increases even though application servers are healthy and query telemetry across linked accounts without copying every log record to a central account. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Email daily screenshots of application dashboards to the central operations team."
+      },
+      {
+        "key": "B",
+        "text": "Set up CloudWatch cross-account observability using OAM links and a monitoring sink."
+      },
+      {
+        "key": "C",
+        "text": "Alarm on the Bedrock InvocationLatency metric for the selected model."
+      },
+      {
+        "key": "D",
+        "text": "Configure SageMaker Model Monitor with captured endpoint inputs and baseline constraints."
+      },
+      {
+        "key": "E",
+        "text": "Schedule a CloudWatch Synthetics canary that exercises checkout."
+      }
+    ],
+    "answer": [
+      "B",
+      "C"
+    ],
+    "multi": true,
+    "explanation": "Đáp án B, C. OAM cấp khả năng quan sát tại chỗ thay vì tạo kho bản sao. Metric dịch vụ tách thời gian gọi model khỏi sức khỏe máy chủ.\nA — Ảnh chụp không cung cấp bản ghi có thể tìm kiếm hoặc luồng lưu trữ.\nD — Dữ liệu đầu vào thực tế được so với phân phối chuẩn để phát hiện drift. Điểm phân biệt: Metric dịch vụ tách thời gian gọi model khỏi sức khỏe máy chủ.\nE — Canary chủ động tạo giao dịch khi chưa có người dùng. Đây là yêu cầu khác về Trải nghiệm.\nAWS SAP-C03 · 5.3.3 / 5.3.5",
+    "skill": "5.3.3",
+    "topic": "Log liên tài khoản",
+    "difficulty": "H",
+    "decisions": "n5.3.3+n5.3.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q044",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A procurement platform maintains a common infrastructure baseline across multiple accounts with independent development and operations teams. To pass the readiness review, the team must reject noncompliant infrastructure definitions during CI before any provisioning API runs and inspect the replacements proposed for existing stack resources before executing an update. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Evaluate synthesized templates with CloudFormation Guard rules in the build stage. Review a CloudFormation change set before execution."
+      },
+      {
+        "key": "B",
+        "text": "Check template syntax alone with ValidateTemplate during packaging. Review a CloudFormation change set before execution."
+      },
+      {
+        "key": "C",
+        "text": "Evaluate synthesized templates with CloudFormation Guard rules in the build stage. Synthesize AWS CDK constructs into CloudFormation templates."
+      },
+      {
+        "key": "D",
+        "text": "Check template syntax alone with ValidateTemplate during packaging. Synthesize AWS CDK constructs into CloudFormation templates."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Guard kiểm tra chính sách trên mẫu trước khi gửi yêu cầu triển khai. Change set thể hiện thay đổi dự kiến và khả năng thay thế.\nB — Cú pháp hợp lệ không đảm bảo tuân thủ hoặc trạng thái thực tế.\nC — CDK tái sử dụng logic lập trình và sinh template khai báo. Điểm phân biệt: Change set thể hiện thay đổi dự kiến và khả năng thay thế.\nD — Cú pháp hợp lệ không đảm bảo tuân thủ hoặc trạng thái thực tế. CDK tái sử dụng logic lập trình và sinh template khai báo. Điểm phân biệt: Change set thể hiện thay đổi dự kiến và khả năng thay thế.\nAWS SAP-C03 · 5.1.2 / 5.1.1",
+    "skill": "5.1.2",
+    "topic": "Policy as code",
+    "difficulty": "H",
+    "decisions": "m5.1.2+n5.1.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q045",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A financial technology company is revising cryptographic controls for a regulated service that exchanges data with external partners. The platform must produce post-quantum digital signatures that partners can verify with a public key and rotate AWS-generated symmetric encryption material without changing the application key ARN. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Hash each message with SHA-256 and publish the digest without a signature. Enable automatic rotation on a supported customer managed KMS key."
+      },
+      {
+        "key": "B",
+        "text": "Hash each message with SHA-256 and publish the digest without a signature. Update the key description and point a second alias at the same key."
+      },
+      {
+        "key": "C",
+        "text": "Sign release manifests with a supported KMS ML-DSA signing key. Update the key description and point a second alias at the same key."
+      },
+      {
+        "key": "D",
+        "text": "Sign release manifests with a supported KMS ML-DSA signing key. Enable automatic rotation on a supported customer managed KMS key."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. KMS giữ định danh và phiên bản vật liệu cũ để giải mã. ML-DSA xác minh nguồn gốc và tính toàn vẹn qua chữ ký.\nA — Hash thuần không xác minh người ký hoặc thiết lập bí mật chung.\nB — Hash thuần không xác minh người ký hoặc thiết lập bí mật chung. Alias không đổi vật liệu mật mã hoặc cấp quyền giải mã.\nC — Alias không đổi vật liệu mật mã hoặc cấp quyền giải mã.\nAWS SAP-C03 · 2.2.1 / 2.2.4",
+    "skill": "2.2.1",
+    "topic": "Mã hóa và rotation",
+    "difficulty": "H",
+    "decisions": "m2.2.1+m2.2.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "https://docs.aws.amazon.com/kms/latest/developerguide/dochistory.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q046",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A supermarket chain is updating its continuity plan after a recovery exercise exposed gaps in protection and fault isolation. The architecture must hold recovery copies under a separate AWS account so compromised workload administrators cannot erase the only copy and validate behavior under a bounded instance disruption that stops if error rates rise. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Attach AWS Organizations backup policies to the production OUs. Run a scoped FIS AZ availability scenario on an isolated representative environment."
+      },
+      {
+        "key": "B",
+        "text": "Configure supported AWS Backup cross-account copies to a restricted central vault. Target a limited instance set in AWS FIS and configure a CloudWatch alarm stop condition."
+      },
+      {
+        "key": "C",
+        "text": "Configure supported AWS Backup cross-account copies to a restricted central vault. Run a scoped FIS AZ availability scenario on an isolated representative environment."
+      },
+      {
+        "key": "D",
+        "text": "Attach AWS Organizations backup policies to the production OUs. Target a limited instance set in AWS FIS and configure a CloudWatch alarm stop condition."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Vault ở tài khoản khác tách quyền quản trị khỏi workload. FIS giới hạn đối tượng thử lỗi và dừng thí nghiệm theo alarm.\nA — Tài khoản thuộc OU kế thừa chính sách sao lưu tập trung. Điểm phân biệt: Vault ở tài khoản khác tách quyền quản trị khỏi workload. Giới hạn theo môi trường giúp quan sát ảnh hưởng của lỗi AZ. Điểm phân biệt: FIS giới hạn đối tượng thử lỗi và dừng thí nghiệm theo alarm.\nC — Giới hạn theo môi trường giúp quan sát ảnh hưởng của lỗi AZ. Điểm phân biệt: FIS giới hạn đối tượng thử lỗi và dừng thí nghiệm theo alarm.\nD — Tài khoản thuộc OU kế thừa chính sách sao lưu tập trung. Điểm phân biệt: Vault ở tài khoản khác tách quyền quản trị khỏi workload.\nAWS SAP-C03 · 4.3.1 / 4.3.5",
+    "skill": "4.3.1",
+    "topic": "Backup tập trung",
+    "difficulty": "H",
+    "decisions": "m4.3.5+n4.3.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q047",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A consumer bank is introducing financial accountability for several departments that use separate member accounts and shared infrastructure. Two teams share the platform. Together they need to produce a departmental showback view by grouping several linked accounts under each business unit and highlight resources missing mandatory cost attribution metadata across accounts. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Map linked account rules into business units using AWS Cost Categories. Enable Organizations tag policy compliance reporting and use Config required-tags checks for supported untagged resources."
+      },
+      {
+        "key": "B",
+        "text": "Define split charge rules with fixed allocations in AWS Cost Categories. Enable Organizations tag policy compliance reporting and use Config required-tags checks for supported untagged resources."
+      },
+      {
+        "key": "C",
+        "text": "Define split charge rules with fixed allocations in AWS Cost Categories. Activate the project key as a user-defined cost allocation tag."
+      },
+      {
+        "key": "D",
+        "text": "Map linked account rules into business units using AWS Cost Categories. Activate the project key as a user-defined cost allocation tag."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Kiểm tra bổ sung phát hiện tài nguyên chưa có tag thay vì chỉ kiểm tra giá trị tag hiện hữu. Category ánh xạ tài khoản vào đơn vị hạch toán.\nB — Split charge phân bổ phần dùng chung trên báo cáo danh mục. Điểm phân biệt: Category ánh xạ tài khoản vào đơn vị hạch toán.\nC — Split charge phân bổ phần dùng chung trên báo cáo danh mục. Điểm phân biệt: Category ánh xạ tài khoản vào đơn vị hạch toán. Tag đã gắn cần kích hoạt ở lớp billing để phân bổ chi phí. Điểm phân biệt: Kiểm tra bổ sung phát hiện tài nguyên chưa có tag thay vì chỉ kiểm tra giá trị tag hiện hữu.\nD — Tag đã gắn cần kích hoạt ở lớp billing để phân bổ chi phí. Điểm phân biệt: Kiểm tra bổ sung phát hiện tài nguyên chưa có tag thay vì chỉ kiểm tra giá trị tag hiện hữu.\nAWS SAP-C03 · 3.3.1 / 3.3.4",
+    "skill": "3.3.1",
+    "topic": "Tag phân bổ",
+    "difficulty": "M",
+    "decisions": "n3.3.1+n3.3.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q048",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A delivery company is consolidating transactional workloads, shared file services and analytics into a managed data platform. Two teams share the platform. Together they need to support complex relational joins and transactional constraints using a PostgreSQL-compatible engine, grant another account governed SQL access to selected lake tables without copying objects, and support atomic updates and snapshot queries on lake tables stored in S3. Which combination of actions meets these requirements? (Select THREE.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Copy complete unfiltered source files into a partner-owned bucket."
+      },
+      {
+        "key": "B",
+        "text": "Create a Glue crawler and grant analysts unrestricted S3 object access."
+      },
+      {
+        "key": "C",
+        "text": "Use Apache Iceberg tables in the Glue Data Catalog."
+      },
+      {
+        "key": "D",
+        "text": "Share Lake Formation table permissions across accounts and create consumer resource links."
+      },
+      {
+        "key": "E",
+        "text": "Use Aurora PostgreSQL with database-enforced relationships."
+      },
+      {
+        "key": "F",
+        "text": "Place all records in CSV files and run hourly Athena queries."
+      }
+    ],
+    "answer": [
+      "C",
+      "D",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án C, D, E. Hệ quan hệ duy trì ràng buộc và truy vấn nối nhiều bảng. Resource link tham chiếu bảng chia sẻ mà không sao chép dữ liệu. Metadata snapshot của Iceberg hỗ trợ commit nguyên tử và truy vấn phiên bản.\nA — Đối tác nhận dữ liệu thô và chủ nguồn mất quyền kiểm soát chi tiết.\nB — Crawler chỉ thu metadata và quyền trực tiếp bỏ qua giới hạn theo cột.\nF — Quét file định kỳ không đáp ứng truy vấn OLTP theo khóa hoặc ràng buộc quan hệ.\nAWS SAP-C03 · 1.5.3 / 1.5.7 / 1.5.1",
+    "skill": "1.5.3",
+    "topic": "Mô hình truy vấn",
+    "difficulty": "X",
+    "decisions": "m1.5.1+n1.5.3+n1.5.7",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q049",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A subscription business is testing recovery procedures for a regional outage affecting a portfolio of databases, virtual machines and containers. The delivery team must avoid relying on a source Region container registry during EKS recovery and minimize idle recovery compute costs when rebuilding the entire application from backups within hours is acceptable before the next release. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Maintain extra worker nodes only in the original Region. Use a tested backup-and-restore plan with infrastructure templates and no standby fleet."
+      },
+      {
+        "key": "B",
+        "text": "Enable ECR cross-Region replication and prepopulate required existing images in the destination. Use a tested backup-and-restore plan with infrastructure templates and no standby fleet."
+      },
+      {
+        "key": "C",
+        "text": "Enable ECR cross-Region replication and prepopulate required existing images in the destination. Maintain a second full production fleet at peak capacity around the clock."
+      },
+      {
+        "key": "D",
+        "text": "Maintain extra worker nodes only in the original Region. Maintain a second full production fleet at peak capacity around the clock."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Tái dựng từ backup giảm chi phí chạy nền và kéo dài thời gian phục hồi. Registry đích giữ image cần thiết kể cả image có trước khi bật replication.\nA — Node tại vùng nguồn không bảo vệ control plane hay image ở vùng dự phòng.\nC — Cụm đủ tải thường trực vi phạm mục tiêu giảm công suất chờ.\nD — Node tại vùng nguồn không bảo vệ control plane hay image ở vùng dự phòng. Cụm đủ tải thường trực vi phạm mục tiêu giảm công suất chờ.\nAWS SAP-C03 · 4.2.1 / 4.2.6",
+    "skill": "4.2.1",
+    "topic": "Chọn DR",
+    "difficulty": "H",
+    "decisions": "n4.2.1+n4.2.6",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/pdfs/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-workloads-on-aws.pdf"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q050",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A healthcare provider is testing recovery procedures for a regional outage affecting a portfolio of databases, virtual machines and containers. To pass the readiness review, the team must maintain low-lag block-level recovery for supported EC2 servers without running full recovery instances continuously and identify service dependencies that violate a declared recovery policy before an outage. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Create an Aurora global database with a provisioned secondary cluster. List monthly recovery expenses without documenting application dependencies."
+      },
+      {
+        "key": "B",
+        "text": "Create an Aurora global database with a provisioned secondary cluster. Assess the application against a resilience policy with AWS Resilience Hub."
+      },
+      {
+        "key": "C",
+        "text": "Replicate disks continuously into an AWS Elastic Disaster Recovery staging area. Assess the application against a resilience policy with AWS Resilience Hub."
+      },
+      {
+        "key": "D",
+        "text": "Replicate disks continuously into an AWS Elastic Disaster Recovery staging area. List monthly recovery expenses without documenting application dependencies."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "unscored": true,
+    "explanation": "Đáp án C. Assessment đối chiếu kiến trúc với mục tiêu phục hồi. Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần.\nA — Secondary ở vùng khác nhận thay đổi và có thể thăng cấp khi xảy ra lỗi. Điểm phân biệt: Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần. Chi phí không xác minh dependency hoặc chỉ rõ trình tự xử lý.\nB — Secondary ở vùng khác nhận thay đổi và có thể thăng cấp khi xảy ra lỗi. Điểm phân biệt: Vùng staging lưu thay đổi block và chỉ khởi chạy máy phục hồi khi cần.\nD — Chi phí không xác minh dependency hoặc chỉ rõ trình tự xử lý.\nAWS SAP-C03 · 4.2.3 / 4.2.2",
+    "skill": "4.2.3",
+    "topic": "Thủ tục phục hồi",
+    "difficulty": "H",
+    "decisions": "m4.2.2+n4.2.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q051",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A telecommunications provider is standardizing controls across its production and development accounts as new subsidiaries join its AWS organization. To pass the readiness review, the team must isolate experimental accounts under a different set of inherited preventive controls and reuse centrally maintained corporate DNS forwarding rules in spoke VPCs. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Place sandbox accounts in a dedicated OU with its own restrictive policies."
+      },
+      {
+        "key": "B",
+        "text": "Create a multi-Region CloudTrail organization trail to a central S3 bucket."
+      },
+      {
+        "key": "C",
+        "text": "Peer VPCs and add routes without creating any resource shares."
+      },
+      {
+        "key": "D",
+        "text": "Enroll the organization in Control Tower and use Account Factory."
+      },
+      {
+        "key": "E",
+        "text": "Share Route 53 Resolver rules through RAM and associate them with spoke VPCs."
+      }
+    ],
+    "answer": [
+      "A",
+      "E"
+    ],
+    "multi": true,
+    "unscored": true,
+    "explanation": "Đáp án A, E. OU tách phạm vi kế thừa ràng buộc quản trị. Chia sẻ rule tái sử dụng cấu hình phân giải tại nhiều tài khoản.\nB — Organization trail bao phủ tài khoản thành viên mới và tập trung lịch sử API. Đây là yêu cầu khác về Log tập trung.\nC — Có kết nối mạng không đồng nghĩa được phép dùng chung subnet hoặc rule.\nD — Account Factory áp dụng cấu hình chuẩn trong landing zone. Điểm phân biệt: OU tách phạm vi kế thừa ràng buộc quản trị.\nAWS SAP-C03 · 2.3.1 / 2.3.3",
+    "skill": "2.3.1",
+    "topic": "Landing zone",
+    "difficulty": "H",
+    "decisions": "n2.3.1+n2.3.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q052",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A booking platform maintains a common infrastructure baseline across multiple accounts with independent development and operations teams. To pass the readiness review, the team must rotate supported database credentials automatically without requiring a new stack deployment for each application refresh and define reusable infrastructure constructs in TypeScript while retaining declarative stack deployments. Which solution addresses both objectives?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Embed a base64-encoded database password in the infrastructure template. Synthesize AWS CDK constructs into CloudFormation templates."
+      },
+      {
+        "key": "B",
+        "text": "Enable Secrets Manager rotation and retrieve the current secret at runtime with bounded caching. Synthesize AWS CDK constructs into CloudFormation templates."
+      },
+      {
+        "key": "C",
+        "text": "Enable Secrets Manager rotation and retrieve the current secret at runtime with bounded caching. Review a CloudFormation change set before execution."
+      },
+      {
+        "key": "D",
+        "text": "Embed a base64-encoded database password in the infrastructure template. Review a CloudFormation change set before execution."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "unscored": true,
+    "explanation": "Đáp án B. CDK tái sử dụng logic lập trình và sinh template khai báo. Truy xuất lúc chạy nhận mật khẩu mới sau rotation mà không phụ thuộc update stack.\nA — Base64 có thể giải ngược và không hỗ trợ rotation.\nC — Change set thể hiện thay đổi dự kiến và khả năng thay thế. Điểm phân biệt: CDK tái sử dụng logic lập trình và sinh template khai báo.\nD — Base64 có thể giải ngược và không hỗ trợ rotation. Change set thể hiện thay đổi dự kiến và khả năng thay thế. Điểm phân biệt: CDK tái sử dụng logic lập trình và sinh template khai báo.\nAWS SAP-C03 · 5.1.1 / 5.1.3",
+    "skill": "5.1.1",
+    "topic": "Khai báo và lập trình",
+    "difficulty": "H",
+    "decisions": "m5.1.1+n5.1.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q053",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A media company is integrating an on-premises distribution center with its AWS production environment while keeping legacy systems online. To pass the readiness review, the team must convert legacy message fields into a canonical JSON structure before delivery and resolve on-premises domains from applications inside VPCs. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Apply an EventBridge input transformer to the matching rule. Create outbound Resolver endpoints with conditional forwarding rules to corporate DNS."
+      },
+      {
+        "key": "B",
+        "text": "Move the original messages unchanged to a new SQS standard queue. Forward corporate queries to Route 53 Resolver inbound endpoints."
+      },
+      {
+        "key": "C",
+        "text": "Apply an EventBridge input transformer to the matching rule. Forward corporate queries to Route 53 Resolver inbound endpoints."
+      },
+      {
+        "key": "D",
+        "text": "Move the original messages unchanged to a new SQS standard queue. Create outbound Resolver endpoints with conditional forwarding rules to corporate DNS."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Ánh xạ trường của sự kiện sang mẫu đầu vào mới. Outbound chuyển truy vấn từ AWS tới DNS nội bộ.\nB — SQS không chuyển schema và không phải broker ActiveMQ tương thích đầy đủ. Inbound nhận truy vấn đi vào VPC từ mạng doanh nghiệp. Điểm phân biệt: Outbound chuyển truy vấn từ AWS tới DNS nội bộ.\nC — Inbound nhận truy vấn đi vào VPC từ mạng doanh nghiệp. Điểm phân biệt: Outbound chuyển truy vấn từ AWS tới DNS nội bộ.\nD — SQS không chuyển schema và không phải broker ActiveMQ tương thích đầy đủ.\nAWS SAP-C03 · 1.3.3 / 1.3.4",
+    "skill": "1.3.3",
+    "topic": "Chuyển đổi legacy",
+    "difficulty": "H",
+    "decisions": "m1.3.3+n1.3.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q054",
+    "domain": "Operational Excellence and Automation",
+    "stem": "An online learning provider is consolidating telemetry for customer-facing services, Kubernetes applications and inference workloads. To pass the readiness review, the team must alert on a predictable seasonal metric when it moves beyond its learned range and break down cluster resource use by Kubernetes namespace and pod. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Create a CloudWatch alarm against an anomaly detection band. Enable CloudWatch Container Insights for the EKS cluster."
+      },
+      {
+        "key": "B",
+        "text": "Create a CloudWatch alarm against an anomaly detection band. Configure the awslogs driver in the ECS task definition."
+      },
+      {
+        "key": "C",
+        "text": "Publish every individual threshold breach immediately as an independent incident. Configure the awslogs driver in the ECS task definition."
+      },
+      {
+        "key": "D",
+        "text": "Publish every individual threshold breach immediately as an independent incident. Enable CloudWatch Container Insights for the EKS cluster."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Dải ngưỡng học theo mùa vụ thay cho một ngưỡng cứng. Telemetry container giữ chiều phân tích namespace và pod.\nB — Log driver đưa stdout và stderr tới CloudWatch mà không sửa ứng dụng. Điểm phân biệt: Telemetry container giữ chiều phân tích namespace và pod.\nC — Cảnh báo riêng rẽ bỏ qua tương quan và dải động. Log driver đưa stdout và stderr tới CloudWatch mà không sửa ứng dụng. Điểm phân biệt: Telemetry container giữ chiều phân tích namespace và pod.\nD — Cảnh báo riêng rẽ bỏ qua tương quan và dải động.\nAWS SAP-C03 · 5.3.4 / 5.3.2",
+    "skill": "5.3.4",
+    "topic": "Cảnh báo",
+    "difficulty": "M",
+    "decisions": "m5.3.2+n5.3.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q055",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A wholesale distributor is moving a portfolio of virtual machines, databases and legacy services into AWS in stages while keeping operations online. The platform must replace individual monolith routes incrementally while the remaining features stay on the legacy backend and move virtual machines to EC2 with continuous block replication and minimal operating system changes. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Introduce a strangler fig routing layer in front of the new and legacy services. Launch isolated MGN test instances in target subnets and validate connectivity."
+      },
+      {
+        "key": "B",
+        "text": "Switch the entire monolith to a larger instance before releasing any code changes. Launch isolated MGN test instances in target subnets and validate connectivity."
+      },
+      {
+        "key": "C",
+        "text": "Switch the entire monolith to a larger instance before releasing any code changes. Use AWS Transform MGN to replicate and test-launch source servers before cutover."
+      },
+      {
+        "key": "D",
+        "text": "Introduce a strangler fig routing layer in front of the new and legacy services. Use AWS Transform MGN to replicate and test-launch source servers before cutover."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "unscored": true,
+    "explanation": "Đáp án D. Router chuyển từng chức năng và giữ đường lui cho phần chưa tách. Rehost giữ nguyên hệ điều hành và kiểm thử bản sao trước khi chuyển.\nA — Test launch kiểm tra cấu hình đích trước cutover sản xuất. Điểm phân biệt: Rehost giữ nguyên hệ điều hành và kiểm thử bản sao trước khi chuyển.\nB — Scale up giữ nguyên cách ghép nối và không tách luồng. Test launch kiểm tra cấu hình đích trước cutover sản xuất. Điểm phân biệt: Rehost giữ nguyên hệ điều hành và kiểm thử bản sao trước khi chuyển.\nC — Scale up giữ nguyên cách ghép nối và không tách luồng.\nAWS SAP-C03 · 4.1.5 / 4.1.2",
+    "skill": "4.1.5",
+    "topic": "Refactor dần",
+    "difficulty": "H",
+    "decisions": "m4.1.2+m4.1.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/mgn/latest/ug/server-test-cutover-main.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q056",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A research consortium is standardizing controls across its production and development accounts as new subsidiaries join its AWS organization. Two teams share the platform. Together they need to collect management API histories from current and future member accounts in one protected archive and make network subnets centrally owned but usable by member accounts. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run Systems Manager Patch Manager with patch baselines and maintenance windows."
+      },
+      {
+        "key": "B",
+        "text": "Share selected VPC subnets with OUs through AWS RAM."
+      },
+      {
+        "key": "C",
+        "text": "Share Route 53 Resolver rules through RAM and associate them with spoke VPCs."
+      },
+      {
+        "key": "D",
+        "text": "Create a multi-Region CloudTrail organization trail to a central S3 bucket."
+      },
+      {
+        "key": "E",
+        "text": "Configure Bedrock model invocation logging to an encrypted restricted destination for supported calls."
+      }
+    ],
+    "answer": [
+      "B",
+      "D"
+    ],
+    "multi": true,
+    "explanation": "Đáp án B, D. Chủ mạng giữ quyền quản trị subnet trong khi thành viên triển khai tài nguyên. Organization trail bao phủ tài khoản thành viên mới và tập trung lịch sử API.\nA — Baseline chọn bản vá và cửa sổ bảo trì giới hạn giờ cài. Đây là yêu cầu khác về Quét và vá.\nC — Chia sẻ rule tái sử dụng cấu hình phân giải tại nhiều tài khoản. Điểm phân biệt: Chủ mạng giữ quyền quản trị subnet trong khi thành viên triển khai tài nguyên.\nE — Log invocation ghi payload được phép chứ CloudTrail không thay thế nội dung này. Điểm phân biệt: Organization trail bao phủ tài khoản thành viên mới và tập trung lịch sử API.\nAWS SAP-C03 · 2.3.3 / 2.3.2",
+    "skill": "2.3.3",
+    "topic": "Chia sẻ tài nguyên",
+    "difficulty": "H",
+    "decisions": "m2.3.2+m2.3.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q057",
+    "domain": "Operational Excellence and Automation",
+    "stem": "An insurance company maintains a common infrastructure baseline across multiple accounts with independent development and operations teams. An internal review requires the company to reject noncompliant infrastructure definitions during CI before any provisioning API runs and automatically deploy a baseline to accounts as they join a target OU in two Regions. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Evaluate synthesized templates with CloudFormation Guard rules in the build stage. Deploy independent stacks manually to a fixed account list and delete them on OU exit."
+      },
+      {
+        "key": "B",
+        "text": "Schedule CloudFormation drift detection on deployed stacks. Deploy independent stacks manually to a fixed account list and delete them on OU exit."
+      },
+      {
+        "key": "C",
+        "text": "Schedule CloudFormation drift detection on deployed stacks. Enable trusted access and service-managed StackSets with OU auto-deployment in both Regions."
+      },
+      {
+        "key": "D",
+        "text": "Evaluate synthesized templates with CloudFormation Guard rules in the build stage. Enable trusted access and service-managed StackSets with OU auto-deployment in both Regions."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. StackSets tự tạo stack instance khi tài khoản vào phạm vi OU. Guard kiểm tra chính sách trên mẫu trước khi gửi yêu cầu triển khai.\nA — Danh sách tĩnh bỏ sót account mới và xóa cả stack khi rời OU.\nB — Drift so sánh trạng thái thực với thuộc tính khai báo sau triển khai. Điểm phân biệt: Guard kiểm tra chính sách trên mẫu trước khi gửi yêu cầu triển khai. Danh sách tĩnh bỏ sót account mới và xóa cả stack khi rời OU.\nC — Drift so sánh trạng thái thực với thuộc tính khai báo sau triển khai. Điểm phân biệt: Guard kiểm tra chính sách trên mẫu trước khi gửi yêu cầu triển khai.\nAWS SAP-C03 · 5.1.4 / 5.1.2",
+    "skill": "5.1.4",
+    "topic": "Triển khai liên tài khoản",
+    "difficulty": "H",
+    "decisions": "m5.1.2+m5.1.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html",
+      "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q058",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A logistics provider is redesigning a shared network for independently operated application teams that require controlled connectivity. To pass the readiness review, the team must provide transitive connectivity between regional VPCs and a shared VPN and separate production and development transit routes while sharing access to a services VPC. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Build a chain of VPC peering connections through an intermediary VPC. Associate attachments with separate Transit Gateway route tables and restrict propagation."
+      },
+      {
+        "key": "B",
+        "text": "Attach the VPCs and VPN to an AWS Transit Gateway. Associate attachments with separate Transit Gateway route tables and restrict propagation."
+      },
+      {
+        "key": "C",
+        "text": "Attach the VPCs and VPN to an AWS Transit Gateway. Delegate address pools through Amazon VPC IPAM."
+      },
+      {
+        "key": "D",
+        "text": "Build a chain of VPC peering connections through an intermediary VPC. Delegate address pools through Amazon VPC IPAM."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Hub định tuyến trung chuyển giữa các attachment. Bảng route riêng kiểm soát attachment nào có đường đến mạng khác.\nA — Peering không trung chuyển và không giải quyết CIDR trùng.\nC — IPAM theo dõi và phân bổ dải địa chỉ tránh xung đột. Điểm phân biệt: Bảng route riêng kiểm soát attachment nào có đường đến mạng khác.\nD — Peering không trung chuyển và không giải quyết CIDR trùng. IPAM theo dõi và phân bổ dải địa chỉ tránh xung đột. Điểm phân biệt: Bảng route riêng kiểm soát attachment nào có đường đến mạng khác.\nAWS SAP-C03 · 1.4.1 / 1.4.2",
+    "skill": "1.4.1",
+    "topic": "Kết nối đa VPC",
+    "difficulty": "H",
+    "decisions": "m1.4.1+n1.4.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q059",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "An investment firm operates an internal support assistant alongside a custom fraud model and is preparing an AI platform for a second business unit. The delivery team must let a model choose and call approved order lookup functions with structured inputs and invoke an AWS-managed foundation model from private subnets without internet egress before the next release. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Expose a typed action group to a Bedrock agent."
+      },
+      {
+        "key": "B",
+        "text": "Deploy agents on Bedrock AgentCore Runtime with separate session IDs."
+      },
+      {
+        "key": "C",
+        "text": "Create a Bedrock Runtime interface endpoint with private DNS."
+      },
+      {
+        "key": "D",
+        "text": "Use Bedrock Knowledge Bases with synchronized sources and RetrieveAndGenerate."
+      },
+      {
+        "key": "E",
+        "text": "Allow the application roles to assume a scoped inference role in the model account."
+      }
+    ],
+    "answer": [
+      "A",
+      "C"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, C. Endpoint tạo đường riêng tới API suy luận của Bedrock. Action group mô tả tham số và thao tác mà agent được gọi.\nB — AgentCore Runtime tách phiên thực thi của agent. Điểm phân biệt: Action group mô tả tham số và thao tác mà agent được gọi.\nD — Truy xuất đoạn tài liệu khi hỏi cung cấp căn cứ và nguồn trích dẫn. Đây là yêu cầu khác về RAG nhập và truy xuất.\nE — STS cấp phiên tạm thời và tập trung quyền InvokeModel. Điểm phân biệt: Endpoint tạo đường riêng tới API suy luận của Bedrock.\nAWS SAP-C03 · 1.2.1 / 1.2.2",
+    "skill": "1.2.1",
+    "topic": "GenAI đa tài khoản",
+    "difficulty": "X",
+    "decisions": "m1.2.1+m1.2.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q060",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A manufacturing group is standardizing controls across its production and development accounts as new subsidiaries join its AWS organization. The architecture must restrict access to supported member-account resources even for principals outside the organization and collect management API histories from current and future member accounts in one protected archive. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Attach a restrictive service control policy at the parent OU. Create a multi-Region CloudTrail organization trail to a central S3 bucket."
+      },
+      {
+        "key": "B",
+        "text": "Attach a restrictive service control policy at the parent OU. Configure Bedrock model invocation logging to an encrypted restricted destination for supported calls."
+      },
+      {
+        "key": "C",
+        "text": "Enforce resource control policies at the resource owners’ OU with service exceptions. Configure Bedrock model invocation logging to an encrypted restricted destination for supported calls."
+      },
+      {
+        "key": "D",
+        "text": "Enforce resource control policies at the resource owners’ OU with service exceptions. Create a multi-Region CloudTrail organization trail to a central S3 bucket."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Organization trail bao phủ tài khoản thành viên mới và tập trung lịch sử API. RCP kiểm soát phía resource thay vì chỉ giới hạn principal nội bộ.\nA — SCP giới hạn quyền hiệu lực của principal thành viên và không tự cấp quyền. Điểm phân biệt: RCP kiểm soát phía resource thay vì chỉ giới hạn principal nội bộ.\nB — SCP giới hạn quyền hiệu lực của principal thành viên và không tự cấp quyền. Điểm phân biệt: RCP kiểm soát phía resource thay vì chỉ giới hạn principal nội bộ. Log invocation ghi payload được phép chứ CloudTrail không thay thế nội dung này. Điểm phân biệt: Organization trail bao phủ tài khoản thành viên mới và tập trung lịch sử API.\nC — Log invocation ghi payload được phép chứ CloudTrail không thay thế nội dung này. Điểm phân biệt: Organization trail bao phủ tài khoản thành viên mới và tập trung lịch sử API.\nAWS SAP-C03 · 2.3.2 / 2.3.4",
+    "skill": "2.3.2",
+    "topic": "Log tập trung",
+    "difficulty": "X",
+    "decisions": "m2.3.2+n2.3.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_authorization_policies.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q061",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A digital publisher is moving a portfolio of virtual machines, databases and legacy services into AWS in stages while keeping operations online. The team needs to validate rehosted server networking without redirecting live users or modifying the source server and retain MySQL compatibility while transferring routine database patching to AWS. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Launch isolated MGN test instances in target subnets and validate connectivity. Replatform the validated database to Amazon RDS for MySQL."
+      },
+      {
+        "key": "B",
+        "text": "Export server configuration reports without copying the underlying disks. Replatform the validated database to Amazon RDS for MySQL."
+      },
+      {
+        "key": "C",
+        "text": "Export server configuration reports without copying the underlying disks. Move the existing application and database hosts unchanged to self-managed EC2."
+      },
+      {
+        "key": "D",
+        "text": "Launch isolated MGN test instances in target subnets and validate connectivity. Move the existing application and database hosts unchanged to self-managed EC2."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Test launch kiểm tra cấu hình đích trước cutover sản xuất. RDS quản lý tầng cơ sở dữ liệu và giảm việc bảo trì máy chủ.\nB — Báo cáo cấu hình không tạo bản server có thể khởi động thử.\nC — Báo cáo cấu hình không tạo bản server có thể khởi động thử. Rehost giữ nguyên trách nhiệm quản trị hệ điều hành.\nD — Rehost giữ nguyên trách nhiệm quản trị hệ điều hành.\nAWS SAP-C03 · 4.1.2 / 4.1.4",
+    "skill": "4.1.2",
+    "topic": "Rehost",
+    "difficulty": "H",
+    "decisions": "m4.1.4+n4.1.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/mgn/latest/ug/server-test-cutover-main.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q062",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A ticketing platform is reviewing the cost of its transactional database, log archive and long-term recovery copies after a year of growth. The company wants to discount steady provisioned DynamoDB throughput on an eligible standard table with a measured year-round baseline and stop retaining expired recovery points after a defined regulatory period. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Purchase matching DynamoDB reserved capacity for baseline provisioned throughput. Copy all recovery points to a second warm vault with indefinite retention."
+      },
+      {
+        "key": "B",
+        "text": "Purchase matching DynamoDB reserved capacity for baseline provisioned throughput. Configure backup plan expiration to match the approved retention period."
+      },
+      {
+        "key": "C",
+        "text": "Switch the table to DynamoDB on-demand capacity. Copy all recovery points to a second warm vault with indefinite retention."
+      },
+      {
+        "key": "D",
+        "text": "Switch the table to DynamoDB on-demand capacity. Configure backup plan expiration to match the approved retention period."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Reserved capacity giảm đơn giá công suất provisioned ổn định. Expiration xóa bản sao tới hạn thay vì chỉ đổi tầng.\nA — Thêm bản sao giữ vô hạn tăng chi phí và không giải quyết vòng đời.\nC — Chế độ theo yêu cầu tính phí đọc ghi theo mức dùng thay vì duy trì công suất rỗi. Điểm phân biệt: Reserved capacity giảm đơn giá công suất provisioned ổn định. Thêm bản sao giữ vô hạn tăng chi phí và không giải quyết vòng đời.\nD — Chế độ theo yêu cầu tính phí đọc ghi theo mức dùng thay vì duy trì công suất rỗi. Điểm phân biệt: Reserved capacity giảm đơn giá công suất provisioned ổn định.\nAWS SAP-C03 · 3.4.3 / 3.4.4",
+    "skill": "3.4.3",
+    "topic": "Capacity DB",
+    "difficulty": "H",
+    "decisions": "n3.4.3+n3.4.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q063",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "An online retailer is moving a portfolio of virtual machines, databases and legacy services into AWS in stages while keeping operations online. Two teams share the platform. Together they need to verify that converted mainframe batch programs preserve accounting semantics before retiring the originals and keep tightly coupled servers together during migration wave planning. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run a DMS Schema Conversion assessment and review manual action items."
+      },
+      {
+        "key": "B",
+        "text": "Classify verified obsolete applications for retirement before allocating migration waves."
+      },
+      {
+        "key": "C",
+        "text": "Run an initial DataSync transfer followed by an incremental pass after suspending writes."
+      },
+      {
+        "key": "D",
+        "text": "Build a dependency graph from observed flows and group connected applications by cutover constraints."
+      },
+      {
+        "key": "E",
+        "text": "Replay representative inputs on both systems and reconcile control totals and record-level differences."
+      }
+    ],
+    "answer": [
+      "D",
+      "E"
+    ],
+    "multi": true,
+    "explanation": "Đáp án D, E. Nhóm máy có phụ thuộc chặt vào cùng wave giảm liên kết tạm xuyên môi trường. Đối soát song song phát hiện sai khác nghiệp vụ khi đổi nền tảng.\nA — Assessment tìm cấu trúc phải chuyển đổi thủ công trước khi di chuyển dữ liệu. Điểm phân biệt: Đối soát song song phát hiện sai khác nghiệp vụ khi đổi nền tảng.\nB — Loại bỏ workload không dùng giảm phạm vi di chuyển sau xác nhận. Điểm phân biệt: Nhóm máy có phụ thuộc chặt vào cùng wave giảm liên kết tạm xuyên môi trường.\nC — Hai lượt truyền giảm dữ liệu còn lại trong cửa sổ ngừng ghi. Đây là yêu cầu khác về Di chuyển DB/file.\nAWS SAP-C03 · 4.1.1 / 4.1.6",
+    "skill": "4.1.1",
+    "topic": "Khảo sát phụ thuộc",
+    "difficulty": "X",
+    "decisions": "m4.1.1+m4.1.6",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html",
+      "https://docs.aws.amazon.com/prescriptive-guidance/latest/application-portfolio-assessment-guide/wave-planning.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q064",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "An energy company processes customer orders across several AWS accounts and runs a mix of containerized services, event consumers and web clients. Two teams share the platform. Together they need to reassess stored container images as new vulnerabilities are disclosed and query archived JSON events with SQL without provisioning a cluster. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Run a one-time basic image scan when a developer pushes a new tag. Run Athena against cataloged S3 objects."
+      },
+      {
+        "key": "B",
+        "text": "Run a one-time basic image scan when a developer pushes a new tag. Use S3 Inventory to produce a daily object listing."
+      },
+      {
+        "key": "C",
+        "text": "Enable continuous enhanced ECR scanning with Inspector. Use S3 Inventory to produce a daily object listing."
+      },
+      {
+        "key": "D",
+        "text": "Enable continuous enhanced ECR scanning with Inspector. Run Athena against cataloged S3 objects."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Inspector quét lại image đủ điều kiện khi có dữ liệu lỗ hổng mới. Athena đọc dữ liệu tại S3 theo schema mà không cần giữ cụm chạy.\nA — Scan lúc push không xử lý CVE phát hiện sau này hoặc dọn image.\nB — Scan lúc push không xử lý CVE phát hiện sau này hoặc dọn image. Inventory liệt kê metadata object mà không phân tích schema hay nội dung JSON.\nC — Inventory liệt kê metadata object mà không phân tích schema hay nội dung JSON.\nAWS SAP-C03 · 1.1.8 / 1.1.3",
+    "skill": "1.1.8",
+    "topic": "Quản lý image",
+    "difficulty": "M",
+    "decisions": "m1.1.3+m1.1.8",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q065",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A hotel operator is introducing financial accountability for several departments that use separate member accounts and shared infrastructure. An internal review requires the company to enforce allowed cost center values during supported tagging operations for compliant resource types and warn owners when projected month-end charges exceed an explicit spending ceiling. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Apply an SCP denying RunInstances on instance resources when the project request tag is missing. Create a monthly AWS cost budget with a forecasted threshold notification."
+      },
+      {
+        "key": "B",
+        "text": "Enable enforcement for supported resource types in an Organizations tag policy with allowed values. Subscribe finance to AWS Cost Anomaly Detection alerts."
+      },
+      {
+        "key": "C",
+        "text": "Apply an SCP denying RunInstances on instance resources when the project request tag is missing. Subscribe finance to AWS Cost Anomaly Detection alerts."
+      },
+      {
+        "key": "D",
+        "text": "Enable enforcement for supported resource types in an Organizations tag policy with allowed values. Create a monthly AWS cost budget with a forecasted threshold notification."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Tag policy kiểm tra giá trị được gửi nhưng không tự bắt buộc mọi lần tạo phải gắn tag. Budgets kiểm tra dự báo với ngưỡng cố định do chủ ngân sách đặt.\nA — Điều kiện tag trong yêu cầu chặn lúc tạo thay vì chỉ báo cáo sau. Điểm phân biệt: Tag policy kiểm tra giá trị được gửi nhưng không tự bắt buộc mọi lần tạo phải gắn tag.\nB — Mô hình bất thường so mức chi thực tế với xu hướng dự kiến. Điểm phân biệt: Budgets kiểm tra dự báo với ngưỡng cố định do chủ ngân sách đặt.\nC — Điều kiện tag trong yêu cầu chặn lúc tạo thay vì chỉ báo cáo sau. Điểm phân biệt: Tag policy kiểm tra giá trị được gửi nhưng không tự bắt buộc mọi lần tạo phải gắn tag. Mô hình bất thường so mức chi thực tế với xu hướng dự kiến. Điểm phân biệt: Budgets kiểm tra dự báo với ngưỡng cố định do chủ ngân sách đặt.\nAWS SAP-C03 · 3.3.3 / 3.3.5",
+    "skill": "3.3.3",
+    "topic": "Bắt buộc tag",
+    "difficulty": "H",
+    "decisions": "n3.3.3+n3.3.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q066",
+    "domain": "Cost-Optimized Architecture Design",
+    "stem": "A regional airline is introducing financial accountability for several departments that use separate member accounts and shared infrastructure. An internal review requires the company to run SQL joins against detailed hourly billing line items in S3 and divide a shared platform cost category among departments according to fixed percentages in the category view. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Export CUR data at hourly granularity and query it with Athena. Define split charge rules with fixed allocations in AWS Cost Categories."
+      },
+      {
+        "key": "B",
+        "text": "Export CUR data at hourly granularity and query it with Athena. Map linked account rules into business units using AWS Cost Categories."
+      },
+      {
+        "key": "C",
+        "text": "Group AWS Cost Explorer results by service and linked account. Map linked account rules into business units using AWS Cost Categories."
+      },
+      {
+        "key": "D",
+        "text": "Group AWS Cost Explorer results by service and linked account. Define split charge rules with fixed allocations in AWS Cost Categories."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Split charge phân bổ phần dùng chung trên báo cáo danh mục. Dữ liệu chi tiết theo giờ hỗ trợ nối với bảng kế toán.\nB — Category ánh xạ tài khoản vào đơn vị hạch toán. Điểm phân biệt: Split charge phân bổ phần dùng chung trên báo cáo danh mục.\nC — Cost Explorer hỗ trợ phân tích trực tiếp theo chiều billing. Điểm phân biệt: Dữ liệu chi tiết theo giờ hỗ trợ nối với bảng kế toán. Category ánh xạ tài khoản vào đơn vị hạch toán. Điểm phân biệt: Split charge phân bổ phần dùng chung trên báo cáo danh mục.\nD — Cost Explorer hỗ trợ phân tích trực tiếp theo chiều billing. Điểm phân biệt: Dữ liệu chi tiết theo giờ hỗ trợ nối với bảng kế toán.\nAWS SAP-C03 · 3.3.4 / 3.3.2",
+    "skill": "3.3.4",
+    "topic": "Phân bổ nội bộ",
+    "difficulty": "M",
+    "decisions": "m3.3.2+m3.3.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain3.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q067",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A university processes customer orders across several AWS accounts and runs a mix of containerized services, event consumers and web clients. The platform must accelerate global TCP access to regional endpoints through stable anycast addresses and push status changes to connected browsers without polling. Which proposal should the architecture team approve?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Direct every client to an uncached origin with a shorter DNS TTL. Subscribe an SQS queue per consumer service to a shared SNS topic."
+      },
+      {
+        "key": "B",
+        "text": "Place AWS Global Accelerator in front of the supported regional load balancers. Expose an API Gateway WebSocket API with a connection registry."
+      },
+      {
+        "key": "C",
+        "text": "Place AWS Global Accelerator in front of the supported regional load balancers. Subscribe an SQS queue per consumer service to a shared SNS topic."
+      },
+      {
+        "key": "D",
+        "text": "Direct every client to an uncached origin with a shorter DNS TTL. Expose an API Gateway WebSocket API with a connection registry."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Kết nối hai chiều cho phép máy chủ đẩy cập nhật theo connection ID. Anycast đưa kết nối vào backbone AWS tại edge gần client.\nA — TTL DNS không tạo cache nội dung hay điểm vào anycast cố định. Fan-out tạo bản sao độc lập thay vì chia việc giữa các consumer. Điểm phân biệt: Kết nối hai chiều cho phép máy chủ đẩy cập nhật theo connection ID.\nC — Fan-out tạo bản sao độc lập thay vì chia việc giữa các consumer. Điểm phân biệt: Kết nối hai chiều cho phép máy chủ đẩy cập nhật theo connection ID.\nD — TTL DNS không tạo cache nội dung hay điểm vào anycast cố định.\nAWS SAP-C03 · 1.1.12 / 1.1.11",
+    "skill": "1.1.12",
+    "topic": "WebSocket và pub/sub",
+    "difficulty": "M",
+    "decisions": "m1.1.12+n1.1.11",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q068",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A software vendor is preparing a customer-facing AI assistant that can draft responses, look up account balances and initiate financial workflows. The company wants to pause high-value transfers until a named reviewer approves the exact request and mask recognized email addresses in generated replies before reviewers see them. Which approach satisfies the requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Use a Step Functions Standard callback with a verified reviewer and a fail-closed timeout. Apply a Bedrock Guardrails sensitive information filter in mask mode to model responses."
+      },
+      {
+        "key": "B",
+        "text": "Enable user confirmation for the sensitive agent function and handle the confirmation response. Configure denied topics on the Bedrock guardrail applied to responses."
+      },
+      {
+        "key": "C",
+        "text": "Enable user confirmation for the sensitive agent function and handle the confirmation response. Apply a Bedrock Guardrails sensitive information filter in mask mode to model responses."
+      },
+      {
+        "key": "D",
+        "text": "Use a Step Functions Standard callback with a verified reviewer and a fail-closed timeout. Configure denied topics on the Bedrock guardrail applied to responses."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Workflow chỉ tiếp tục sau xác nhận hợp lệ gắn với giao dịch. Bộ lọc đầu ra che PII đã phát hiện trước khi gửi cho người duyệt.\nB — Xác nhận ở cấp function chặn thực thi trước khi người dùng đồng ý. Điểm phân biệt: Workflow chỉ tiếp tục sau xác nhận hợp lệ gắn với giao dịch. Denied topics giới hạn chủ đề độc lập với dữ liệu nhận dạng. Điểm phân biệt: Bộ lọc đầu ra che PII đã phát hiện trước khi gửi cho người duyệt.\nC — Xác nhận ở cấp function chặn thực thi trước khi người dùng đồng ý. Điểm phân biệt: Workflow chỉ tiếp tục sau xác nhận hợp lệ gắn với giao dịch.\nD — Denied topics giới hạn chủ đề độc lập với dữ liệu nhận dạng. Điểm phân biệt: Bộ lọc đầu ra che PII đã phát hiện trước khi gửi cho người duyệt.\nAWS SAP-C03 · 2.5.3 / 2.5.1",
+    "skill": "2.5.3",
+    "topic": "Phê duyệt người dùng",
+    "difficulty": "H",
+    "decisions": "m2.5.1+m2.5.3",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
+      "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q069",
+    "domain": "Resilience, Migration, and Business Continuity",
+    "stem": "A credit union is updating its continuity plan after a recovery exercise exposed gaps in protection and fault isolation. To pass the readiness review, the team must prevent privileged operators from shortening backup retention after a grace period and apply common backup schedules to all current and future accounts in production OUs. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Enable server-side encryption and expire all previous versions immediately. Attach AWS Organizations backup policies to the production OUs."
+      },
+      {
+        "key": "B",
+        "text": "Use AWS Backup Vault Lock in compliance mode after validating retention settings. Attach AWS Organizations backup policies to the production OUs."
+      },
+      {
+        "key": "C",
+        "text": "Enable server-side encryption and expire all previous versions immediately. Rely on standalone local backups managed solely by each application owner."
+      },
+      {
+        "key": "D",
+        "text": "Use AWS Backup Vault Lock in compliance mode after validating retention settings. Rely on standalone local backups managed solely by each application owner."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Sau thời gian chờ chế độ compliance ngăn sửa khóa để rút ngắn lưu giữ. Tài khoản thuộc OU kế thừa chính sách sao lưu tập trung.\nA — Mã hóa không chống xóa còn việc hết hạn phiên bản làm mất khả năng hoàn tác.\nC — Mã hóa không chống xóa còn việc hết hạn phiên bản làm mất khả năng hoàn tác. Quyền và chính sách cục bộ không tạo biên cách ly hoặc quản trị tập trung.\nD — Quyền và chính sách cục bộ không tạo biên cách ly hoặc quản trị tập trung.\nAWS SAP-C03 · 4.3.4 / 4.3.1",
+    "skill": "4.3.4",
+    "topic": "Bảo vệ bản sao",
+    "difficulty": "H",
+    "decisions": "m4.3.1+m4.3.4",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain4.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q070",
+    "domain": "Architecture Design and Implementation Built for the Cloud",
+    "stem": "A travel marketplace is integrating an on-premises distribution center with its AWS production environment while keeping legacy systems online. Two teams share the platform. Together they need to encrypt traffic over an existing Direct Connect transport using private IPsec tunnels and expose an NFS interface backed by S3 with frequently read data cached locally. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Provision diverse Direct Connect locations and redundant BGP sessions. Deploy an S3 File Gateway with a local cache."
+      },
+      {
+        "key": "B",
+        "text": "Configure private IP Site-to-Site VPN over Direct Connect with a transit gateway. Schedule incremental AWS DataSync transfers through an on-site agent."
+      },
+      {
+        "key": "C",
+        "text": "Configure private IP Site-to-Site VPN over Direct Connect with a transit gateway. Deploy an S3 File Gateway with a local cache."
+      },
+      {
+        "key": "D",
+        "text": "Provision diverse Direct Connect locations and redundant BGP sessions. Schedule incremental AWS DataSync transfers through an on-site agent."
+      }
+    ],
+    "answer": [
+      "C"
+    ],
+    "unscored": true,
+    "explanation": "Đáp án C. Đường riêng không tự mã hóa nên dùng IPsec để bảo mật phiên. Gateway phục vụ thao tác file tại chỗ và lưu đối tượng trên S3.\nA — Hai điểm kết nối độc lập loại bỏ phụ thuộc vào một địa điểm. Điểm phân biệt: Đường riêng không tự mã hóa nên dùng IPsec để bảo mật phiên.\nB — Agent đọc NFS và đồng bộ thay đổi thay vì chuyển toàn bộ mỗi lần. Điểm phân biệt: Gateway phục vụ thao tác file tại chỗ và lưu đối tượng trên S3.\nD — Hai điểm kết nối độc lập loại bỏ phụ thuộc vào một địa điểm. Điểm phân biệt: Đường riêng không tự mã hóa nên dùng IPsec để bảo mật phiên. Agent đọc NFS và đồng bộ thay đổi thay vì chuyển toàn bộ mỗi lần. Điểm phân biệt: Gateway phục vụ thao tác file tại chỗ và lưu đối tượng trên S3.\nAWS SAP-C03 · 1.3.1 / 1.3.2",
+    "skill": "1.3.1",
+    "topic": "Dự phòng kết nối",
+    "difficulty": "H",
+    "decisions": "n1.3.1+n1.3.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain1.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q071",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A managed services company is preparing a customer-facing AI assistant that can draft responses, look up account balances and initiate financial workflows. The team needs to block generated recommendations on prohibited financial topics even when no personal data is present and let each agent session call an external SaaS API using the end user’s delegated OAuth authorization. Which design meets both requirements?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Configure denied topics on the Bedrock guardrail applied to responses. Use AgentCore Identity outbound access with user-specific OAuth consent."
+      },
+      {
+        "key": "B",
+        "text": "Apply only a profanity filter to incoming user messages. Use AgentCore Identity outbound access with user-specific OAuth consent."
+      },
+      {
+        "key": "C",
+        "text": "Configure denied topics on the Bedrock guardrail applied to responses. Rely on an instruction in the model prompt to limit which credentials the agent may use."
+      },
+      {
+        "key": "D",
+        "text": "Apply only a profanity filter to incoming user messages. Rely on an instruction in the model prompt to limit which credentials the agent may use."
+      }
+    ],
+    "answer": [
+      "A"
+    ],
+    "explanation": "Đáp án A. Ủy quyền người dùng giữ quyền gọi dịch vụ ngoài theo từng danh tính. Denied topics giới hạn chủ đề độc lập với dữ liệu nhận dạng.\nB — Lọc từ thô tục đầu vào không xử lý PII hoặc chủ đề bị cấm ở đầu ra.\nC — Chỉ dẫn không thay thế kiểm soát quyền thực sự hoặc sự ủy quyền OAuth.\nD — Lọc từ thô tục đầu vào không xử lý PII hoặc chủ đề bị cấm ở đầu ra. Chỉ dẫn không thay thế kiểm soát quyền thực sự hoặc sự ủy quyền OAuth.\nAWS SAP-C03 · 2.5.2 / 2.5.1",
+    "skill": "2.5.2",
+    "topic": "Quyền agent",
+    "difficulty": "X",
+    "decisions": "n2.5.1+n2.5.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html",
+      "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html",
+      "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q072",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A transportation operator is replacing ad hoc access to production accounts with a common identity architecture for customers, employees and automation. The team needs to evaluate fine-grained application permissions from a centralized Cedar policy store and provide a SaaS vendor temporary access while preventing confused-deputy requests from other customers. Which combination of changes should a solutions architect recommend?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Issue a shared API key for all application users. Distribute a reusable administrator access key to the delegated operators."
+      },
+      {
+        "key": "B",
+        "text": "Issue a shared API key for all application users. Require a unique vendor-issued external ID in the delegated IAM role trust policy."
+      },
+      {
+        "key": "C",
+        "text": "Call Amazon Verified Permissions with the validated principal, action and resource. Distribute a reusable administrator access key to the delegated operators."
+      },
+      {
+        "key": "D",
+        "text": "Call Amazon Verified Permissions with the validated principal, action and resource. Require a unique vendor-issued external ID in the delegated IAM role trust policy."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Cedar phân quyền thao tác theo ngữ cảnh sau khi xác thực. Điều kiện ExternalId gắn yêu cầu assume role với đúng khách hàng.\nA — API key chung không định danh từng người dùng hoặc áp chính sách theo đối tượng. Khóa quản trị lâu dài không giới hạn phạm vi cấp quyền hoặc chống nhầm đối tác.\nB — API key chung không định danh từng người dùng hoặc áp chính sách theo đối tượng.\nC — Khóa quản trị lâu dài không giới hạn phạm vi cấp quyền hoặc chống nhầm đối tác.\nAWS SAP-C03 · 2.1.2 / 2.1.3",
+    "skill": "2.1.2",
+    "topic": "Xác thực ứng dụng",
+    "difficulty": "H",
+    "decisions": "m2.1.3+n2.1.2",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q073",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "A vehicle leasing company is replacing ad hoc access to production accounts with a common identity architecture for customers, employees and automation. To pass the readiness review, the team must block external principals at the organization side of supported S3 resources even when bucket policies are permissive and exchange signed OIDC tokens from an external CI platform for short-lived deployment credentials. Which combination of actions meets these requirements? (Select TWO.)",
+    "options": [
+      {
+        "key": "A",
+        "text": "Apply an Organizations resource control policy with reviewed principal and service exceptions."
+      },
+      {
+        "key": "B",
+        "text": "Trust the OIDC provider with constrained subject and audience conditions for web identity federation."
+      },
+      {
+        "key": "C",
+        "text": "Use CloudTrail event history to review successful API requests once a month."
+      },
+      {
+        "key": "D",
+        "text": "Create matching IAM users manually in every member account."
+      },
+      {
+        "key": "E",
+        "text": "Configure IAM Roles Anywhere with the corporate CA as a trust anchor."
+      }
+    ],
+    "answer": [
+      "A",
+      "B"
+    ],
+    "multi": true,
+    "explanation": "Đáp án A, B. STS kiểm tra token và điều kiện trust trước khi cấp phiên. RCP giới hạn quyền hiệu lực trên resource thành viên kể cả với principal ngoài tổ chức.\nC — Lịch sử sử dụng không tìm mọi quyền chưa dùng và không chặn truy cập.\nD — Danh tính tĩnh riêng lẻ không liên kết IdP hay đồng bộ vòng đời.\nE — Chuỗi chứng thư xác minh workload trước khi cấp thông tin ngắn hạn. Điểm phân biệt: STS kiểm tra token và điều kiện trust trước khi cấp phiên.\nAWS SAP-C03 · 2.1.5 / 2.1.4",
+    "skill": "2.1.5",
+    "topic": "Workload bên ngoài",
+    "difficulty": "X",
+    "decisions": "n2.1.4+n2.1.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q074",
+    "domain": "Security, Compliance, and Governance",
+    "stem": "An international trading company is preparing for a regulatory review of its data handling, including customer records and use of AI services. An internal review requires the company to identify trust boundaries and rank abuse cases before deployment and make regulated object versions undeletable even by administrators during mandatory retention. Which solution addresses both objectives?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Aggregate supported security findings centrally in AWS Security Hub. Set S3 Object Lock compliance retention on the protected versions."
+      },
+      {
+        "key": "B",
+        "text": "Aggregate supported security findings centrally in AWS Security Hub. Run targeted Amazon Macie sensitive data discovery jobs."
+      },
+      {
+        "key": "C",
+        "text": "Conduct a threat-modeling review using data-flow diagrams and a mitigation register. Run targeted Amazon Macie sensitive data discovery jobs."
+      },
+      {
+        "key": "D",
+        "text": "Conduct a threat-modeling review using data-flow diagrams and a mitigation register. Set S3 Object Lock compliance retention on the protected versions."
+      }
+    ],
+    "answer": [
+      "D"
+    ],
+    "explanation": "Đáp án D. Compliance mode ngăn xóa phiên bản trước hạn lưu giữ. Mô hình hóa luồng dữ liệu phát hiện rủi ro thiết kế trước khi triển khai.\nA — Tập hợp finding giúp phân loại rủi ro đã phát hiện trên nhiều tài khoản. Điểm phân biệt: Mô hình hóa luồng dữ liệu phát hiện rủi ro thiết kế trước khi triển khai.\nB — Tập hợp finding giúp phân loại rủi ro đã phát hiện trên nhiều tài khoản. Điểm phân biệt: Mô hình hóa luồng dữ liệu phát hiện rủi ro thiết kế trước khi triển khai. Macie phân tích nội dung đối tượng và trả findings về dữ liệu nhạy cảm. Điểm phân biệt: Compliance mode ngăn xóa phiên bản trước hạn lưu giữ.\nC — Macie phân tích nội dung đối tượng và trả findings về dữ liệu nhạy cảm. Điểm phân biệt: Compliance mode ngăn xóa phiên bản trước hạn lưu giữ.\nAWS SAP-C03 · 2.4.1 / 2.4.6",
+    "skill": "2.4.1",
+    "topic": "Bảo vệ dữ liệu",
+    "difficulty": "X",
+    "decisions": "m2.4.6+n2.4.1",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain2.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  },
+  {
+    "id": "sap-c03-a-q075",
+    "domain": "Operational Excellence and Automation",
+    "stem": "A payment processor uses a central delivery account for several applications, including an AI assistant and containerized APIs. The architecture must retain encrypted copies of pipeline artifacts in every Region where a cross-Region action executes and switch an ECS service back to the previous task set after a failed green deployment. Which solution addresses both objectives?",
+    "options": [
+      {
+        "key": "A",
+        "text": "Rebuild production binaries directly on each target host with shared access keys. Use CodeDeploy canary traffic shifting on a Lambda alias with alarm-based rollback."
+      },
+      {
+        "key": "B",
+        "text": "Configure regional CodePipeline artifact stores with appropriate regional KMS keys. Use CodeDeploy blue-green deployment with separate target groups and automatic rollback."
+      },
+      {
+        "key": "C",
+        "text": "Rebuild production binaries directly on each target host with shared access keys. Use CodeDeploy blue-green deployment with separate target groups and automatic rollback."
+      },
+      {
+        "key": "D",
+        "text": "Configure regional CodePipeline artifact stores with appropriate regional KMS keys. Use CodeDeploy canary traffic shifting on a Lambda alias with alarm-based rollback."
+      }
+    ],
+    "answer": [
+      "B"
+    ],
+    "explanation": "Đáp án B. Hai target group giữ khả năng chuyển dịch vụ về task set cũ. Action liên vùng cần artifact store và khóa phù hợp tại vùng thực thi.\nA — Build lại không bảo toàn artifact hay tạo kho mã hóa theo vùng. Canary giới hạn phạm vi ảnh hưởng và alarm kích hoạt quay lại bản cũ. Điểm phân biệt: Hai target group giữ khả năng chuyển dịch vụ về task set cũ.\nC — Build lại không bảo toàn artifact hay tạo kho mã hóa theo vùng.\nD — Canary giới hạn phạm vi ảnh hưởng và alarm kích hoạt quay lại bản cũ. Điểm phân biệt: Hai target group giữ khả năng chuyển dịch vụ về task set cũ.\nAWS SAP-C03 · 5.2.5 / 5.2.3",
+    "skill": "5.2.5",
+    "topic": "Rollback",
+    "difficulty": "H",
+    "decisions": "n5.2.3+n5.2.5",
+    "references": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03-domain5.html"
+    ],
+    "reviewStatus": "draft",
+    "sourceChecked": "2026-12-15"
+  }
+]

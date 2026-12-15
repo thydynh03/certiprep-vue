@@ -1,0 +1,16 @@
+.sap-compare { margin: 1rem 0; border: 1px solid #92b9af; border-radius: .85rem; overflow: hidden; font-size: .9rem; line-height: 1.5; }
+.sap-overview { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; padding: 1rem; background: #16997916; }
+.sap-overview div { flex: 1 1 17rem; }
+.sap-overview h2 { font-size: 1.05rem; font-weight: 700; }
+.sap-overview p { margin: .25rem 0 0; }
+.sap-compare details { padding: .8rem 1rem; }
+.sap-compare summary { font-weight: 650; cursor: pointer; }
+.sap-compare table { margin: .65rem 0; width: 100%; table-layout: fixed; border-collapse: collapse; overflow-wrap: anywhere; }
+.sap-compare :is(td,th) { text-align: left; vertical-align: top; padding: .5rem; border-top: 1px solid #85a79e55; }
+.sap-compare th:first-child { width: 21%; }
+.sap-compare tr > :last-child { background: #16997910; }
+.sap-compare a { text-decoration: underline; text-underline-offset: .18em; }
+@media(max-width: 540px) {
+  .sap-compare details { padding: .65rem; }
+  .sap-compare :is(td,th) { font-size: .8rem; padding: .4rem .2rem; }
+}

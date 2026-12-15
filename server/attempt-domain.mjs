@@ -180,7 +180,7 @@ export function createAttemptDomain(readBank, options = {}) {
     return {
       id: row.id, source: 'server', status: row.status, examId: config.id, examCode: config.code,
       delivery: attempt.delivery, date: row.completed_at, score: score.scaled, passed: score.passed,
-      percent: percentCorrect(score.correct, attempt.ids.length), domains: score.domains,
+      percent: percentCorrect(score.correct, score.scoredCount ?? attempt.ids.length), domains: score.domains,
       timeUsedMs: row.completed_at - attempt.startedAt, checkinMs: attempt.checkinMs ?? 0, incidents: attempt.incidents.length,
     };
   }

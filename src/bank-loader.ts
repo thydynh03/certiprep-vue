@@ -4,6 +4,14 @@ import { importedBankLoaders } from './imported-bank-loaders';
 
 /** Each bank is a separate chunk, fetched on demand instead of living in the main bundle. */
 const loaders: Record<string, () => Promise<{ default: unknown }>> = {
+  'sap-c03-a': () => import('./data/exams/sap-c03-a.json'),
+  'sap-c03-b': () => import('./data/exams/sap-c03-b.json'),
+  'sap-c03-c': () => import('./data/exams/sap-c03-c.json'),
+  'sap-c03-d': () => import('./data/exams/sap-c03-d.json'),
+  'sap-c03-1': () => import('./data/exams/sap-c03-1.json'),
+  'sap-c03-2': () => import('./data/exams/sap-c03-2.json'),
+  'sap-c03-3': () => import('./data/exams/sap-c03-3.json'),
+  'sap-c03-4': () => import('./data/exams/sap-c03-4.json'),
   demo: () => import('./data/exams/demo-advanced.json'),
   'saa-c03-2': () => import('./data/exams/saa-c03-2.json'),
   'saa-c03-3': () => import('./data/exams/saa-c03-3.json'),

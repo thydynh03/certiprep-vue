@@ -325,7 +325,7 @@ export default function AccountPortal({ initialAdmin = false, children }: {
       <a className="workspace-brand" href="/">{t('app.brand')}</a>
       <div className="workspace-tools">
         <GlobalControls />
-        <Announcements />
+        <Announcements accountId={session.user.id} />
       </div>
       <nav className="workspace-actions" aria-label={t('auth.accountActions')}>
         <a className="account-profile-link" href="/profile" title={session.user.displayName}>{session.user.displayName}</a>
