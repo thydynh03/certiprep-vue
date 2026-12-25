@@ -10,7 +10,7 @@ test('catalog updates show the roadmap and send a request to the admin audit', a
   await page.goto('/');
   await page.getByRole('button', { name: 'View updates' }).click();
   const dialog = page.getByRole('dialog', { name: 'Certification updates' });
-  await expect(dialog.getByText('SAA-C03', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('listitem').filter({ hasText: 'AWS Certified Solutions Architect' }).first()).toBeVisible();
   await dialog.getByText('In progress and planned', { exact: true }).click();
   await expect(dialog.getByRole('listitem').filter({ hasText: 'Claude Certified Architect: Foundations' })).toBeVisible();
   await dialog.getByLabel('Certification name or code').fill('SOA-C03');

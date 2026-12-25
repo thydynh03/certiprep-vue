@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { examConfigs, examPlan, sapSets } from './data/exams';
+import { examConfigs, examPlan, reviewSets, sapSets } from './data/exams';
 import type { ExamConfig } from './data/exams';
 import { importedExamMeta } from './data/exams/imported';
 import { useI18n } from './i18n';
@@ -113,6 +113,10 @@ const ACTIVE_META: Record<string, CertMeta> = {
   ...Object.fromEntries(sapSets.map(set => [set.id, {
     provider: 'aws', tier: 'Professional', badge: '/logos/badges/sap-c02.png',
     baseTitle: 'AWS Certified Solutions Architect - Professional', setLabel: set.setLabel,
+  } satisfies CertMeta])),
+  ...Object.fromEntries(reviewSets.map(set => [set.id, {
+    provider: 'aws', tier: 'Associate', badge: '/logos/badges/saa-c03.png',
+    baseTitle: 'AWS Certified Solutions Architect - Associate', setLabel: set.setLabel,
   } satisfies CertMeta])),
   ...importedExamMeta,
 };

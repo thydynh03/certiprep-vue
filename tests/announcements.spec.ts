@@ -26,6 +26,14 @@ test('the bell is signed-in only and read status follows the account', async ({ 
   await page.keyboard.press('Escape');
   await expect(dropdown).toBeHidden();
   await bell.click();
+  await expect(dropdown.getByRole('article').first().getByRole('heading')).toHaveText(/new practice sets: /);
+  await dropdown.getByRole('button', { name: 'View added exams' }).click();
+  const release = page.getByRole('dialog', { name: /new practice sets: / });
+  await expect(release.getByRole('link', { name: 'SAA-C03' }).first()).toHaveAttribute('href', '/courses/SAA-C03');
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await release.getByRole('button', { name: 'Close' }).click();
+  await expect(bell).toBeFocused();
+  await bell.click();
   await dropdown.getByRole('button', { name: 'Read recommendation' }).click();
   const dialog = page.getByRole('dialog', { name: 'Read English practice questions with more confidence' });
   await expect(dialog.getByRole('img', { name: 'Swipelate' })).toBeVisible();

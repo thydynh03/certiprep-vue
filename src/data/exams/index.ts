@@ -11,6 +11,14 @@ export const sapSets = ['A', 'B', 'C', 'D', '1', '2', '3', '4'].map((label, i) =
     minutes: mock ? 180 : 120, count: mock ? 75 : 50, passScore: 750, domains: sapDomains };
 });
 
+/** Original SAA-C03 review questions, five full-length sets. */
+export const reviewSets = [1, 2, 3, 4, 5].map(n => ({
+  id: `saa-c03-review-${n}`, code: 'SAA-C03', setLabel: `CertiPrep — Review Set ${n}`,
+  title: `AWS Certified Solutions Architect - Associate (Review Set ${n})`,
+  minutes: 130, count: 65, passScore: 720,
+  domains: ['Design Secure Architectures', 'Design Resilient Architectures', 'Design High-Performing Architectures', 'Design Cost-Optimized Architectures'],
+}));
+
 export const examConfigs: ExamConfig[] = [
   { id: 'saa-c03', title: 'AWS Certified Solutions Architect - Associate', code: 'SAA-C03', minutes: 130, count: 65, passScore: 720, domains: ['Design Secure Architectures', 'Design Resilient Architectures', 'Design High-Performing Architectures', 'Design Cost-Optimized Architectures'] },
   { id: 'demo', title: 'Advanced question types demo', code: 'DEMO', minutes: 30, count: 10, passScore: 720 },
@@ -46,6 +54,7 @@ export const examConfigs: ExamConfig[] = [
   { id: 'ai-102', title: 'Microsoft Azure AI Engineer Associate (legacy practice)', code: 'AI-102', minutes: 100, count: 40, passScore: 700, domains: ['Plan and manage an Azure AI solution', 'Implement generative AI solutions', 'Implement agentic solutions', 'Implement computer vision solutions', 'Implement natural language processing solutions', 'Implement knowledge mining and information extraction solutions'] },
   { id: 'gcp-cdl', title: 'Google Cloud Digital Leader', code: 'GCP-CDL', minutes: 90, count: 50, passScore: 700, passPercent: 70, domains: ['Digital Transformation with Google Cloud', 'Exploring Data Transformation with Google Cloud', 'Innovating with Google Cloud Artificial Intelligence', 'Modernize Infrastructure and Applications with Google Cloud', 'Trust and Security with Google Cloud', 'Scaling with Google Cloud Operations'] },
   ...sapSets,
+  ...reviewSets,
   ...importedExamConfigs,
 ];
 export const caseStudies: Record<string, Record<string, string>> = {

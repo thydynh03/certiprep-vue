@@ -1,5 +1,12 @@
 # Progress
 
+## 2026-12-25 · SAA-C03 review sets
+
+- Added five original 65-question SAA-C03 sets (`saa-c03-review-1` to `-5`) with Vietnamese explanations and AWS documentation links. They are bundled, so they need no R2 upload.
+- Topics cover 298 questions of a public review playlist that the app lacked, plus 30 gaps in the exam guide. Wording is new. `data/saa-c03-playlist-map.md` (git-ignored) maps all 762 playlist questions to app sets.
+- Every question was solved blind and all 325 keys matched. Two review passes then made 66 corrections, mostly facts that changed in 2026, and changed no key.
+- The bell and the catalog now list every bank release by date, newest first. `REVIEW_SETS_RELEASE` in `release-notes.ts` must match the actual release day.
+
 ## 2026-12-15 · SAP-C03 pilot
 
 - Added the [AWS Professional comparison](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/sap-03-comparison.html) on both catalog pages. The bell links to /courses/SAP-C03. The legacy details screen links there too.
