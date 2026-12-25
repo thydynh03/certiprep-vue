@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { AccountRequestError, accountRequest } from './account-client';
 import { usePracticeStorage } from './account-storage';
-import { latestRelease } from './data/exams/release-notes';
+import { bankReleases, latestRelease } from './data/exams/release-notes';
 import { useI18n } from './i18n';
+import ReleaseBankList from './ReleaseBankList';
 import './catalog-updates.css';
 
 const roadmap = [
@@ -36,7 +37,6 @@ export default function CatalogUpdates({ available, active, guest = false }: { a
     try { return local.getItem(updatesKey); } catch { return null; }
   });
   const [open, setOpen] = useState(false);
-  const [showAllRecent, setShowAllRecent] = useState(false);
   const [showAllAvailable, setShowAllAvailable] = useState(false);
   const [certification, setCertification] = useState('');
   const [note, setNote] = useState('');
@@ -104,19 +104,14 @@ export default function CatalogUpdates({ available, active, guest = false }: { a
       </header>
       <details open>
         <summary>{t('updates.recentlyAdded', { banks: latestRelease.totalBanks, questions: latestRelease.totalQuestions })}</summary>
-        <p className="catalog-updates-breakdown">{t('notice.banksBreakdown', latestRelease.byProvider)} · {latestRelease.date}</p>
-        <ul>{(showAllRecent ? latestRelease.entries : latestRelease.entries.slice(0, RECENT_PREVIEW_COUNT)).map(item => <li key={item.id}>
-          <strong>{item.code}</strong> {item.title}
-          <span>{t('updates.questionsCount', { count: item.totalQuestions })}</span>
-        </li>)}</ul>
-        {latestRelease.entries.length > RECENT_PREVIEW_COUNT && (
-          <button type="button" className="text-link catalog-updates-toggle" onClick={() => setShowAllRecent(prev => !prev)}>
-            {showAllRecent
-              ? t('updates.showLess')
-              : t('updates.showMore', { count: latestRelease.entries.length - RECENT_PREVIEW_COUNT })}
-          </button>
-        )}
+        <p className="catalog-updates-breakdown">{latestRelease.breakdown} · {latestRelease.date}</p>
+        <ReleaseBankList release={latestRelease} preview={RECENT_PREVIEW_COUNT} toggleClass="catalog-updates-toggle" />
       </details>
+      {bankReleases.slice(1).map(release => <details key={release.date}>
+        <summary>{t('updates.earlierRelease', { date: release.date, banks: release.totalBanks, questions: release.totalQuestions })}</summary>
+        <p className="catalog-updates-breakdown">{release.breakdown}</p>
+        <ReleaseBankList release={release} preview={RECENT_PREVIEW_COUNT} toggleClass="catalog-updates-toggle" />
+      </details>)}
       <details open>
         <summary>{t('updates.availableNow', { count: available.length })}</summary>
         <ul>{(showAllAvailable ? available : available.slice(0, AVAILABLE_PREVIEW_COUNT)).map(cert => <li key={cert.code}>

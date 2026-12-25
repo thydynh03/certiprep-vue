@@ -15,7 +15,12 @@ async function listen(server: Server) {
   return `http://127.0.0.1:${address.port}`;
 }
 
-function stop(server: Server) { return new Promise<void>(resolve => server.close(() => resolve())); }
+function stop(server: Server) {
+  const stopped = new Promise<void>(resolve => server.close(() => resolve()));
+  // The page is still open here, and close() alone waits for the browser to release its connections.
+  server.closeAllConnections();
+  return stopped;
+}
 
 test('a real browser exports connected browser, API and database spans', async ({ page }) => {
   test.skip(process.env.CERTIPREP_BROWSER_RUNTIME === 'edge', 'Node OTLP export is checked in the baseline suite. Edge trace correlation is verified in the admin test.');
@@ -51,7 +56,7 @@ test('a real browser exports connected browser, API and database spans', async (
     expect(database?.parentSpanId).toBe(http?.spanId);
   } finally {
     runtime.stopRelay();
-    runtime.server.close();
+    await stop(runtime.server);
     await runtime.closed;
     await stop(collector);
   }

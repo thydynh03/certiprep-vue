@@ -1,0 +1,2129 @@
+[
+ {
+  "id": "saa-review-4-01",
+  "domain": "Design Secure Architectures",
+  "topic": "S3 Block Public Access toàn account kèm SCP",
+  "stem": "An architecture studio keeps unbuilt project drawings in Amazon S3, in a member account of its AWS organization. Project teams have administrator rights there and create buckets freely. A drawing leaked last year because a team made its bucket readable by everyone. The studio wants public exposure to be impossible in this account, for old and new buckets, even if a local administrator tries to allow it. What should be implemented?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Amazon Macie in the account, with an alert to the security team whenever a bucket is reported as publicly accessible"
+   },
+   {
+    "key": "B",
+    "text": "S3 Block Public Access for the whole account, with an SCP that denies changes to the account-level setting"
+   },
+   {
+    "key": "C",
+    "text": "An AWS Config rule for public buckets, with an automatic remediation action that removes the public access again"
+   },
+   {
+    "key": "D",
+    "text": "A bucket policy on every existing bucket that denies anonymous requests, maintained by each project team"
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Block Public Access ở cấp account ghi đè mọi ACL và bucket policy công khai, cho cả bucket cũ và mới. SCP chặn việc tắt thiết lập này, kể cả với administrator của member account.\nA — Macie báo sau khi bucket đã công khai. Đề cần ngăn từ đầu.\nC — Tự sửa sau khi phát hiện vẫn để lại khoảng thời gian bản vẽ bị lộ, và administrator có thể tắt rule.\nD — Bucket mới sẽ không có policy này, và các nhóm có quyền sửa hoặc xóa policy của chính họ.\nGhi nhớ: Ngăn công khai S3 thì dùng Block Public Access cấp account. Ngăn người trong account tắt nó thì thêm SCP.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+   "https://docs.aws.amazon.com/managedservices/latest/userguide/scp-library-compliance.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-02",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Bật tắt instance theo lịch bằng Instance Scheduler",
+  "stem": "A dental clinic group processes the day's X-ray images on 12 Amazon EC2 instances between 19:00 and 23:00. The instances do nothing at other times, and the images on their EBS volumes must be kept. A run that is interrupted cannot be finished before the clinics open. An administrator currently starts and stops the instances by hand and sometimes forgets. The group wants an automated solution with the LOWEST compute cost. Which solution should a solutions architect choose?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Purchase Standard Reserved Instances for the 12 instances and leave them running throughout the day."
+   },
+   {
+    "key": "B",
+    "text": "Deploy Instance Scheduler on AWS, tag the 12 instances, and define a daily schedule for the evening hours."
+   },
+   {
+    "key": "C",
+    "text": "Replace the 12 instances with Spot Instances that are requested automatically at the start of each evening."
+   },
+   {
+    "key": "D",
+    "text": "Place the instances in an Auto Scaling group with target tracking and a minimum size of two instances."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Instance Scheduler on AWS đọc tag và tự bật, tắt instance theo lịch. Tiền compute chỉ phát sinh khoảng bốn giờ mỗi ngày, dữ liệu trên EBS vẫn còn, và không cần ai thao tác tay.\nA — Reserved Instance tính cho mọi giờ của kỳ hạn, trong khi 20 giờ mỗi ngày không dùng tới.\nC — Spot có thể bị thu hồi giữa buổi tối, và lần chạy bị ngắt sẽ không kịp trước giờ mở cửa.\nD — Minimum hai máy nên luôn có máy chạy không suốt cả ngày. Máy bị scale-in còn bị terminate, không giữ được ổ đĩa như khi stop.\nGhi nhớ: Khung giờ cố định mỗi ngày, không được gián đoạn thì dùng On-Demand và tắt theo lịch.",
+  "references": [
+   "https://docs.aws.amazon.com/solutions/latest/instance-scheduler-on-aws/solution-overview.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-03",
+  "domain": "Design High-Performing Architectures",
+  "topic": "CloudFront Origin Shield giảm tải cho origin",
+  "stem": "An online tutoring service delivers lesson pages through Amazon CloudFront to students in Asia, Europe, and the Americas. The origin assembles each page with a slow report engine. Logs show that the same cacheable page is requested from the origin many times, once for each regional edge cache, even though it changes only weekly. The service wants the origin to do less repeated work without any change to URLs or to page freshness. What should a solutions architect do?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Enable CloudFront Origin Shield in the AWS Region that has the lowest latency to the origin."
+   },
+   {
+    "key": "B",
+    "text": "Place AWS Global Accelerator between the CloudFront distribution and the origin to shorten the path."
+   },
+   {
+    "key": "C",
+    "text": "Reduce the maximum time to live in the cache policy so that edge locations refresh the pages sooner."
+   },
+   {
+    "key": "D",
+    "text": "Add more origin servers behind a load balancer and distribute the page requests evenly among them."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Origin Shield là một lớp cache chung đứng trước origin. Mọi regional edge cache đều hỏi lớp này trước, nên cùng một trang thường chỉ phải lấy từ origin một lần. URL và TTL không đổi.\nB — Global Accelerator cải thiện đường mạng nhưng không cache gì, nên origin vẫn nhận đủ các request trùng lặp.\nC — TTL ngắn hơn khiến trang hết hạn sớm và origin phải dựng lại nhiều lần hơn.\nD — Thêm máy chủ chỉ chia nhỏ phần việc lặp, còn tổng khối lượng việc không giảm.\nGhi nhớ: Người xem ở nhiều châu lục mà origin bị hỏi lặp cùng một object thì bật Origin Shield.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-04",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Site-to-Site VPN cho kết nối hybrid nhanh, tải thấp",
+  "stem": "A recruitment agency must connect its data center to a new VPC by the end of the week. Thirty office applications will exchange less than 5 GB a day with the VPC, and short variations in latency are acceptable. All traffic must be encrypted in transit. The data center already has an internet connection and a router that supports IPsec. Which solution will meet these requirements at the LOWEST cost?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Order an AWS Direct Connect dedicated connection and create a private virtual interface to the VPC."
+   },
+   {
+    "key": "B",
+    "text": "Install AWS Client VPN software on every application server and connect each server to a Client VPN endpoint."
+   },
+   {
+    "key": "C",
+    "text": "Create an AWS Site-to-Site VPN connection between the router and a virtual private gateway on the VPC."
+   },
+   {
+    "key": "D",
+    "text": "Create a transit gateway, attach the VPC to it, and add the data center address range to its route table."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Site-to-Site VPN chạy IPsec trên đường internet có sẵn, nên mã hóa ngay và dựng được trong ngày. Chi phí chủ yếu là phí kết nối theo giờ cùng một ít dữ liệu đi ra, hợp với chưa tới 5 GB mỗi ngày.\nA — Lắp đường Direct Connect mất nhiều tuần, chi phí cố định cao, và mặc định không mã hóa.\nB — Client VPN dành cho thiết bị của từng người dùng. Kết nối 30 máy chủ riêng lẻ vừa đắt vừa khó quản lý.\nD — Transit gateway là bộ định tuyến trung tâm. Khi chưa có VPN hay Direct Connect attachment thì nó không nối được tới data center.\nGhi nhớ: Kết nối hybrid nhanh, rẻ, có mã hóa, lưu lượng thấp thì chọn Site-to-Site VPN.",
+  "references": [
+   "https://docs.aws.amazon.com/vpn/latest/s2svpn/VPC_VPN.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-05",
+  "domain": "Design Resilient Architectures",
+  "topic": "Region thứ hai dựng sẵn với DynamoDB global table",
+  "stem": "A car rental company runs its reservation service on stateless EC2 instances that Auto Scaling manages and one Application Load Balancer serves. Reservations are stored in one Amazon DynamoDB table. The company must keep taking reservations if the whole Region is lost, and the switch to a second Region should take only as long as DNS needs to react. Which solution gives the shortest interruption?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Store CloudFormation templates and AMIs in the second Region, turn on global tables, and launch the stack there once the outage is confirmed."
+   },
+   {
+    "key": "B",
+    "text": "Run a load balancer and Auto Scaling group in the second Region, turn on global tables, and use Route 53 failover with health checks."
+   },
+   {
+    "key": "C",
+    "text": "Run a load balancer and Auto Scaling group in the second Region, and restore the latest table backup there when Route 53 detects a failure."
+   },
+   {
+    "key": "D",
+    "text": "Launch extra instances in the second Region, register them with the existing load balancer, and add a DynamoDB Accelerator cluster."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Load balancer, Auto Scaling group và dữ liệu đều đã chạy sẵn ở Region thứ hai nhờ global table. Khi health check thất bại, việc duy nhất còn lại là Route 53 đổi câu trả lời DNS.\nA — Dữ liệu có sẵn, nhưng phải chờ xác nhận rồi dựng stack nên gián đoạn dài hơn nhiều so với thời gian đổi DNS.\nC — Restore bảng từ backup mất thời gian và mất các đặt xe mới nhất.\nD — Application Load Balancer là dịch vụ theo Region, nên sẽ mất cùng Region đầu tiên. DAX chỉ là cache, không sao chép dữ liệu sang Region khác.\nGhi nhớ: Muốn gián đoạn ngắn nhất khi mất Region thì compute và dữ liệu phải có sẵn ở Region thứ hai; DynamoDB dùng global table.",
+  "references": [
+   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html",
+   "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-types.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-06",
+  "domain": "Design Resilient Architectures",
+  "topic": "Multi-AZ DB cluster có standby đọc được",
+  "stem": "A satellite imaging company records image orders in a single Amazon RDS for MySQL DB instance. Analysts run long ad hoc queries during the day, which slow down order entry, and they rarely repeat a query. The company wants the database to survive the loss of an Availability Zone automatically and wants analyst queries kept away from the writer. Results may be a few seconds old. It prefers one RDS deployment over several separate components. Which solution fits?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Convert the database to a Multi-AZ DB instance deployment, and connect the analysts to the standby in the second zone."
+   },
+   {
+    "key": "B",
+    "text": "Migrate the database to a Multi-AZ DB cluster deployment, and connect the analysts to the cluster's reader endpoint."
+   },
+   {
+    "key": "C",
+    "text": "Move the database to a memory-optimized instance class with more vCPUs, and limit the analysts to a separate database user."
+   },
+   {
+    "key": "D",
+    "text": "Convert the database to a Multi-AZ DB instance deployment, and store analyst query results in Amazon ElastiCache."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Multi-AZ DB cluster gồm một writer và hai standby đọc được ở ba AZ. Nếu mất một AZ, cluster tự failover. Nhà phân tích dùng reader endpoint nên không làm chậm việc nhập đơn, và độ trễ vài giây là chấp nhận được.\nA — Standby của Multi-AZ DB instance không nhận kết nối nào, nên nhà phân tích không truy vấn được.\nC — Một instance dù lớn vẫn là một điểm lỗi duy nhất, và hai loại tải vẫn tranh nhau tài nguyên.\nD — Failover được giải quyết, nhưng truy vấn hiếm khi lặp lại nên cache gần như không có hit, tải vẫn dồn về writer.\nGhi nhớ: Một deployment vừa tự failover vừa đọc được trên standby thì là Multi-AZ DB cluster, không phải Multi-AZ DB instance.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts.html",
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/multi-az-db-clusters-concepts-connection-management.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-07",
+  "domain": "Design Secure Architectures",
+  "topic": "Custom identity broker với STS cho directory không SAML",
+  "stem": "An electric utility keeps 900 staff logins in a home-grown user directory. The directory exposes only a proprietary verification API and supports neither SAML nor OpenID Connect, and it will not be replaced. Engineers must open the AWS Management Console with those same logins, receive credentials that expire within hours, and never have a second identity to manage. How should a solutions architect provide this access?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create an IAM SAML identity provider that points to the directory, and let engineers assume a role with AssumeRoleWithSAML."
+   },
+   {
+    "key": "B",
+    "text": "Set the directory as the external identity provider of AWS IAM Identity Center, and assign permission sets to its groups."
+   },
+   {
+    "key": "C",
+    "text": "Import the 900 logins as IAM users with a script, and rotate their console passwords and access keys every few hours."
+   },
+   {
+    "key": "D",
+    "text": "Build a broker that verifies the login against the directory, calls AWS STS AssumeRole, and returns a console sign-in URL."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Khi directory không nói được giao thức federation chuẩn, cần một identity broker đứng giữa. Broker kiểm tra đăng nhập qua API riêng, gọi AssumeRole để lấy credentials tạm thời rồi tạo URL đăng nhập console. Không phát sinh IAM user nào.\nA — IAM SAML provider cần SAML assertion có chữ ký, thứ mà directory này không tạo được.\nB — IAM Identity Center nhận external identity provider qua SAML 2.0, nên directory này cũng không kết nối trực tiếp được.\nC — Tạo IAM user sinh ra danh tính thứ hai cho mỗi người và credentials dài hạn, trái cả hai yêu cầu.\nGhi nhớ: Directory không hỗ trợ SAML hay OIDC thì viết custom identity broker gọi STS.",
+  "references": [
+   "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_enable-console-custom-url.html",
+   "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_federated-users.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-08",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Tối ưu memory Lambda cho tác vụ nặng CPU",
+  "stem": "A law firm uses an AWS Lambda function with 512 MB of memory to encrypt and hash scanned evidence files. Metrics show that execution time is limited entirely by CPU, while memory use stays below 200 MB. Hundreds of copies run at once, and other functions in the account sometimes take the concurrency that this function needs. The firm wants to lower the cost of each run, keep latency stable, and pay nothing for idle capacity. What should a solutions architect do?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Set reserved concurrency for the function and raise its memory to the value that AWS Compute Optimizer recommends."
+   },
+   {
+    "key": "B",
+    "text": "Set provisioned concurrency for the function and reduce its memory to 256 MB to match the observed use."
+   },
+   {
+    "key": "C",
+    "text": "Reduce the function's memory to 256 MB and request a higher concurrency quota for the whole AWS account."
+   },
+   {
+    "key": "D",
+    "text": "Increase the function's timeout and ephemeral storage and leave the memory and concurrency settings as they are."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Lambda cấp CPU theo tỷ lệ memory. Tác vụ nghẽn CPU sẽ xong nhanh hơn khi tăng memory, nên tổng chi phí mỗi lần chạy có thể giảm. Compute Optimizer gợi ý mức hợp lý. Reserved concurrency giữ chỗ cho function này mà không tính thêm phí.\nB — Provisioned concurrency tính tiền cả khi rảnh, và 256 MB làm CPU ít đi nên chạy lâu hơn.\nC — Giảm memory cũng giảm CPU, thời gian tăng và mất phần tiết kiệm. Tăng quota không bảo đảm chỗ riêng cho function này.\nD — Timeout dài hơn và ổ tạm lớn hơn không làm phép tính nhanh hơn.\nGhi nhớ: Lambda nghẽn CPU thì tăng memory; giữ chỗ miễn phí là reserved concurrency, còn provisioned thì mất tiền.",
+  "references": [
+   "https://docs.aws.amazon.com/lambda/latest/dg/configuration-memory.html",
+   "https://docs.aws.amazon.com/lambda/latest/dg/configuration-concurrency.html",
+   "https://docs.aws.amazon.com/compute-optimizer/latest/ug/view-lambda-recommendations.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-09",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "CloudFront giảm chi phí truy xuất và truyền tải S3",
+  "stem": "A seaport operator stores nautical charts in S3 Standard-IA, which suits most of the collection. A few hundred popular charts, however, are downloaded thousands of times a day by registered shipping agents in many countries. Retrieval fees and data transfer out now exceed the storage cost. Agents have no AWS accounts, only registered agents may download, and charts must open without delay. Which solution will reduce the total cost and meet these requirements?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Enable S3 Transfer Acceleration and give registered agents presigned URLs for the accelerated bucket endpoint."
+   },
+   {
+    "key": "B",
+    "text": "Enable Requester Pays on the bucket so that registered agents pay for their own requests and transfer."
+   },
+   {
+    "key": "C",
+    "text": "Serve the charts through Amazon CloudFront with signed URLs and keep the objects in their current storage class."
+   },
+   {
+    "key": "D",
+    "text": "Move the charts to S3 Glacier Flexible Retrieval and give registered agents presigned URLs after a restore."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Bản đồ phổ biến được trả từ cache của CloudFront, nên S3 ít bị đọc hơn và phí truy xuất, phí request giảm. Dữ liệu từ S3 sang CloudFront không tính phí truyền. Signed URL giới hạn cho đại lý đã đăng ký.\nA — Transfer Acceleration cộng thêm phí theo GB, còn phí truy xuất vẫn giữ nguyên ở mỗi lượt tải.\nB — Requester Pays đòi người tải có tài khoản AWS và ký request, trong khi các đại lý không có tài khoản.\nD — Restore mất vài phút đến vài giờ, bản đồ không mở ngay được.\nGhi nhớ: Một nhóm nhỏ object bị tải lặp nhiều lần thì đặt CloudFront trước S3 để giảm cả phí truy xuất lẫn phí truyền.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-signed-urls.html",
+   "https://aws.amazon.com/cloudfront/pricing/"
+  ]
+ },
+ {
+  "id": "saa-review-4-10",
+  "domain": "Design Secure Architectures",
+  "topic": "Nhóm IAM Identity Center và permission set cho S3",
+  "stem": "An insurance company already uses IAM Identity Center, synchronized with its corporate directory, for sign-in to several AWS accounts. Thirty claims assessors, who often work from customer sites, must now browse and download files in one Amazon S3 bucket. They must use their existing sign-in, and the company does not want to issue keys or operate extra servers. What is the leanest way to give them access?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create an IAM user for each assessor in the bucket's account, and allow access to the bucket through an IAM group."
+   },
+   {
+    "key": "B",
+    "text": "Generate presigned URLs for the files every morning, and email the list of links to the assessors."
+   },
+   {
+    "key": "C",
+    "text": "Create an AWS Transfer Family SFTP server for the bucket, with a service-managed user for each assessor."
+   },
+   {
+    "key": "D",
+    "text": "Assign the assessors' group a permission set limited to the bucket in that account, and let them use the AWS access portal."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Identity Center đã có sẵn người dùng từ directory. Chỉ cần gán group với một permission set giới hạn trong bucket, nhân viên giám định đăng nhập như cũ qua access portal và nhận credential tạm thời.\nA — Tạo thêm 30 danh tính và mật khẩu riêng, không dùng được cách đăng nhập hiện có.\nB — Ai có link cũng tải được trong thời gian link còn hiệu lực, lại phải tạo lại mỗi sáng.\nC — Thêm một server endpoint tính phí theo giờ và một kho người dùng thứ hai phải quản lý.\nGhi nhớ: Đã có IAM Identity Center thì cấp quyền cho nhân viên bằng group cộng permission set, không tạo IAM user.",
+  "references": [
+   "https://docs.aws.amazon.com/singlesignon/latest/userguide/permissionsetsconcept.html",
+   "https://docs.aws.amazon.com/singlesignon/latest/userguide/using-the-portal.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-11",
+  "domain": "Design Secure Architectures",
+  "topic": "Route và network ACL khi dùng VPC peering",
+  "stem": "A call center operator has peered its telephony VPC with a records VPC, and the peering connection shows the Active status. Telephony servers in private subnets still time out when they connect to an Amazon RDS for MySQL instance in the records VPC. The security groups on both ends already allow the traffic. The records subnets use a custom network ACL. Which two items should be checked and corrected? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "Whether the route tables in both VPCs send the other VPC's CIDR range to the peering connection"
+   },
+   {
+    "key": "B",
+    "text": "Whether the custom network ACL allows port 3306 inbound and ephemeral ports outbound for the telephony CIDR range"
+   },
+   {
+    "key": "C",
+    "text": "Whether a second peering connection exists that was requested from the records VPC to the telephony VPC"
+   },
+   {
+    "key": "D",
+    "text": "Whether the records VPC has an internet gateway and a default route for replies to the telephony servers"
+   },
+   {
+    "key": "E",
+    "text": "Whether the RDS instance is a Multi-AZ deployment with a standby in the telephony servers' Availability Zone"
+   }
+  ],
+  "answer": [
+   "A",
+   "B"
+  ],
+  "multi": true,
+  "explanation": "Đáp án A, B. Peering ở trạng thái Active chưa tự thêm route, nên cả hai VPC phải có route tới CIDR của bên kia. Network ACL là stateless, vì vậy phải mở cả chiều vào cổng 3306 lẫn chiều ra ephemeral port cho gói trả lời.\nC — Một peering connection đã dùng cho cả hai chiều. AWS cũng không cho tạo thêm kết nối thứ hai giữa cùng hai VPC.\nD — Peering đi bằng IP private trong mạng AWS. Internet gateway không tham gia vào đường này.\nE — Multi-AZ giúp tăng tính sẵn sàng. Nó không quyết định việc kết nối có tới được hay không.\nGhi nhớ: Peering đã Active mà vẫn timeout thì xem theo thứ tự: route hai phía, security group, network ACL cả hai chiều.",
+  "references": [
+   "https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-routing.html",
+   "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-12",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Read replica RDS for SQL Server cho báo cáo",
+  "stem": "A hotel chain runs its room reservations and its revenue reports on one Microsoft SQL Server Enterprise Edition server that it manages itself. Reports that scan three years of data delay check-ins every morning. The chain wants AWS to take over patching and backups, wants the reports on separate compute with read-only access, and has no budget to rewrite T-SQL code. Report data may lag by a minute. Which migration target should be chosen?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Amazon RDS for SQL Server Enterprise Edition in a Multi-AZ deployment, with the reports directed at the standby instance"
+   },
+   {
+    "key": "B",
+    "text": "SQL Server Enterprise Edition on Amazon EC2 with an Always On availability group and a readable secondary for the reports"
+   },
+   {
+    "key": "C",
+    "text": "Amazon RDS for SQL Server Enterprise Edition with a read replica, and with the reports directed at the replica endpoint"
+   },
+   {
+    "key": "D",
+    "text": "Amazon Aurora PostgreSQL with one Aurora Replica, and with the reports directed at the reader endpoint of the cluster"
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. RDS for SQL Server lo vá lỗi và backup, giữ nguyên engine nên không phải sửa T-SQL. Read replica có compute riêng để chạy báo cáo, không làm chậm check-in. Read replica cho SQL Server chỉ có ở Enterprise Edition, đúng bản khách sạn đang dùng.\nA — Standby trong Multi-AZ của RDS for SQL Server không nhận truy vấn, chỉ chờ failover.\nB — Có bản phụ đọc được, nhưng hệ điều hành, cluster, vá lỗi và backup vẫn do khách sạn tự làm.\nD — Đổi sang PostgreSQL buộc chuyển schema và viết lại T-SQL, trong khi không có ngân sách.\nGhi nhớ: SQL Server managed cần tách tải đọc → RDS read replica, và nhớ điều kiện Enterprise Edition.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/SQLServer.ReadReplicas.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-13",
+  "domain": "Design Resilient Architectures",
+  "topic": "Well-Architected Tool để đánh giá workload",
+  "stem": "A fashion label's order platform has grown for three years without a formal design review. The technology director wants to examine this one platform against AWS best practices in all areas, from security and reliability to cost and sustainability. The review should capture the team's design decisions, rank the risks, and produce an improvement plan that can be compared with a second review in six months. Which service should the team use?",
+  "options": [
+   {
+    "key": "A",
+    "text": "AWS Trusted Advisor, with a weekly report of its checks for the whole account"
+   },
+   {
+    "key": "B",
+    "text": "AWS Config, with a conformance pack that evaluates the platform's resources"
+   },
+   {
+    "key": "C",
+    "text": "Amazon Inspector, with continuous scans of the platform's instances and images"
+   },
+   {
+    "key": "D",
+    "text": "AWS Well-Architected Tool, with the platform defined as a workload and a saved milestone"
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Well-Architected Tool cho định nghĩa đúng một workload rồi trả lời câu hỏi theo cả sáu pillar. Công cụ chỉ ra rủi ro cao và trung bình, tạo improvement plan, và lưu milestone để so sánh với lần đánh giá sau.\nA — Trusted Advisor chạy các kiểm tra tự động ở mức account, không ghi nhận quyết định thiết kế của một workload.\nB — AWS Config chỉ kiểm tra cấu hình resource theo rule, không đánh giá thiết kế trên mọi pillar hay lập kế hoạch cải tiến.\nC — Inspector chỉ tìm lỗ hổng phần mềm và mức phơi nhiễm mạng, tức một phần nhỏ của security.\nGhi nhớ: Đánh giá thiết kế một workload theo các pillar thì dùng Well-Architected Tool. Kiểm tra tự động cả account thì dùng Trusted Advisor.",
+  "references": [
+   "https://docs.aws.amazon.com/wellarchitected/latest/userguide/workloads.html",
+   "https://docs.aws.amazon.com/wellarchitected/latest/userguide/milestones.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-14",
+  "domain": "Design Secure Architectures",
+  "topic": "EventBridge Pipes lọc và biến đổi message từ queue",
+  "stem": "A budget airline writes turnaround records to an Amazon SQS queue that feeds a single integration. A catering partner subscribes to an Amazon SNS topic and must receive only records whose type is CATERING. Crew names and cost codes inside each record must be removed before publication, and records of other types can be discarded. The airline does not want to write or host integration code. Which solution meets these requirements?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Connect the queue to the topic with Amazon EventBridge Pipes, and configure a filter and an input transformer on the pipe."
+   },
+   {
+    "key": "B",
+    "text": "Run a small Auto Scaling group of EC2 workers that poll the queue, rewrite the records, and publish them to the topic."
+   },
+   {
+    "key": "C",
+    "text": "Publish the full records to the topic instead of the queue, and add a payload-based filter policy to the partner's subscription."
+   },
+   {
+    "key": "D",
+    "text": "Allow the partner's AWS account to receive messages from the queue, and publish a document that lists the fields to ignore."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. EventBridge Pipes nối trực tiếp nguồn SQS với đích SNS mà không cần code. Filter giữ lại record loại CATERING, còn input transformer dựng lại payload chỉ gồm các trường được phép.\nB — Worker trên EC2 làm được việc này, nhưng hãng phải viết code và vận hành máy chủ, đúng điều họ muốn tránh.\nC — Filter policy của SNS chỉ quyết định message nào được giao. Nó không xóa được tên phi hành đoàn hay mã chi phí trong nội dung.\nD — Đối tác sẽ đọc được toàn bộ record, kể cả trường nội bộ và loại record không liên quan.\nGhi nhớ: Nối một nguồn với một đích, cần lọc và cắt bớt trường mà không viết code thì chọn EventBridge Pipes.",
+  "references": [
+   "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes.html",
+   "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-input-transformation.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-15",
+  "domain": "Design Secure Architectures",
+  "topic": "TLS tới RDS bằng CA bundle của AWS",
+  "stem": "A seaport operator records container movements in an Amazon RDS for PostgreSQL database whose storage is already encrypted. The application servers in the same VPC connect without encryption. From now on, every connection must be encrypted, plaintext connections must be refused, and clients must confirm that they are talking to the genuine DB instance. No proxies or other network components may be added. What should a solutions architect do?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Install the RDS certificate bundle on the clients, connect with sslmode=verify-full, and set rds.force_ssl to 1 in the parameter group."
+   },
+   {
+    "key": "B",
+    "text": "Turn on IAM database authentication for the DB instance, and have the clients request a new authentication token for each connection."
+   },
+   {
+    "key": "C",
+    "text": "Request a public certificate in AWS Certificate Manager, attach it to the DB instance endpoint, and connect through the custom domain name."
+   },
+   {
+    "key": "D",
+    "text": "Create a new customer managed KMS key, copy the latest snapshot with that key, and restore the DB instance from the encrypted copy."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Mỗi DB instance của RDS có certificate do Amazon CA ký. Client có RDS certificate bundle và dùng sslmode=verify-full sẽ mã hóa kết nối và xác minh đúng máy chủ. Tham số rds.force_ssl=1 khiến database từ chối kết nối plaintext.\nB — IAM database authentication thay đổi cách đăng nhập. Nó không thay cho việc client xác minh certificate của máy chủ.\nC — RDS không cho gắn certificate ACM của khách hàng vào endpoint của DB instance.\nD — KMS key chỉ mã hóa dữ liệu lưu trữ, vốn đã được mã hóa, và không liên quan tới kết nối của client.\nGhi nhớ: Mã hóa đường truyền tới RDS = CA bundle ở client + tham số bắt buộc SSL ở parameter group.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.SSL.html",
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-16",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Đặt lịch desired capacity trước giờ tăng tải",
+  "stem": "A mobile network operator's shop portal runs in an EC2 Auto Scaling group with a step scaling policy. At 09:00 every day, all shops open and log in within a few minutes. Pages are slow until 09:25 because new instances need time to start. Demand later rises and falls during the day, and the scaling policy handles those changes well. The operator wants fast pages at opening time with the LEAST additional cost. Which change should the operator make to the group?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Raise the minimum capacity of the group permanently to the number of instances that is needed at 09:00."
+   },
+   {
+    "key": "B",
+    "text": "Create a daily scheduled action that raises only the desired capacity shortly before 09:00."
+   },
+   {
+    "key": "C",
+    "text": "Lower the CPU threshold of the step scaling policy so that new instances start at a lighter load."
+   },
+   {
+    "key": "D",
+    "text": "Create a daily scheduled action that sets both minimum and maximum capacity to the 09:00 level until evening."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Scheduled action bật máy trước 09:00, nên máy đã sẵn sàng khi các cửa hàng đăng nhập. Vì minimum và maximum không đổi, step scaling policy vẫn được phép bớt máy khi tải giảm trong ngày.\nA — Hết chậm, nhưng phải trả tiền cho mức cao nhất suốt đêm.\nC — Policy vẫn chỉ phản ứng sau khi tải đã tới. Thời gian khởi động máy vẫn làm người dùng đầu tiên phải chờ.\nD — Khóa minimum bằng maximum đến tối khiến nhóm không thể giảm máy vào giờ vắng, nên tốn thêm.\nGhi nhớ: Tải tăng vào giờ biết trước thì tăng desired capacity theo lịch, phần còn lại để dynamic scaling lo.",
+  "references": [
+   "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-17",
+  "domain": "Design Secure Architectures",
+  "topic": "Proactive control của Control Tower với CloudFormation",
+  "stem": "A sports analytics firm governs 40 accounts with AWS Control Tower, and its teams deploy only through AWS CloudFormation. Last month a stack created an unencrypted Amazon RDS DB instance that existed for an hour before anyone reacted. The firm wants CloudFormation to refuse such a resource before it is created in any account of the target OUs, and it does not want to write its own rules. What should the firm do?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Enable the AWS Control Tower detective controls for RDS storage encryption on the target OUs, and alert the owning team."
+   },
+   {
+    "key": "B",
+    "text": "Deploy an AWS Config managed rule for RDS storage encryption to all accounts, with an automatic remediation action."
+   },
+   {
+    "key": "C",
+    "text": "Enable the AWS Control Tower proactive controls for RDS storage encryption on the target OUs that contain the accounts."
+   },
+   {
+    "key": "D",
+    "text": "Publish a CloudFormation Guard rule set for RDS storage encryption, and ask each team to run it before deployment."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Proactive control của Control Tower hoạt động bằng CloudFormation hook. Hook kiểm tra cấu hình resource trước khi tạo và làm stack thất bại nếu vi phạm. Các control có sẵn trong thư viện và áp cho cả OU.\nA — Detective control dựa trên AWS Config, chỉ báo sau khi resource đã tồn tại.\nB — Config rule kèm remediation cũng xử lý sau khi tạo, nên vẫn có khoảng thời gian database chưa mã hóa tồn tại.\nD — Cách này buộc hãng tự viết rule và dựa vào sự tự giác của từng nhóm, không có gì cưỡng chế.\nGhi nhớ: Chặn trước khi CloudFormation tạo resource là proactive control; phát hiện sau khi tạo là detective control.",
+  "references": [
+   "https://docs.aws.amazon.com/controltower/latest/controlreference/proactive-controls.html",
+   "https://docs.aws.amazon.com/controltower/latest/controlreference/controls.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-18",
+  "domain": "Design Secure Architectures",
+  "topic": "Truy cập S3 từ subnet không có đường ra internet",
+  "stem": "A climate research institute runs simulation nodes in two subnets whose route tables contain only the local route. This isolation is a condition of a data sharing agreement and must stay in place. The nodes have an IAM role that allows access to a results bucket in the same Region, yet every upload to Amazon S3 times out. What should be done so that the uploads succeed?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create a NAT gateway in a new public subnet, and add a default route from the simulation subnets to it."
+   },
+   {
+    "key": "B",
+    "text": "Create a gateway VPC endpoint for Amazon S3, and associate it with the route table of the simulation subnets."
+   },
+   {
+    "key": "C",
+    "text": "Create presigned upload URLs for the results bucket, and have the nodes use them instead of the IAM role."
+   },
+   {
+    "key": "D",
+    "text": "Create a gateway VPC endpoint for Amazon S3 without route table associations, and allow HTTPS in the nodes' security group."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Upload bị timeout vì không có đường mạng tới S3, không phải vì thiếu quyền. Gateway endpoint thêm đúng một route theo prefix list của S3, còn subnet vẫn đóng với mọi nơi khác.\nA — Default route qua NAT gateway mở đường ra internet, phá vỡ điều kiện cô lập trong thỏa thuận.\nC — Presigned URL chỉ thay cách cấp quyền. Request vẫn phải tới được S3, mà subnet chưa có đường đi.\nD — Endpoint chưa gắn route table thì không có route nào dẫn tới nó, nên upload vẫn timeout.\nGhi nhớ: Timeout thường là lỗi đường mạng, Access Denied mới là lỗi quyền. Subnet cô lập cần S3 thì thêm gateway endpoint và gắn route table.",
+  "references": [
+   "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html",
+   "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-19",
+  "domain": "Design Resilient Architectures",
+  "topic": "AWS Backup cho retention vượt giới hạn RDS",
+  "stem": "A freight logistics company runs its booking ledger on Amazon RDS for MariaDB. Auditors ask for a restorable daily copy from any day of the past 13 months. Operations staff also need to restore the database to any second within the last three weeks after a faulty data load. Everything must run automatically without scripts. Which solution satisfies both requests?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Set the automated backup retention period of the DB instance to 13 months, and use point-in-time restore for both requests."
+   },
+   {
+    "key": "B",
+    "text": "Create an AWS Backup plan with a continuous backup rule for three weeks and a daily snapshot rule kept for 13 months."
+   },
+   {
+    "key": "C",
+    "text": "Create a cross-Region read replica for the operations staff, and keep it running for 13 months to serve the auditors."
+   },
+   {
+    "key": "D",
+    "text": "Export a DB snapshot to Amazon S3 every day, and keep the exported files for 13 months under a lifecycle rule."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Một backup plan của AWS Backup chứa được nhiều rule. Rule continuous backup cho phép khôi phục tới từng giây trong ba tuần gần nhất, còn rule snapshot hằng ngày giữ bản sao tới 13 tháng.\nA — Automated backup của RDS chỉ giữ tối đa 35 ngày, không đặt được 13 tháng.\nC — Read replica luôn phản ánh trạng thái hiện tại, kể cả lần nạp dữ liệu sai, và không lưu trạng thái của ngày cũ.\nD — Export ra S3 tạo file Parquet để phân tích, không restore trực tiếp thành database, cũng không quay về một giây bất kỳ.\nGhi nhớ: Vừa cần point-in-time ngắn hạn vừa cần giữ quá 35 ngày thì dùng AWS Backup với hai rule.",
+  "references": [
+   "https://docs.aws.amazon.com/aws-backup/latest/devguide/point-in-time-recovery.html",
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-20",
+  "domain": "Design High-Performing Architectures",
+  "topic": "NLB cho UDP với Auto Scaling",
+  "stem": "A news publisher receives live audio contributions from reporters as UDP packets on port 5004. Each stream must stay on one EC2 receiver, and the number of receivers changes several times an hour through an Auto Scaling group. The publisher needs one stable entry point that adds little delay and always knows which receivers are currently running. How should the traffic be distributed?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create an Application Load Balancer with a listener on port 5004, and register the Auto Scaling group with its target group."
+   },
+   {
+    "key": "B",
+    "text": "Create a Network Load Balancer with a UDP listener on port 5004, and register the Auto Scaling group with its target group."
+   },
+   {
+    "key": "C",
+    "text": "Create Amazon Route 53 weighted records for the receivers, and update the records from a script after each scaling event."
+   },
+   {
+    "key": "D",
+    "text": "Create one large EC2 instance with an Elastic IP address, and forward port 5004 from it to the receivers in turn."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. NLB hỗ trợ listener UDP và băm theo flow nên các gói của cùng một luồng luôn tới một receiver. Auto Scaling group tự đăng ký và gỡ instance khỏi target group. NLB cũng có địa chỉ IP cố định và độ trễ rất thấp.\nA — ALB làm việc ở tầng HTTP/HTTPS, không có listener UDP nào cho luồng âm thanh này.\nC — DNS bị cache, nên phóng viên vẫn gửi tới receiver đã tắt cho đến khi hết TTL. Script cũng phải tự bảo trì.\nD — Một máy chuyển tiếp là điểm nghẽn và điểm hỏng duy nhất, lại phải tự cập nhật danh sách receiver.\nGhi nhớ: Thấy UDP cộng với fleet co giãn thì chọn Network Load Balancer.",
+  "references": [
+   "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+   "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-21",
+  "domain": "Design Secure Architectures",
+  "topic": "Direct Connect private VIF tới virtual private gateway",
+  "stem": "A meal delivery startup forecasts orders on servers in a colocation facility and stores the results on EC2 instances in a single VPC. A contract with its payment partner states that this traffic must never cross the public internet, not even inside an encrypted tunnel. The servers must address the instances by their private IP addresses. Which connection should a solutions architect recommend?",
+  "options": [
+   {
+    "key": "A",
+    "text": "AWS Direct Connect with a private virtual interface that ends on a virtual private gateway attached to the VPC."
+   },
+   {
+    "key": "B",
+    "text": "AWS Direct Connect with a public virtual interface that advertises the public prefixes of the colocation facility to AWS."
+   },
+   {
+    "key": "C",
+    "text": "AWS Site-to-Site VPN with two IPsec tunnels that end on a virtual private gateway attached to the VPC."
+   },
+   {
+    "key": "D",
+    "text": "AWS Client VPN with mutual certificate authentication and an endpoint associated with a subnet in the VPC."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Direct Connect dùng đường truyền riêng, không đi qua internet. Private virtual interface nối vào virtual private gateway nên server có thể gọi tới dải IP private của VPC, route được trao đổi bằng BGP.\nB — Public virtual interface chỉ tới được các địa chỉ public của AWS, không tới được IP private trong VPC.\nC — Site-to-Site VPN có mã hóa, nhưng đường hầm vẫn chạy trên internet, điều hợp đồng cấm rõ.\nD — Client VPN cũng đi qua internet và dành cho từng thiết bị người dùng, không phải cho cụm server.\nGhi nhớ: Không được qua internet và cần IP private của một VPC thì chọn Direct Connect với private VIF. Nếu đề đòi thêm mã hóa thì bổ sung MACsec hoặc VPN.",
+  "references": [
+   "https://docs.aws.amazon.com/directconnect/latest/UserGuide/WorkingWithVirtualInterfaces.html",
+   "https://docs.aws.amazon.com/directconnect/latest/UserGuide/virtualgateways.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-22",
+  "domain": "Design Secure Architectures",
+  "topic": "Điều kiện IAM bắt buộc MFA cho admin role",
+  "stem": "Administrators at a budget airline use personal IAM users to assume an administrator role in the same account. In a phishing drill, one password was enough to reach that role. From now on, assuming the role must be impossible unless the caller has authenticated with a second factor, and each administrator must remain individually identifiable. The solution should need no extra infrastructure. Which measure should be applied?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Enable the AWS Config managed rule that checks IAM users for MFA, and send each noncompliant result to the security mailbox."
+   },
+   {
+    "key": "B",
+    "text": "Add a condition to the role's trust policy that allows sts:AssumeRole only when aws:MultiFactorAuthPresent is true."
+   },
+   {
+    "key": "C",
+    "text": "Set an account password policy with 20 characters, frequent expiry and no reuse of the previous 24 passwords."
+   },
+   {
+    "key": "D",
+    "text": "Remove the administrator role and let administrators use the root user, which is protected by one hardware MFA device."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. IAM xét điều kiện aws:MultiFactorAuthPresent ngay khi gọi AssumeRole. Phiên chỉ có mật khẩu sẽ bị từ chối, còn mỗi người vẫn dùng IAM user riêng nên truy vết được.\nA — AWS Config chỉ báo user nào chưa có MFA. Người đó vẫn assume được role trong lúc chờ xử lý.\nC — Mật khẩu dài đến đâu vẫn là một yếu tố. Lộ mật khẩu qua phishing thì vẫn vào được.\nD — Dùng chung root làm mất khả năng biết ai đã thao tác, và root có toàn quyền không giới hạn được bằng IAM.\nGhi nhớ: Bắt buộc MFA phải là điều kiện trong policy. Rule kiểm tra hay cảnh báo chỉ phát hiện, không chặn.",
+  "references": [
+   "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_configure-api-require.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-23",
+  "domain": "Design Resilient Architectures",
+  "topic": "Sao chép AMI sang Region khác để khôi phục",
+  "stem": "A call center operator runs its call-routing software on one EC2 instance that took weeks to configure. The settings and routing tables are kept on two EBS volumes and change only once a month. The operator wants to be able to start an identical server in a second Region if the first Region becomes unavailable, and it does not want to pay for running compute until then. What should a solutions architect recommend?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create an AMI in the current Region, and use the same AMI ID to launch an instance in the second Region when it is needed."
+   },
+   {
+    "key": "B",
+    "text": "Extend the instance's Auto Scaling group to subnets in the second Region, and keep the desired capacity at one instance."
+   },
+   {
+    "key": "C",
+    "text": "Create an AMI after each monthly change, copy it to the second Region, and launch an instance from the copy when it is needed."
+   },
+   {
+    "key": "D",
+    "text": "Launch a stopped instance in the second Region, and attach the two EBS volumes from the first Region when it is needed."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. AMI chỉ có giá trị trong một Region. Khi copy AMI sang Region khác, các EBS snapshot đi kèm cũng được copy, nên bản sao chứa đủ OS, cấu hình và dữ liệu. Trong lúc chờ chỉ tốn tiền lưu snapshot.\nA — AMI ID chỉ dùng được ở Region tạo ra nó. Region thứ hai không tìm thấy ID đó, và khi Region đầu hỏng thì cũng không còn bản nào để dùng.\nB — Một Auto Scaling group chỉ hoạt động trong một Region, không thêm subnet của Region khác được.\nD — EBS volume chỉ dùng được trong Region của nó, không thể gắn vào instance ở Region khác.\nGhi nhớ: AMI, snapshot, EBS đều có phạm vi. Muốn dùng ở Region khác thì phải copy trước khi có sự cố.",
+  "references": [
+   "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/CopyingAMIs.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-24",
+  "domain": "Design Resilient Architectures",
+  "topic": "Storage autoscaling kết hợp scaling theo metric",
+  "stem": "A library consortium shares a loan system. Its web servers belong to an Auto Scaling group whose size never changes, and its Amazon RDS for Oracle database relies on many stored packages written in Oracle's own language. As new libraries join at unpredictable times, the database runs out of disk space and the web servers reach full CPU. Both problems must be handled without human action or changes to the packages. Which steps should be taken? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "Turn on storage autoscaling for the DB instance, and set a maximum storage threshold."
+   },
+   {
+    "key": "B",
+    "text": "Migrate the database to Amazon Aurora PostgreSQL, whose storage volume grows automatically."
+   },
+   {
+    "key": "C",
+    "text": "Add a target tracking policy for average CPU utilization to the Auto Scaling group."
+   },
+   {
+    "key": "D",
+    "text": "Create a CloudWatch alarm on FreeStorageSpace that emails the administrators to extend the volume."
+   },
+   {
+    "key": "E",
+    "text": "Double the minimum size of the Auto Scaling group, and keep it at that value for the year."
+   }
+  ],
+  "answer": [
+   "A",
+   "C"
+  ],
+  "multi": true,
+  "explanation": "Đáp án A, C. RDS storage autoscaling tự mở rộng volume khi dung lượng trống xuống thấp, trong giới hạn tối đa đã đặt, và không đổi engine. Target tracking theo CPU trung bình giúp Auto Scaling group tự thêm hoặc bớt web server.\nB — Aurora tự tăng storage, nhưng không tương thích Oracle nên phải viết lại các package.\nD — Alarm chỉ gửi email. Việc mở rộng volume vẫn do người làm, trái yêu cầu tự động.\nE — Tăng minimum chỉ thêm một lượng cố định. Khi có thêm thư viện tham gia, CPU lại đầy.\nGhi nhớ: Hết đĩa trên RDS thì bật storage autoscaling; hết CPU ở tầng web thì dùng dynamic scaling. Đây là hai nút thắt độc lập.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_PIOPS.Autoscaling.html",
+   "https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-25",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Prometheus được quản lý cho metric container",
+  "stem": "An electric utility monitors 900 containers on Amazon EKS with a Prometheus server that keeps running out of memory and disk. The engineers have more than 200 PromQL queries and alerting rules that they want to reuse without changes, and their collectors already support remote write. The replacement must store the metrics, evaluate the rules, and grow with the number of containers without any tuning by the engineers. Which backend should they adopt?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Prometheus on larger memory optimized EC2 instances, split into shards for different namespaces"
+   },
+   {
+    "key": "B",
+    "text": "An Amazon Managed Grafana workspace that reads the metrics directly from each container"
+   },
+   {
+    "key": "C",
+    "text": "An Amazon Managed Service for Prometheus workspace that receives the metrics through remote write"
+   },
+   {
+    "key": "D",
+    "text": "Amazon CloudWatch custom metrics, with the PromQL queries rewritten as metric math expressions"
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Amazon Managed Service for Prometheus tương thích Prometheus: nhận metric qua remote write, chạy PromQL và alerting rule sẵn có. Phần nhận, lưu trữ và truy vấn tự co giãn, kỹ sư không phải chỉnh gì.\nA — Vẫn phải tự chia shard, canh bộ nhớ, dung lượng đĩa và độ sẵn sàng, đúng nỗi khổ hiện tại.\nB — Managed Grafana chỉ hiển thị dữ liệu từ nguồn khác, không lưu metric và không scrape container.\nD — CloudWatch là dịch vụ managed, nhưng phương án này bắt viết lại hơn 200 query và rule, trái yêu cầu dùng lại nguyên vẹn.\nGhi nhớ: Giữ PromQL và remote write mà bỏ việc vận hành → Managed Service for Prometheus để lưu, Managed Grafana để xem.",
+  "references": [
+   "https://docs.aws.amazon.com/prometheus/latest/userguide/what-is-Amazon-Managed-Service-Prometheus.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-26",
+  "domain": "Design Resilient Architectures",
+  "topic": "Zonal shift chuyển traffic khỏi AZ gặp sự cố",
+  "stem": "A translation agency's web application runs behind an Application Load Balancer in three Availability Zones, and any two zones can carry the full load. This morning, requests handled in one zone began to fail about 8 percent of the time because of a partial network problem, yet all targets there still pass their health checks. The team wants to take that zone out of service within minutes and return it just as easily. What should the team do?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Wait for the target group health checks to mark the instances in the affected zone as unhealthy and stop routing to them."
+   },
+   {
+    "key": "B",
+    "text": "Terminate all instances in the affected zone, so that the Auto Scaling group replaces them in healthy capacity."
+   },
+   {
+    "key": "C",
+    "text": "Change the Amazon Route 53 records to send all users to a copy of the application in another Region."
+   },
+   {
+    "key": "D",
+    "text": "Start a zonal shift in Amazon Application Recovery Controller (ARC) for the load balancer, away from the affected zone."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Zonal shift của ARC khiến load balancer ngừng đưa traffic vào AZ chỉ định. Nó có thời hạn, có thể hủy bất cứ lúc nào, và đội không phải tự sửa DNS hay hạ tầng. Lưu ý: tính năng này mặc định tắt trên ALB, phải bật bằng thuộc tính zonal_shift.config.enabled trước khi dùng. Hai AZ còn lại đã đủ tải.\nA — Health check vẫn pass nên sẽ không có instance nào bị loại, lỗi 8% tiếp tục kéo dài.\nB — Auto Scaling group cân bằng giữa các AZ nên sẽ launch máy mới ngay trong AZ đang lỗi. Hoàn tác cũng không dễ.\nC — Cần sẵn cả một hệ thống ở Region khác, trong khi sự cố chỉ ở một AZ và hai AZ còn lại vẫn tốt.\nGhi nhớ: AZ lỗi một phần mà health check không thấy thì dùng ARC zonal shift.",
+  "references": [
+   "https://docs.aws.amazon.com/r53recovery/latest/dg/arc-zonal-shift.html",
+   "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/zonal-shift.html",
+   "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/enable-zonal-shift.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-27",
+  "domain": "Design Secure Architectures",
+  "topic": "S3 interface endpoint và bucket policy theo role",
+  "stem": "A mobile network operator collects call quality files on containers in a VPC and on probes in its own data center, which is linked by AWS Direct Connect with a private virtual interface. Both must send the files to one Amazon S3 bucket through private IP addresses. Every sender assumes the QualityUpload role, and no other identity in the account may write to the bucket. What should a solutions architect configure?",
+  "options": [
+   {
+    "key": "A",
+    "text": "An S3 gateway endpoint in the VPC, with its prefix list advertised to the data center, and a bucket policy limited to the QualityUpload role"
+   },
+   {
+    "key": "B",
+    "text": "A NAT gateway for both networks, and a bucket policy limited to its Elastic IP address and the QualityUpload role"
+   },
+   {
+    "key": "C",
+    "text": "An S3 interface endpoint in the VPC subnets, and a bucket policy that lets any principal in the account upload"
+   },
+   {
+    "key": "D",
+    "text": "An S3 interface endpoint in the VPC subnets, and a bucket policy that denies uploads from all but the QualityUpload role"
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Interface endpoint đặt địa chỉ IP private cho S3 trong subnet, nên cả container trong VPC lẫn máy đo ở data center qua Direct Connect đều tới được. Bucket policy deny các danh tính khác nên chỉ role QualityUpload được ghi.\nA — Gateway endpoint chỉ phục vụ tài nguyên trong chính VPC đó. Traffic từ on-premises không đi qua nó được.\nB — NAT gateway đưa traffic ra địa chỉ công khai của S3, trái yêu cầu dùng IP private.\nC — Đường mạng đúng, nhưng bucket mở cho cả account nên danh tính khác vẫn upload được.\nGhi nhớ: S3 cần truy cập riêng tư từ on-premises hoặc VPC khác thì phải là interface endpoint, không phải gateway endpoint.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/privatelink-interface-endpoints.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-28",
+  "domain": "Design Secure Architectures",
+  "topic": "Tham chiếu security group để giới hạn truy cập database",
+  "stem": "A pharmaceutical company runs an Amazon RDS for PostgreSQL database for its clinical trial software. The software's processing instances run in private subnets and are replaced daily with new addresses. Reverse proxies in public subnets of the same VPC, which face the internet, must never be able to open a database session. How should access to the database be restricted?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Add a rule to the database security group that denies port 5432 from the security group of the reverse proxies."
+   },
+   {
+    "key": "B",
+    "text": "Remove the route between the public subnets and the database subnets from the VPC route tables."
+   },
+   {
+    "key": "C",
+    "text": "Allow port 5432 in the database security group from the CIDR range of the whole VPC."
+   },
+   {
+    "key": "D",
+    "text": "Allow port 5432 in the database security group only from the security group of the processing instances."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Rule lấy security group làm nguồn nên đi theo thành viên của nhóm, không theo IP. Instance mới vẫn kết nối được ngay. Proxy không thuộc nhóm đó nên bị chặn vì không có rule allow nào khớp.\nA — Security group chỉ có rule allow, không viết được rule deny.\nB — Route local phủ toàn bộ dải địa chỉ VPC và không xóa được, nên không thể cắt đường giữa hai subnet theo cách này.\nC — Dải CIDR của cả VPC bao gồm luôn public subnet, nên proxy cũng mở được phiên tới database.\nGhi nhớ: IP của bên gọi hay thay đổi thì dùng security group làm source, đừng dùng CIDR.",
+  "references": [
+   "https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html",
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.RDSSecurityGroups.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-29",
+  "domain": "Design Resilient Architectures",
+  "topic": "Chuyển Elastic IP sang instance dự phòng",
+  "stem": "A recruitment agency exposes a small license-checking service from one EC2 instance. Partner firewalls allow only that instance's current Elastic IP address, and partners need weeks to change their rules. An outage of up to two minutes is tolerable, and the budget covers a second instance but not a load balancer. How should the agency prepare for the failure of the instance?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Keep a configured standby instance running in the Region, and use automation to associate the Elastic IP address with it on failure."
+   },
+   {
+    "key": "B",
+    "text": "Keep a configured standby instance running in the Region, and send partners to its auto-assigned public IP address on failure."
+   },
+   {
+    "key": "C",
+    "text": "Take hourly EBS snapshots of the instance, and restore them to a new instance that receives the Elastic IP address on failure."
+   },
+   {
+    "key": "D",
+    "text": "Place the instance and a standby in a spread placement group, so that traffic moves to the standby on a hardware failure."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Elastic IP thuộc về account chứ không gắn cứng với một instance, nên có thể chuyển sang máy dự phòng trong cùng Region chỉ trong vài giây. Đối tác vẫn gọi đúng địa chỉ cũ, không phải sửa firewall hay chờ DNS. Alarm hoặc script tự động giúp giữ thời gian gián đoạn dưới hai phút.\nB — Public IP tự cấp của máy dự phòng là một địa chỉ khác, firewall của đối tác sẽ chặn.\nC — Tạo volume từ snapshot, boot máy và khởi động dịch vụ khó xong trong hai phút, lại có thể mất dữ liệu của giờ gần nhất.\nD — Spread placement group chỉ đặt máy trên phần cứng tách biệt, không hề chuyển hướng traffic.\nGhi nhớ: Phải giữ nguyên public IP với chi phí thấp thì remap Elastic IP. Có ngân sách thì ELB + Auto Scaling vẫn là mẫu chuẩn.",
+  "references": [
+   "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-30",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Pipeline AI managed phân tích cảm xúc giọng nói đa ngôn ngữ",
+  "stem": "A car parts manufacturer lets workers in nine countries leave spoken feedback on shared tablets. The recordings are stored in Amazon S3 in the worker's own language, and more plants will join next year. Head office wants a dashboard that shows how positive or negative the feedback is, based on English text. No team is available to train or maintain models. Which steps should form the processing chain? (Select THREE.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "Convert the recordings to text with Amazon Transcribe and automatic language identification."
+   },
+   {
+    "key": "B",
+    "text": "Convert the text that is not in English to English with Amazon Translate."
+   },
+   {
+    "key": "C",
+    "text": "Convert the recordings to English text with Amazon Polly and a neural voice."
+   },
+   {
+    "key": "D",
+    "text": "Detect the sentiment of the English text with Amazon Comprehend."
+   },
+   {
+    "key": "E",
+    "text": "Detect the sentiment of the recordings with Amazon Rekognition Video."
+   },
+   {
+    "key": "F",
+    "text": "Detect the sentiment of the English text with an Amazon Lex bot for each language."
+   }
+  ],
+  "answer": [
+   "A",
+   "B",
+   "D"
+  ],
+  "multi": true,
+  "explanation": "Đáp án A, B, D. Chuỗi xử lý gồm ba khâu: Transcribe đổi giọng nói thành chữ và tự nhận ngôn ngữ, Translate đưa về tiếng Anh, Comprehend chấm cảm xúc. Cả ba là API có sẵn, thêm ngôn ngữ được hỗ trợ không cần huấn luyện gì.\nC — Polly làm ngược lại: biến chữ thành giọng nói, không nghe được bản ghi âm.\nE — Rekognition phân tích hình ảnh và video, không hiểu nội dung lời nói.\nF — Lex dùng để xây chatbot hội thoại, không phải công cụ phân tích cảm xúc cho văn bản lưu sẵn. Mỗi ngôn ngữ một bot còn thêm việc bảo trì.\nGhi nhớ: Giọng nói đa ngôn ngữ → Transcribe → Translate → Comprehend. Polly đi chiều ngược lại.",
+  "references": [
+   "https://docs.aws.amazon.com/transcribe/latest/dg/lang-id.html",
+   "https://docs.aws.amazon.com/translate/latest/dg/what-is.html",
+   "https://docs.aws.amazon.com/comprehend/latest/dg/how-sentiment.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-31",
+  "domain": "Design High-Performing Architectures",
+  "topic": "S3 Multi-Region Access Point với replication hai chiều",
+  "stem": "A genomics laboratory runs sequencing sites in Canada, Japan, and Brazil. Each site writes result files to an Amazon S3 bucket in its closest AWS Region, and researchers at every site must be able to read files that were created at the other sites. Uploads and downloads must have low latency everywhere. The laboratory wants its application to use a single S3 endpoint and to contain no logic for choosing a Region. Which two actions together give the laboratory this behavior? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "Configure two-way S3 replication rules among the buckets in all three Regions."
+   },
+   {
+    "key": "B",
+    "text": "Configure one-way S3 replication from the Canadian bucket to the other two buckets."
+   },
+   {
+    "key": "C",
+    "text": "Enable S3 Transfer Acceleration on the Canadian bucket and direct all sites to it."
+   },
+   {
+    "key": "D",
+    "text": "Create an S3 Multi-Region Access Point that includes the three buckets and use its alias in the application."
+   },
+   {
+    "key": "E",
+    "text": "Store the three bucket names in the application and select one according to the client's IP address."
+   }
+  ],
+  "answer": [
+   "A",
+   "D"
+  ],
+  "multi": true,
+  "explanation": "Đáp án A, D. Multi-Region Access Point cho ứng dụng một địa chỉ duy nhất và đưa mỗi request tới bucket có độ trễ thấp nhất. Replication hai chiều chép file mới từ bất kỳ site nào sang các bucket còn lại, nên nơi nào cũng đọc được.\nB — File tạo ở Nhật Bản và Brazil sẽ không được chép đi, nên site khác không thấy.\nC — Transfer Acceleration chỉ tăng tốc đường truyền tới một bucket. Dữ liệu vẫn nằm ở một Region, nên các site xa vẫn phải đọc và ghi qua quãng đường dài.\nE — Ứng dụng phải tự chọn Region, trái với yêu cầu một endpoint và không có logic định tuyến.\nGhi nhớ: Đọc và ghi gần ở nhiều Region qua một địa chỉ = Multi-Region Access Point cộng replication hai chiều.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiRegionAccessPoints.html",
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-32",
+  "domain": "Design Secure Architectures",
+  "topic": "Rule required-tags của AWS Config kiểm tra tag",
+  "stem": "Finance staff at a retail bank cannot charge cloud spending back to branches, because many databases, virtual servers and data warehouse clusters lack the CostCenter and Owner tags. Some of these resources have never carried a tag at all. The bank wants an always-current list of resources that miss either tag, without writing code or operating a host. What should be set up?",
+  "options": [
+   {
+    "key": "A",
+    "text": "A scheduled AWS Lambda function that calls the describe APIs of each service and writes untagged resource IDs to a table."
+   },
+   {
+    "key": "B",
+    "text": "An AWS Organizations tag policy that defines both tag keys, with the tag policy compliance report generated each week."
+   },
+   {
+    "key": "C",
+    "text": "AWS Config with the required-tags managed rule, scoped to the relevant resource types and the two tag keys."
+   },
+   {
+    "key": "D",
+    "text": "Cost allocation tags for both keys, with a saved AWS Cost Explorer report that is grouped by tag."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. AWS Config ghi lại cấu hình tài nguyên và đánh giá lại khi có thay đổi. Rule required-tags có sẵn, chỉ cần khai báo loại tài nguyên và tên tag là thấy ngay tài nguyên noncompliant.\nA — Làm được, nhưng phải viết code, cấp quyền cho từng dịch vụ và bảo trì, điều đề đã loại trừ.\nB — Báo cáo tag policy không tính tài nguyên chưa từng có tag, nên sẽ sót đúng nhóm mà ngân hàng cần tìm. Nó cũng chỉ mới sau mỗi lần chạy.\nD — Cost Explorer cho thấy phần chi phí chưa có tag, nhưng phải có người mở ra xem và nó không liệt kê trạng thái tag của từng tài nguyên.\nGhi nhớ: Phát hiện tài nguyên thiếu tag trên nhiều dịch vụ mà không viết code thì dùng rule required-tags của AWS Config.",
+  "references": [
+   "https://docs.aws.amazon.com/config/latest/developerguide/required-tags.html",
+   "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_tag-policies-report-tagging-compliance.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-33",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Predictive scaling có khởi chạy trước",
+  "stem": "A mobile network operator rates call records on an Auto Scaling group. The load follows a repeating pattern whose height grows month by month, and each instance needs 20 minutes to load tariff tables before it can work. Capacity must therefore be running before the load arrives. No employee has time to study the numbers or adjust settings, and capacity should shrink outside the peaks. Which scaling configuration requires the least effort?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Scheduled actions that set a fixed desired capacity before each peak and lower it after the peak"
+   },
+   {
+    "key": "B",
+    "text": "A target tracking policy on average CPU utilization with an instance warmup of 20 minutes"
+   },
+   {
+    "key": "C",
+    "text": "A predictive scaling policy in forecast and scale mode with a 20-minute scheduling buffer, plus a target tracking policy"
+   },
+   {
+    "key": "D",
+    "text": "A minimum capacity equal to the highest number of instances that has been recorded so far"
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Predictive scaling học mẫu tải từ lịch sử CloudWatch, tự dự báo và tự đặt capacity khi ở chế độ forecast and scale. Scheduling buffer time 20 phút khiến instance khởi chạy sớm, kịp nạp bảng cước trước khi tải lên. Dự báo tự cập nhật khi tải tăng dần. Predictive scaling chỉ tăng chứ không giảm capacity, nên cần thêm target tracking để bớt máy khi hết giờ cao điểm.\nA — Con số cố định sẽ lỗi thời khi tải tăng mỗi tháng, phải có người tính lại và sửa.\nB — Target tracking chỉ phản ứng khi CPU đã cao, instance mới lại cần 20 phút nên luôn trễ. Warmup không làm máy sẵn sàng sớm hơn.\nD — Trả tiền cho mức đỉnh suốt ngày, và tải tiếp tục tăng thì mức cũ cũng không đủ.\nGhi nhớ: Tải có chu kỳ, máy khởi động lâu, không ai tính số thì chọn predictive scaling kèm buffer time. Muốn giảm máy sau đỉnh thì phải có thêm dynamic scaling policy.",
+  "references": [
+   "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+   "https://docs.aws.amazon.com/autoscaling/ec2/userguide/predictive-scaling-policy-overview.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-34",
+  "domain": "Design Secure Architectures",
+  "topic": "EventBridge cảnh báo chứng chỉ ACM nhập sắp hết hạn",
+  "stem": "A construction firm must use certificates from a specific commercial authority, so it imports them into AWS Certificate Manager and attaches them to its load balancers. Purchasing needs 60 days to order a replacement. The firm wants a daily reminder from that point on, with the project name and the purchase contact added to the text, and it wants no servers involved. What should a solutions architect build?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Set the ACM expiry event window to 60 days, and use an EventBridge rule to invoke a Lambda function that publishes the enriched message to SNS."
+   },
+   {
+    "key": "B",
+    "text": "Leave renewal to ACM managed renewal, and use an EventBridge rule to publish a message to SNS when a renewed certificate becomes available."
+   },
+   {
+    "key": "C",
+    "text": "Create CloudWatch alarms on the TLS negotiation error metrics of the load balancers, and send a message to SNS when errors rise."
+   },
+   {
+    "key": "D",
+    "text": "Create an EventBridge rule for the ImportCertificate call in CloudTrail, and invoke a Lambda function that publishes the import details to SNS."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. ACM phát sự kiện Certificate Approaching Expiration mỗi ngày cho từng chứng chỉ. Với chứng chỉ import, mặc định là từ 45 ngày trước khi hết hạn. Đổi cửa sổ thành 60 ngày, để EventBridge bắt sự kiện và Lambda ghép thêm tên dự án, người liên hệ trước khi gửi SNS.\nB — Managed renewal không áp dụng cho chứng chỉ import, nên sẽ không bao giờ có bản gia hạn.\nC — Lỗi TLS chỉ tăng khi chứng chỉ đã hỏng hoặc hết hạn, không cho 60 ngày để mua mới.\nD — Sự kiện này xảy ra đúng lúc import. Nó không nhắc gì khi ngày hết hạn đến gần.\nGhi nhớ: Chứng chỉ import thì tự lo gia hạn. Dùng sự kiện sắp hết hạn của ACM qua EventBridge để được nhắc.",
+  "references": [
+   "https://docs.aws.amazon.com/acm/latest/userguide/supported-events.html",
+   "https://docs.aws.amazon.com/acm/latest/APIReference/API_PutAccountConfiguration.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-35",
+  "domain": "Design High-Performing Architectures",
+  "topic": "CloudWatch anomaly detection phát hiện lệch baseline",
+  "stem": "A bookshop chain's order service sends request counts and response times to Amazon CloudWatch. Normal values are very different at noon, at night, and at weekends, so the fixed alarm limits either ring every evening or stay silent during real problems. The two-person platform team wants to be alerted when a value is unusual for that hour of the week, without calculating limits itself. Which feature should the team turn on?",
+  "options": [
+   {
+    "key": "A",
+    "text": "CloudWatch anomaly detection on the metrics, with alarms that fire when values leave the expected band"
+   },
+   {
+    "key": "B",
+    "text": "CloudTrail Insights on the account's trail, with alerts that are sent when API call rates look unusual"
+   },
+   {
+    "key": "C",
+    "text": "CloudWatch composite alarms that combine the existing fixed limits for request count and response time"
+   },
+   {
+    "key": "D",
+    "text": "AWS Health events in Amazon EventBridge, with a rule that alerts on issues that affect the account"
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. CloudWatch anomaly detection học lịch sử của metric, gồm cả chu kỳ theo giờ, ngày và tuần, rồi vẽ ra dải giá trị bình thường. Alarm kêu khi giá trị thật ra khỏi dải, nên không ai phải tự tính ngưỡng.\nB — CloudTrail Insights phát hiện lượng gọi API AWS hoặc tỷ lệ lỗi API bất thường trong account (management event và cả data event), không theo dõi số request hay thời gian phản hồi của ứng dụng.\nC — Composite alarm chỉ gộp các alarm có sẵn. Ngưỡng bên dưới vẫn cố định nên vẫn báo sai theo giờ.\nD — AWS Health báo sự cố của dịch vụ AWS, không biết metric của ứng dụng.\nGhi nhớ: Mức bình thường thay đổi theo giờ và ngày, không đặt được ngưỡng cố định thì dùng anomaly detection.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-36",
+  "domain": "Design Resilient Architectures",
+  "topic": "Khảo sát on-premises để lập kế hoạch di chuyển",
+  "stem": "A national museum will move about 130 VMware and Hyper-V servers to AWS next year. Nobody has a reliable list of them. Before anything is migrated, the museum needs an inventory, CPU and memory utilization for choosing instance sizes, and a view of which servers talk to each other. It has no earlier AWS migration projects or tools in place. Which service should it use for this phase?",
+  "options": [
+   {
+    "key": "A",
+    "text": "AWS Application Migration Service, by installing its replication agent on every server and reviewing the launch settings."
+   },
+   {
+    "key": "B",
+    "text": "AWS Transform, by deploying its discovery tool on premises and using the collected data for the migration assessment."
+   },
+   {
+    "key": "C",
+    "text": "AWS Config, by recording the configuration of every server and aggregating the results in one account."
+   },
+   {
+    "key": "D",
+    "text": "AWS Trusted Advisor, by reviewing its cost optimization and performance checks for every server."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Discovery tool của AWS Transform chạy tại chỗ, thu thập danh sách server, mức sử dụng và kết nối mạng giữa chúng. Dữ liệu này dùng để đánh giá và chọn kích thước instance. Đây là hướng thay thế cho Migration Hub và Application Discovery Service, vốn không còn nhận khách hàng mới.\nA — Application Migration Service (nay đổi tên thành AWS Transform MGN) sao chép và khởi chạy server trên AWS. Nó dành cho bước di chuyển, không phải bước khảo sát phụ thuộc.\nC — AWS Config theo dõi cấu hình tài nguyên AWS, không dùng để khám phá mức sử dụng và kết nối của máy ảo tại chỗ.\nD — Trusted Advisor chỉ xem xét tài nguyên đã nằm trong tài khoản AWS.\nGhi nhớ: Khảo sát trước khi di chuyển (inventory, utilization, dependency) là việc của công cụ discovery; hiện nay AWS hướng tới AWS Transform.",
+  "references": [
+   "https://docs.aws.amazon.com/transform/latest/userguide/discovery-tool.html",
+   "https://docs.aws.amazon.com/mgn/latest/ug/General-Questions-FAQ.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-37",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Export DynamoDB full và incremental sang S3",
+  "stem": "A travel agency records reservations in an Amazon DynamoDB table that already holds 6 TB of items. Data analysts want to query both the existing items and later changes with Amazon Athena, with data no more than a day old, and to keep several years of history. The exports must not consume the table's read capacity, and the agency does not want to operate clusters or write copy code. Which solution should a solutions architect choose?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Enable point-in-time recovery, run one full export to Amazon S3, and then run daily incremental exports to the same bucket."
+   },
+   {
+    "key": "B",
+    "text": "Enable DynamoDB Streams, and connect the stream to Amazon S3 so that all existing items and later changes are delivered."
+   },
+   {
+    "key": "C",
+    "text": "Create on-demand backups of the table every day, and configure Athena to query the backups for current and past items."
+   },
+   {
+    "key": "D",
+    "text": "Create a scheduled AWS Lambda function that scans the whole table every night and writes the items to Amazon S3."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Tính năng export đọc từ dữ liệu sao lưu liên tục của point-in-time recovery, nên không dùng read capacity của bảng. Bản full đưa item hiện có vào S3, bản incremental hằng ngày thêm thay đổi. DynamoDB không tự chạy export theo lịch, nên cần một bộ lập lịch như EventBridge Scheduler để gọi mỗi ngày. Athena truy vấn trực tiếp trên S3.\nB — Stream chỉ chứa thay đổi sau khi bật và giữ 24 giờ, nên 6 TB có sẵn không được chuyển.\nC — On-demand backup chỉ restore ra bảng mới, Athena không đọc trực tiếp được.\nD — Scan toàn bộ 6 TB mỗi đêm tốn nhiều read capacity, phải viết code, và khó xong trong giới hạn thời gian của Lambda.\nGhi nhớ: Đưa dữ liệu DynamoDB sang S3 để phân tích mà không đụng tới bảng thì bật PITR rồi export full và incremental.",
+  "references": [
+   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/S3DataExport.HowItWorks.html",
+   "https://aws.amazon.com/blogs/database/introducing-incremental-export-from-amazon-dynamodb-to-amazon-s3/"
+  ]
+ },
+ {
+  "id": "saa-review-4-38",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Step Functions khởi chạy khi upload S3",
+  "stem": "Residents submit building permit packages to a city government, and each package lands as one object in an Amazon S3 bucket. For every package, the system must validate the form, run three independent checks in parallel, and then save a decision record in Amazon DynamoDB. A failed check must be retried on its own without repeating the other steps, and the city wants a managed service to handle this retry and parallel logic. Submissions range from none overnight to hundreds per hour, and the city does not want to pay for idle servers. Which design meets these requirements?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Invoke one standard AWS Lambda function from the bucket and run the validation, the checks, and the database write inside it."
+   },
+   {
+    "key": "B",
+    "text": "Send S3 events to Amazon EventBridge and use a rule to start an AWS Step Functions state machine for each object."
+   },
+   {
+    "key": "C",
+    "text": "Run a controller process on an Amazon EC2 instance that lists the bucket every minute and starts the steps."
+   },
+   {
+    "key": "D",
+    "text": "Create an S3 Batch Operations job for each object that invokes the validation and check functions in sequence."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. S3 gửi sự kiện tạo object sang EventBridge, rồi rule khởi chạy state machine. Step Functions có sẵn nhánh song song, retry riêng cho từng bước và gọi thẳng DynamoDB. Không có hồ sơ thì không phát sinh chi phí chạy.\nA — Gộp mọi việc vào một function tiêu chuẩn thì khi một bước kiểm tra lỗi, retry sẽ chạy lại toàn bộ. Chỉ Lambda durable function mới lưu kết quả từng bước để retry riêng.\nC — EC2 chạy suốt ngày đêm kể cả khi không có hồ sơ, và nhóm phải tự quản lý trạng thái cùng retry.\nD — S3 Batch Operations dành cho một thao tác trên danh sách object lớn, không điều phối nhánh song song cho từng object.\nGhi nhớ: Nhiều bước, có song song và retry từng bước thì dùng Step Functions; S3 kích hoạt nó qua EventBridge.",
+  "references": [
+   "https://docs.aws.amazon.com/step-functions/latest/dg/tutorial-cloudwatch-events-s3.html",
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-39",
+  "domain": "Design Resilient Architectures",
+  "topic": "Chiến lược DR pilot light",
+  "stem": "A car rental company runs its reservation application on EC2 instances and a 9 TB Amazon RDS for MySQL database in one Region. A new policy says that the company must survive the loss of that Region, losing no more than 5 minutes of reservations and resuming service within 1 hour. The disaster recovery budget is small, so standing costs must be as low as these targets allow. Which strategy should be used?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Copy daily RDS snapshots and AMIs to a second Region, and restore the database and application tier there after a disaster."
+   },
+   {
+    "key": "B",
+    "text": "Run a cross-Region RDS read replica, and keep AMIs and CloudFormation templates in the second Region to create the application tier at failover."
+   },
+   {
+    "key": "C",
+    "text": "Run a cross-Region RDS read replica and a scaled-down but live application tier in the second Region, and scale it out at failover."
+   },
+   {
+    "key": "D",
+    "text": "Convert the database to a Multi-AZ deployment, and spread the application Auto Scaling group over three Availability Zones in the current Region."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Đây là pilot light: chỉ database chạy và được sao chép liên tục sang Region thứ hai, nên mất dữ liệu ở mức giây đến phút. Tầng ứng dụng tắt hẳn, khi cần mới dựng từ AMI và template, vẫn kịp trong 1 giờ.\nA — Backup and restore rẻ nhất nhưng snapshot mỗi ngày có thể mất gần 24 giờ dữ liệu, không đạt mức 5 phút.\nC — Warm standby đạt mục tiêu nhưng tầng ứng dụng chạy suốt ngày đêm nên tốn hơn mức cần thiết.\nD — Multi-AZ chỉ chống lỗi trong một Region, mất cả Region là mất dịch vụ.\nGhi nhớ: Pilot light = data luôn sống, compute tắt. Warm standby = cả hệ thống chạy ở quy mô nhỏ.",
+  "references": [
+   "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-40",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "S3 event notification gọi Lambda",
+  "stem": "Donors to a charity auction site upload item descriptions as small text files to an Amazon S3 bucket. For each file, a program must check the text for forbidden words, which takes about two seconds. Some days bring no files at all, while the last evening before an auction can bring several hundred within a minute. Each file must be checked soon after it arrives. Which solution will meet these requirements at the LOWEST cost?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Run the program on a small EC2 instance that lists the bucket every minute and checks new files."
+   },
+   {
+    "key": "B",
+    "text": "Run the program as an AWS Glue job that starts every hour and processes all new files."
+   },
+   {
+    "key": "C",
+    "text": "Configure an S3 event notification for object creation that invokes the program as an AWS Lambda function."
+   },
+   {
+    "key": "D",
+    "text": "Run the program as an Amazon ECS service on Fargate with one task that watches the bucket."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. S3 gọi Lambda ngay khi có file mới. Lambda chạy song song khi hàng trăm file tới cùng lúc, và chỉ tính tiền cho khoảng hai giây mỗi file. Ngày không có file thì không tốn compute.\nA — Instance tính tiền cả ngày dù không có file, và một máy nhỏ dễ bị dồn việc vào tối cao điểm.\nB — File phải chờ tới một giờ, và Glue có mức tính tiền tối thiểu cho mỗi lần chạy, không hợp với việc hai giây.\nD — Task của service chạy liên tục nên tốn tiền cả khi rảnh, lại phải tự viết phần theo dõi bucket.\nGhi nhớ: Việc ngắn, chạy theo từng object, tải thất thường thì dùng S3 event notification gọi Lambda.",
+  "references": [
+   "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html",
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventNotifications.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-41",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "S3 Intelligent-Tiering cho truy cập khó đoán",
+  "stem": "A genomics laboratory holds 900 TB of sequence files, each larger than 1 GB, in S3 Standard. Each new study reads a different selection of files, and files that nobody touched for a year may suddenly be read thousands of times. Researchers open files interactively. The laboratory wants to reduce storage cost, avoid per-GB retrieval charges, and build no access tracking of its own. Which storage configuration fits this situation?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create a lifecycle rule that moves files to S3 Standard-IA when they are 60 days old."
+   },
+   {
+    "key": "B",
+    "text": "Create weekly S3 Inventory reports and move files that appear unused to S3 One Zone-IA by script."
+   },
+   {
+    "key": "C",
+    "text": "Create a lifecycle rule that moves existing files to S3 Intelligent-Tiering, and upload new files to that class."
+   },
+   {
+    "key": "D",
+    "text": "Create a lifecycle rule that moves files to S3 Glacier Deep Archive when they are one year old."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Intelligent-Tiering tự theo dõi từng object, chuyển file ít đọc sang tầng rẻ và đưa trở lại khi có người đọc. Không có phí truy xuất, file vẫn mở ngay. File lớn hơn 1 GB nên phí giám sát theo object là không đáng kể.\nA — Tuổi file không cho biết khi nào nó được đọc. File cũ bất ngờ được đọc hàng nghìn lần sẽ chịu phí truy xuất theo GB.\nB — S3 Inventory liệt kê metadata, không cho biết tần suất đọc. Nhóm phải tự viết script, và One Zone-IA cũng có phí truy xuất.\nD — Restore mất nhiều giờ, nhà nghiên cứu không thể mở file tương tác.\nGhi nhớ: Không đoán được file nào sẽ được đọc và sợ phí truy xuất thì chọn S3 Intelligent-Tiering.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html",
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-42",
+  "domain": "Design Secure Architectures",
+  "topic": "Explicit deny kèm điều kiện source IP",
+  "stem": "A city government attaches this policy to the role of its infrastructure team:\n{\"Version\":\"2012-10-17\",\"Statement\":[\n{\"Effect\":\"Allow\",\"Action\":\"ec2:*\",\"Resource\":\"*\"},\n{\"Effect\":\"Deny\",\"Action\":\"ec2:*\",\"Resource\":\"*\",\"Condition\":{\"NotIpAddress\":{\"aws:SourceIp\":\"198.51.100.0/24\"}}}]}\nAn engineer working from a hotel runs the AWS CLI to create an image of a server and receives an authorization error. The same command worked that morning at city hall. No other policies apply. What explains the error, and what resolves it?",
+  "options": [
+   {
+    "key": "A",
+    "text": "The Deny statement is listed after the Allow statement, so the statements must be placed in the opposite order."
+   },
+   {
+    "key": "B",
+    "text": "The server lacks a resource-based policy for the role, so one that allows ec2:CreateImage must be attached to it."
+   },
+   {
+    "key": "C",
+    "text": "The AWS CLI needs permissions that differ from the console, so CLI access must be added to the Allow statement."
+   },
+   {
+    "key": "D",
+    "text": "The Deny statement matches the hotel's address, so the command must come from the 198.51.100.0/24 range."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. NotIpAddress đúng khi địa chỉ gọi nằm ngoài 198.51.100.0/24. Mạng khách sạn nằm ngoài dải này nên Deny có hiệu lực, và explicit deny luôn thắng Allow. Gọi từ mạng tòa thị chính thì Deny không khớp nữa.\nA — Thứ tự statement không ảnh hưởng kết quả. IAM xét tất cả statement rồi mới quyết định.\nB — EC2 instance không hỗ trợ resource-based policy. Statement Allow đã bao gồm ec2:CreateImage.\nC — CLI và console gọi cùng một API và chịu cùng một policy. Buổi sáng lệnh CLI này vẫn chạy được.\nGhi nhớ: Đã có Allow mà vẫn bị từ chối thì tìm explicit deny và xem điều kiện của nó có khớp với request không.",
+  "references": [
+   "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html",
+   "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_examples_aws_deny-ip.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-43",
+  "domain": "Design Resilient Architectures",
+  "topic": "Global Accelerator, ALB và WAF cho HTTP đa Region",
+  "stem": "A bookshop chain runs its ordering API over HTTPS on EC2 instances in Oregon and Tokyo. Wholesale customers must enter a small set of fixed IP addresses in their firewalls, and these addresses must keep working if one Region fails. The security team requires inspection of HTTP requests for SQL injection. Distant customers should also get lower latency. Which architecture meets all of these requirements?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Network Load Balancers with Elastic IP addresses in both Regions, and Amazon Route 53 latency records with health checks."
+   },
+   {
+    "key": "B",
+    "text": "Application Load Balancers with AWS WAF in both Regions, and Amazon Route 53 latency records with health checks."
+   },
+   {
+    "key": "C",
+    "text": "Application Load Balancers with AWS WAF in both Regions, registered as endpoints of one AWS Global Accelerator accelerator."
+   },
+   {
+    "key": "D",
+    "text": "Network Load Balancers in both Regions, registered as endpoints of an AWS Global Accelerator accelerator that has a web ACL."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Global Accelerator cấp hai địa chỉ IPv4 anycast cố định, đưa traffic vào mạng AWS sớm và tự chuyển sang Region còn khỏe. AWS WAF gắn trên từng Application Load Balancer để kiểm tra request HTTP.\nA — Elastic IP cố định nhưng khác nhau theo Region, và Network Load Balancer không kiểm tra nội dung HTTP để chặn SQL injection.\nB — Có WAF và có failover, nhưng địa chỉ IP của Application Load Balancer thay đổi nên khách không khai báo cố định trong firewall được.\nD — Global Accelerator không hỗ trợ gắn web ACL, nên thiết kế này không có chỗ nào kiểm tra request HTTP.\nGhi nhớ: IP tĩnh toàn cầu cộng failover đa Region là Global Accelerator; cần WAF thì gắn vào ALB phía sau.",
+  "references": [
+   "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html",
+   "https://docs.aws.amazon.com/waf/latest/developerguide/how-aws-waf-works-resources.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-44",
+  "domain": "Design Secure Architectures",
+  "topic": "Mã hóa EKS secrets bằng KMS customer managed key",
+  "stem": "A charity auction site runs its bidding engine on Amazon EKS with Kubernetes version 1.33. Payment gateway tokens are stored as Kubernetes Secret objects. The site's trustees insist that these objects be encrypted inside the cluster data store with a key whose policy the charity writes, can disable, and can audit by individual use. The bidding engine must not be modified. What should the platform team do?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Enable Amazon EBS encryption by default in the account with a KMS key that the charity owns, and then replace all worker nodes."
+   },
+   {
+    "key": "B",
+    "text": "Install the Amazon EBS CSI driver and define a storage class that encrypts persistent volumes with a customer managed key."
+   },
+   {
+    "key": "C",
+    "text": "Create a customer managed KMS key and associate it with the cluster's secrets encryption configuration."
+   },
+   {
+    "key": "D",
+    "text": "Keep the default envelope encryption that Amazon EKS applies to Kubernetes API data in this version."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. EKS cho phép gắn customer managed key vào cấu hình mã hóa secrets. Secret được envelope encryption trước khi ghi vào etcd. Tổ chức tự viết key policy, tắt được key và xem từng lần dùng trong CloudTrail, còn ứng dụng không đổi.\nA — Mã hóa EBS mặc định bảo vệ ổ của worker node trong account. etcd nằm ở control plane do AWS quản lý nên không chịu tác động.\nB — EBS CSI driver mã hóa persistent volume của pod, không phải các object Secret.\nD — Từ bản 1.28, EKS mã hóa sẵn API data nhưng dùng AWS owned key. Khách hàng không viết được policy, không tắt và không audit được key này.\nGhi nhớ: EKS đã mã hóa mặc định. Đề đòi tự kiểm soát và audit key thì phải gắn customer managed key.",
+  "references": [
+   "https://docs.aws.amazon.com/eks/latest/userguide/envelope-encryption.html",
+   "https://docs.aws.amazon.com/eks/latest/userguide/enable-kms.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-45",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Xem Trusted Advisor tập trung để tiết kiệm RDS bằng Reserved Instance",
+  "stem": "An event ticketing platform has 14 member accounts in one AWS organization with a support plan that includes all AWS Trusted Advisor checks. The management account has already opted in the whole organization to AWS Cost Optimization Hub. Several accounts run Amazon RDS databases that are busy at all hours and are billed at On-Demand rates. They must keep running with their current size for years. The architecture team wants to find the possible savings for all accounts together with as little work as possible. Which combination of steps should the team take? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "Sign in to each member account and collect the Trusted Advisor results of that account in a spreadsheet."
+   },
+   {
+    "key": "B",
+    "text": "Review the Trusted Advisor check for idle RDS DB instances and delete the listed databases."
+   },
+   {
+    "key": "C",
+    "text": "Review the Trusted Advisor check for underutilized EBS volumes and shrink the listed volumes."
+   },
+   {
+    "key": "D",
+    "text": "Open Trusted Advisor in the organization's management account, where recommendations cover the usage of all linked accounts."
+   },
+   {
+    "key": "E",
+    "text": "Review the Trusted Advisor check that recommends purchases of Amazon RDS Reserved Instances."
+   }
+  ],
+  "answer": [
+   "D",
+   "E"
+  ],
+  "multi": true,
+  "explanation": "Đáp án D, E. Check về RDS Reserved Instance phân tích mức dùng On-Demand và đề xuất mua cam kết, đúng với database chạy liên tục nhiều năm. Mở ở management account thì đề xuất được tính trên mức dùng gộp của mọi account. Check này lấy dữ liệu từ Cost Optimization Hub nên phải opt in trước, và tổ chức đã làm việc đó.\nA — Đăng nhập 14 account tốn công, và mỗi nơi chỉ thấy phần của mình nên khó ra mức mua tối ưu chung.\nB — Check này tìm database không có kết nối. Các database ở đây bận suốt ngày nên không xuất hiện, và chúng cũng không được xóa.\nC — Check này xem volume EBS của EC2, không xem ổ đĩa của RDS và không giảm tiền giờ instance.\nGhi nhớ: Database chạy đều với giá On-Demand thì xem check Reserved Instance, và xem từ management account.",
+  "references": [
+   "https://docs.aws.amazon.com/awssupport/latest/user/cost-optimization-checks.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-46",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "EBS Snapshots Archive cho lưu trữ nhiều năm",
+  "stem": "A sports analytics firm uses Amazon Data Lifecycle Manager to create daily snapshots of its EBS volumes and keep them for 14 days. Almost all data on the volumes is replaced every month. A new broadcasting contract also requires one snapshot per month to be kept for five years. The firm expects to restore a monthly snapshot almost never and can wait three days if it does. The daily routine must not change, and the monthly process must be automatic. Which solution will meet these requirements at the LOWEST storage cost?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Extend the retention of the existing daily snapshot policy from 14 days to five years for all volumes."
+   },
+   {
+    "key": "B",
+    "text": "Add a Data Lifecycle Manager policy that creates monthly snapshots and keeps them in the standard tier for five years."
+   },
+   {
+    "key": "C",
+    "text": "Enable Recycle Bin with a retention rule so that one deleted daily snapshot per month can be recovered."
+   },
+   {
+    "key": "D",
+    "text": "Add a Data Lifecycle Manager policy that creates monthly snapshots and archives them in EBS Snapshots Archive for five years."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. EBS Snapshots Archive lưu bản đầy đủ của snapshot với giá thấp hơn nhiều so với tầng standard, hợp với bản giữ từ 90 ngày trở lên. Dữ liệu ở đây gần như thay mới mỗi tháng, nên bản incremental cũng lớn gần bằng bản đầy đủ và việc archive tiết kiệm rõ rệt. Khôi phục có thể mất tới 72 giờ, và công ty chờ được ba ngày. Data Lifecycle Manager tự làm hằng tháng.\nA — Giữ mọi snapshot hằng ngày trong năm năm sẽ lưu rất nhiều block thay đổi mà hợp đồng không cần, và đổi quy trình hằng ngày.\nB — Đúng yêu cầu lưu giữ, nhưng mỗi bản hằng tháng chứa gần như toàn block mới, và tầng standard tính giá mỗi GB cao gấp bốn lần tầng archive.\nC — Recycle Bin bảo vệ snapshot lỡ xóa trong thời gian có hạn, không phải kho lưu trữ nhiều năm.\nGhi nhớ: Snapshot giữ nhiều năm, hiếm khi restore và có hơn khoảng 25 phần trăm dữ liệu riêng thì đưa vào EBS Snapshots Archive.",
+  "references": [
+   "https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive.html",
+   "https://aws.amazon.com/blogs/storage/automatically-archive-amazon-ebs-snapshots-with-amazon-data-lifecycle-manager/"
+  ]
+ },
+ {
+  "id": "saa-review-4-47",
+  "domain": "Design Secure Architectures",
+  "topic": "SCP trên OU giới hạn dịch vụ theo nhóm account",
+  "stem": "A construction firm gives every building site its own AWS account, and opens or closes several a month. Accounts for tender preparation may use only storage and document services, while accounts for active sites may also use compute and IoT services. The limits must apply to all identities in an account, its root user included, and should reach a new account without per-account setup. How should the firm enforce this centrally?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create an organizational unit for each account type, and attach a service control policy with its permitted services to each unit."
+   },
+   {
+    "key": "B",
+    "text": "Create a standard set of IAM policies for each account type, and have a site administrator attach them in each account."
+   },
+   {
+    "key": "C",
+    "text": "Create an AWS Config conformance pack for each account type, and report resources of services that are not permitted."
+   },
+   {
+    "key": "D",
+    "text": "Create a tag policy for each account type, and require a tag on every resource that names the permitted service."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. SCP gắn vào OU đặt giới hạn dịch vụ cho mọi danh tính trong member account, kể cả root user của account đó. Account mới chỉ cần đưa vào đúng OU là chịu giới hạn ngay.\nB — Phải thiết lập ở từng account, administrator tại chỗ có thể gỡ, và IAM policy không ràng buộc được root user.\nC — Conformance pack chỉ báo sau khi tài nguyên đã được tạo, không ngăn việc sử dụng dịch vụ.\nD — Tag policy chuẩn hóa tên và giá trị tag. Nó không quyết định account được dùng dịch vụ nào.\nGhi nhớ: Giới hạn dịch vụ theo từng nhóm account thì chia OU và gắn SCP. SCP đặt trần quyền, còn IAM vẫn phải cấp quyền bên trong.",
+  "references": [
+   "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+   "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_ous.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-48",
+  "domain": "Design Secure Architectures",
+  "topic": "CloudFront geo restriction bằng allow list",
+  "stem": "An online tutoring service delivers all of its lessons through one Amazon CloudFront distribution. Its teaching licence currently covers four countries, and the legal team will add a country every few months. Students connecting from anywhere else must be refused by the distribution itself, even if they know its cloudfront.net name, and they should see a friendly explanation page. Which configuration needs the least effort?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Require CloudFront signed URLs for every lesson, and state the licensed countries in the terms that students accept."
+   },
+   {
+    "key": "B",
+    "text": "Create Amazon Route 53 geolocation records for the licensed countries, and point the default record to the explanation page."
+   },
+   {
+    "key": "C",
+    "text": "Choose the CloudFront price class whose edge locations are closest to the licensed countries, and add a custom error response."
+   },
+   {
+    "key": "D",
+    "text": "Turn on CloudFront geographic restrictions with an allow list of countries, and add a custom error response for HTTP 403."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Geographic restriction xác định quốc gia từ địa chỉ IP của người xem và trả về 403 nếu quốc gia không nằm trong allow list. Thêm nước mới chỉ là sửa danh sách. Custom error response hiển thị trang giải thích thân thiện thay cho lỗi mặc định.\nA — Signed URL chứng minh người xem có quyền, nhưng không kiểm tra họ đang ở nước nào.\nB — Người học biết tên cloudfront.net có thể đi thẳng vào distribution, bỏ qua Route 53.\nC — Price class chỉ quyết định dùng edge location nào để tối ưu chi phí, không chặn ai cả.\nGhi nhớ: Giới hạn toàn bộ distribution theo quốc gia thì dùng CloudFront geographic restrictions.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html",
+   "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/creating-custom-error-pages.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-49",
+  "domain": "Design Resilient Architectures",
+  "topic": "RDS Proxy khi Lambda tạo quá nhiều kết nối",
+  "stem": "A translation agency processes uploaded documents with an AWS Lambda function that reads and writes glossary data in an Amazon RDS for MariaDB database. When a large client submits a batch, up to 700 invocations run at once and most fail with a too many connections error, although database CPU stays below 30 percent. The agency wants to change as little code as possible. What should be done?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Raise the memory size and the reserved concurrency of the Lambda function so that each invocation finishes sooner."
+   },
+   {
+    "key": "B",
+    "text": "Add a read replica of the database, and change the function so that glossary lookups use the replica endpoint."
+   },
+   {
+    "key": "C",
+    "text": "Move the glossary data to Amazon DynamoDB in on-demand mode, and rewrite the function's data access layer."
+   },
+   {
+    "key": "D",
+    "text": "Create an Amazon RDS Proxy for the database, and change the function's connection setting to the proxy endpoint."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. RDS Proxy duy trì một pool kết nối và dùng chung chúng cho nhiều phiên client. Hàng trăm Lambda invocation chỉ chiếm một số ít kết nối thật trên database. Thay đổi duy nhất là endpoint trong cấu hình.\nA — Tăng concurrency nghĩa là càng nhiều kết nối được mở cùng lúc, lỗi sẽ nặng thêm.\nB — Read replica đòi hỏi sửa code để tách đọc và ghi, và mỗi invocation vẫn mở kết nối riêng tới primary khi ghi.\nC — DynamoDB không có giới hạn kết nối kiểu này, nhưng phải viết lại lớp truy cập dữ liệu, trái yêu cầu ít sửa code.\nGhi nhớ: Lambda chạy ồ ạt, database báo hết kết nối nhưng CPU vẫn thấp thì đáp án thường là RDS Proxy.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html",
+   "https://docs.aws.amazon.com/lambda/latest/dg/services-rds.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-50",
+  "domain": "Design Resilient Architectures",
+  "topic": "Aurora Backtrack tua lại cluster sau lệnh sai",
+  "stem": "A furniture maker is about to create an Amazon Aurora MySQL cluster for stock levels. On its old system, planners sometimes ran a bulk UPDATE with a missing WHERE clause. When this happens, the whole database should go back to its state from a few minutes earlier, within minutes, and applications must keep using the same cluster endpoint. Mistakes are always noticed on the same day. What should a solutions architect recommend?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create the cluster with Backtrack turned on and a 24-hour window, and rewind it to just before the faulty statement."
+   },
+   {
+    "key": "B",
+    "text": "Keep automated backups for one day, and use point-in-time restore to a moment just before the faulty statement."
+   },
+   {
+    "key": "C",
+    "text": "Add an Aurora Replica in another Availability Zone, and fail over to it as soon as the faulty statement is noticed."
+   },
+   {
+    "key": "D",
+    "text": "Take a manual cluster snapshot every night, and restore it when a faulty statement has changed the stock levels."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Backtrack tua chính cluster đang chạy về một thời điểm trước đó, không tạo cluster mới nên endpoint giữ nguyên và chỉ mất vài phút. Cửa sổ tối đa là 72 giờ, đủ cho nhu cầu trong ngày. Tính năng này phải bật khi tạo cluster.\nB — Point-in-time restore tạo ra một cluster mới với endpoint khác và lâu hơn, trái hai yêu cầu về endpoint và thời gian.\nC — Aurora Replica dùng chung cluster volume với writer, nên dữ liệu sai cũng xuất hiện ở đó.\nD — Snapshot ban đêm làm mất mọi thay đổi trong ngày, và restore cũng tạo cluster mới.\nGhi nhớ: Aurora MySQL cần quay lại vài phút trước ngay trên cluster cũ thì chọn Backtrack; cần cluster mới tách riêng thì chọn point-in-time restore.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Managing.Backtrack.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-51",
+  "domain": "Design Secure Architectures",
+  "topic": "Principal hợp lệ của identity-based policy",
+  "stem": "An online tutoring service has written a customer managed policy that allows cloudwatch:GetMetricData and cloudwatch:ListMetrics on all resources. The JSON document contains no Principal element. The operations lead wants to attach this document, exactly as it is, so that it grants the permissions directly. To which of the following can it be attached? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "An organizational unit in AWS Organizations that contains the service's accounts"
+   },
+   {
+    "key": "B",
+    "text": "An IAM role that the monitoring dashboard assumes when it starts"
+   },
+   {
+    "key": "C",
+    "text": "An IAM group that contains the users of the operations team"
+   },
+   {
+    "key": "D",
+    "text": "An Amazon EC2 instance that runs the monitoring dashboard software"
+   },
+   {
+    "key": "E",
+    "text": "An Amazon S3 bucket that stores the exported monitoring reports"
+   }
+  ],
+  "answer": [
+   "B",
+   "C"
+  ],
+  "multi": true,
+  "explanation": "Đáp án B, C. Policy không có Principal là identity-based policy. Loại này gắn vào IAM user, group hoặc role, và chính danh tính được gắn sẽ có quyền.\nA — OU nhận SCP và các loại policy của Organizations. SCP chỉ giới hạn quyền tối đa, không cấp quyền.\nD — Không gắn policy thẳng vào EC2 instance được. Instance nhận quyền qua instance profile chứa một IAM role.\nE — S3 bucket dùng resource-based policy, bắt buộc có Principal để chỉ ra ai được phép. Action của CloudWatch cũng không có nghĩa ở đây.\nGhi nhớ: Không có Principal thì gắn cho danh tính (user, group, role). Có Principal thì gắn cho tài nguyên.",
+  "references": [
+   "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-52",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Aurora reader instance để giảm tải báo cáo",
+  "stem": "An elevator maintenance company uses a Single-AZ Amazon RDS for MySQL instance for work orders. Hourly fleet statistics slow down the order screens, and a hardware failure last month caused a long outage. The company wants automatic failover across Availability Zones, separate capacity for the statistics that can also take over as the writer, and little administration. It is willing to move to another MySQL-compatible engine. Which option meets all of these goals?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Convert the instance to a Multi-AZ DB instance deployment, and run the statistics on the standby instance."
+   },
+   {
+    "key": "B",
+    "text": "Move to an Aurora MySQL cluster with replicas in other Availability Zones, and run the statistics on the reader endpoint."
+   },
+   {
+    "key": "C",
+    "text": "Move to a larger memory optimized DB instance class in one Availability Zone, and run the statistics at half past each hour."
+   },
+   {
+    "key": "D",
+    "text": "Move to MySQL on three EC2 instances in different Availability Zones, and run the statistics on a binlog replica."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. Aurora lưu sáu bản sao dữ liệu trên ba AZ. Replica dùng chung storage đó, vừa phục vụ thống kê qua reader endpoint vừa là ứng viên failover tự động khi writer hỏng. Mọi việc do AWS quản lý.\nA — Có failover, nhưng standby của Multi-AZ DB instance không nhận kết nối đọc nên không chạy thống kê được.\nC — Vẫn một AZ nên không tự failover, và thống kê vẫn tranh tài nguyên với màn hình đơn hàng.\nD — Kỹ thuật làm được, nhưng công ty phải tự lo replication, failover, vá lỗi và backup.\nGhi nhớ: Replica của Aurora vừa chia tải đọc vừa là đích failover. Standby của RDS Multi-AZ DB instance chỉ để failover.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Concepts.AuroraHighAvailability.html",
+   "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Replication.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-53",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Redshift concurrency scaling khi dashboard dồn dập",
+  "stem": "A genomics laboratory uses a provisioned Amazon Redshift cluster with RA3 nodes. Around 09:00 and 15:00, about 300 researchers open dashboards at once, and their queries wait in the queue for up to six minutes. The tables are stored in the cluster and are well maintained, and each query is fast once it starts. Long nightly loads share the cluster and must keep their memory. The laboratory does not want to pay for larger capacity all day. What should it do?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Add nodes to the cluster with an elastic resize, and keep the larger size to cover both daily peaks."
+   },
+   {
+    "key": "B",
+    "text": "Set the dashboard queue to the highest possible number of query slots in workload management."
+   },
+   {
+    "key": "C",
+    "text": "Unload the dashboard tables to Amazon S3, and query them from the same cluster with Redshift Spectrum."
+   },
+   {
+    "key": "D",
+    "text": "Enable concurrency scaling for the workload management queue that runs the dashboard queries."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Concurrency scaling tự thêm cluster tạm thời khi query bắt đầu xếp hàng và bỏ đi khi hết tải. Dashboard chạy ngay, các job khác không bị ảnh hưởng, và chỉ trả tiền cho phần dùng vượt credit miễn phí.\nA — Giữ thêm node cả ngày nghĩa là trả tiền suốt 24 giờ cho hai đợt cao điểm ngắn.\nB — Nhiều slot hơn thì mỗi query được chia ít bộ nhớ hơn, dễ chậm đi và lấn phần của job nạp dữ liệu ban đêm.\nC — Spectrum vẫn chạy qua cluster đó nên query vẫn xếp hàng, dữ liệu trên S3 thường còn chậm hơn bảng local.\nGhi nhớ: Query nhanh nhưng phải xếp hàng vào giờ cao điểm thì bật Redshift concurrency scaling.",
+  "references": [
+   "https://docs.aws.amazon.com/redshift/latest/dg/concurrency-scaling.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-54",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Nạp dữ liệu gốc offline rồi replicate thay đổi",
+  "stem": "A call center operator must move a 30 TB MySQL 8.0 database to Amazon Aurora MySQL within ten days. The internet link of its data center can sustain only 200 Mbps, and the database changes by about 15 GB a day. The database may be offline for no more than one hour, and no data changes may be lost. A new private circuit would need eight weeks. The operator has Enterprise Support and its own portable drives. Which migration approach meets these requirements?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Take a Percona XtraBackup copy, upload it to S3 at an AWS Data Transfer Terminal, restore it to Aurora, and replicate later changes with binlog."
+   },
+   {
+    "key": "B",
+    "text": "Take a Percona XtraBackup copy, upload it to S3 at an AWS Data Transfer Terminal, restore it to Aurora, and switch the application immediately."
+   },
+   {
+    "key": "C",
+    "text": "Run an AWS DMS task with full load and change data capture from the data center to Aurora over the existing internet link."
+   },
+   {
+    "key": "D",
+    "text": "Order an AWS Direct Connect connection, export the database with mysqldump, and import the dump into Aurora over the new connection."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Ở 200 Mbps, 30 TB cần khoảng 14 ngày, nên bản đầu tiên phải mang đi bằng ổ đĩa. Aurora MySQL restore được bản XtraBackup từ S3. Sau đó binlog replication chuyển 15 GB thay đổi mỗi ngày qua đường truyền sẵn có, và lúc chuyển đổi chỉ dừng ngắn.\nB — Mọi thay đổi từ lúc tạo bản sao lưu sẽ bị mất vì không có replication, trái yêu cầu của đề.\nC — DMS xử lý được phần thay đổi, nhưng full load qua link 200 Mbps không xong trong mười ngày.\nD — Đường Direct Connect cần tám tuần, trễ hạn từ đầu. Xuất dump còn khiến database phải dừng ghi rất lâu.\nGhi nhớ: Link chậm với bản đầu nhưng đủ cho thay đổi thì nạp gốc offline rồi replicate phần còn lại.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Migrating.ExtMySQL.S3.html",
+   "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Migrating.Replicate.html",
+   "https://docs.aws.amazon.com/datatransferterminal/latest/userguide/what-is-dtt.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-55",
+  "domain": "Design Secure Architectures",
+  "topic": "API Gateway REST API gọi container private qua VPC link",
+  "stem": "A freight logistics company runs shipment tracking services as Amazon ECS tasks in private subnets, behind an internal load balancer. Customers on the internet need to call these services through an Amazon API Gateway REST API. Security rules forbid public IP addresses on the tasks and on the load balancer. What must be configured so that the API can reach the services?",
+  "options": [
+   {
+    "key": "A",
+    "text": "A security group rule on the ECS tasks that permits HTTPS from the public address ranges used by API Gateway."
+   },
+   {
+    "key": "B",
+    "text": "A VPC link and a private integration that connect the REST API to the internal load balancer."
+   },
+   {
+    "key": "C",
+    "text": "A WebSocket API that keeps a persistent connection open to every ECS task in the private subnets."
+   },
+   {
+    "key": "D",
+    "text": "A gateway VPC endpoint for Amazon ECS that is associated with the route tables of the private subnets."
+   }
+  ],
+  "answer": [
+   "B"
+  ],
+  "explanation": "Đáp án B. API Gateway chạy ngoài VPC của khách hàng. VPC link tạo đường riêng tư từ API Gateway vào internal load balancer, nên task và load balancer không cần địa chỉ công khai.\nA — Rule chỉ cho phép gói tin đi qua. Task không có IP công khai và không có đường mạng từ API Gateway vào, nên vẫn không kết nối được.\nC — WebSocket API dành cho nhắn tin hai chiều, không phải REST. Bản thân nó cũng cần VPC link để vào subnet private.\nD — Gateway endpoint chỉ có cho S3 và DynamoDB, và chỉ phục vụ chiều từ VPC đi ra.\nGhi nhớ: API Gateway cần gọi backend nằm trong private subnet thì từ khóa là VPC link kèm internal load balancer.",
+  "references": [
+   "https://docs.aws.amazon.com/apigateway/latest/developerguide/private-integration.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-56",
+  "domain": "Design Resilient Architectures",
+  "topic": "Mỗi Availability Zone một EFS mount target",
+  "stem": "A climate research institute will share simulation input through a Regional Amazon EFS file system. Its compute instances run in six subnets, two in each of three Availability Zones. If one zone fails, instances in the other zones must keep access to the files. The institute also wants to avoid data transfer charges between zones. How should the mount targets be set up?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create one mount target in each of the three zones, and allow NFS port 2049 from the instances in its security group."
+   },
+   {
+    "key": "B",
+    "text": "Create one mount target in each of the six subnets, and allow NFS port 2049 from the instances in its security group."
+   },
+   {
+    "key": "C",
+    "text": "Create one mount target in the zone with the most instances, and let the other zones reach it through local VPC routes."
+   },
+   {
+    "key": "D",
+    "text": "Create one mount target for each compute instance, and attach it to the security group of that instance."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Mỗi file system EFS có tối đa một mount target trong mỗi AZ, và mọi subnet trong AZ đó đều dùng được. Instance mount qua mount target cùng AZ nên không tốn phí truyền giữa các AZ, và mất một AZ không ảnh hưởng nơi khác.\nB — EFS không cho tạo hai mount target trong cùng một AZ, nên không thể có một cái cho mỗi subnet.\nC — Mọi instance phụ thuộc vào một AZ duy nhất, lại còn phải trả phí truyền dữ liệu giữa các AZ.\nD — Mount target phục vụ nhiều client cùng lúc và không gắn với từng instance. Số lượng cũng bị giới hạn một cái mỗi AZ.\nGhi nhớ: Regional EFS cần đúng một mount target cho mỗi AZ có client, bất kể AZ đó có bao nhiêu subnet.",
+  "references": [
+   "https://docs.aws.amazon.com/efs/latest/ug/accessing-fs.html",
+   "https://docs.aws.amazon.com/efs/latest/ug/how-it-works.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-57",
+  "domain": "Design Resilient Architectures",
+  "topic": "SQS FIFO giữa web tier và worker tier",
+  "stem": "A mobile network operator accepts SIM activation orders on web servers and passes them directly to provisioning workers. When workers are down for maintenance, which can last several hours, orders are lost. When a web server resends an order after a timeout, the SIM is activated and billed twice. The operator needs orders stored durably, resent orders filtered out by the messaging service, and both tiers scaled independently. Which service should sit between the tiers?",
+  "options": [
+   {
+    "key": "A",
+    "text": "An Amazon SQS standard queue, with workers that delete each message only after the activation has succeeded."
+   },
+   {
+    "key": "B",
+    "text": "An Amazon SNS standard topic, with the workers subscribed as HTTPS endpoints that confirm each activation."
+   },
+   {
+    "key": "C",
+    "text": "An Amazon SQS FIFO queue with a deduplication ID per order, and workers that delete each message only after success."
+   },
+   {
+    "key": "D",
+    "text": "An internal Application Load Balancer, with the workers registered as targets and a longer idle timeout for each request."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. SQS FIFO lưu message bền vững nên worker bảo trì vài giờ cũng không mất đơn. Deduplication ID theo đơn giúp queue loại bản gửi lại trong vòng năm phút. Worker chỉ xóa message sau khi kích hoạt xong. Worker vẫn nên idempotent phòng khi visibility timeout hết hạn.\nA — Standard queue giữ được đơn, nhưng không loại message trùng và giao ít nhất một lần, nên SIM vẫn có thể bị kích hoạt hai lần.\nB — SNS chỉ thử lại HTTPS trong thời gian có hạn. Worker nghỉ vài giờ thì thông báo có thể mất.\nD — Gọi đồng bộ qua load balancer không lưu đơn ở đâu cả. Worker ngừng thì request lỗi.\nGhi nhớ: Cần lưu bền vững và loại message gửi trùng thì chọn SQS FIFO với deduplication ID.",
+  "references": [
+   "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/FIFO-queues-exactly-once-processing.html",
+   "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/using-messagededuplicationid-property.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-58",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Reserved capacity và storage tự tăng cho workload ổn định",
+  "stem": "An architecture studio is moving its project management system to AWS for at least three years. The application tier and the PostgreSQL database both carry the same load day and night, and neither tier may be interrupted. Drawings stored in the database make it grow by about 300 GB every month, and the studio does not want to monitor or extend database volumes. Aurora PostgreSQL has passed compatibility tests. Which solution has the LOWEST long-term cost?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Run the application on Spot Instances and the database on Amazon Aurora with reserved DB instances."
+   },
+   {
+    "key": "B",
+    "text": "Run the application on On-Demand Instances and the database on Amazon Aurora with On-Demand DB instances."
+   },
+   {
+    "key": "C",
+    "text": "Run the application on EC2 Reserved Instances and the database on Amazon Aurora with reserved DB instances."
+   },
+   {
+    "key": "D",
+    "text": "Run the application on EC2 Reserved Instances and the database on Amazon Aurora Serverless v2 with a wide capacity range."
+   }
+  ],
+  "answer": [
+   "C"
+  ],
+  "explanation": "Đáp án C. Cả hai tầng chạy đều suốt ngày đêm trong ba năm, nên cam kết dài hạn được dùng hết và giảm giá nhiều nhất. Volume của Aurora tự lớn theo dữ liệu, studio không phải theo dõi hay mở rộng ổ đĩa.\nA — Spot có thể bị thu hồi sau thông báo hai phút, trong khi tầng ứng dụng không được gián đoạn.\nB — Đáp ứng về kỹ thuật, nhưng giá On-Demand cao nhất cho tải không đổi.\nD — Aurora Serverless v2 (từ tháng 4/2026 đổi tên thành Aurora serverless) tính theo ACU, có lợi khi tải lên xuống. Với tải phẳng, nó đắt hơn reserved DB instance.\nGhi nhớ: Tải phẳng lâu dài thì đặt trước cả compute lẫn database; dữ liệu lớn dần mà không muốn quản lý ổ đĩa thì chọn Aurora.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/USER_WorkingWithReservedDBInstances.html",
+   "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.StorageReliability.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-59",
+  "domain": "Design Resilient Architectures",
+  "topic": "Di chuyển bằng DataSync, truy cập qua File Gateway",
+  "stem": "A regional television archive stores 60 TB of footage on an aging NFS appliance in its own building. The archive wants to move all footage to Amazon S3 with scheduled, verified bulk copies, and then retire the appliance. Editing workstations in the building must keep mounting an NFS share afterward, and clips opened during the last few days must load with local latency. Which combination of services should the archive use?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Copy the footage to S3 with AWS DataSync, and have the workstations read clips through an AWS Transfer Family SFTP endpoint."
+   },
+   {
+    "key": "B",
+    "text": "Copy the footage to S3 with AWS DataSync, and deploy a Tape Gateway on site to present the archived clips to workstations."
+   },
+   {
+    "key": "C",
+    "text": "Copy the footage into a Volume Gateway with cached volumes, and connect each workstation to those volumes over iSCSI."
+   },
+   {
+    "key": "D",
+    "text": "Copy the footage to S3 with AWS DataSync, and deploy an S3 File Gateway on site to export the bucket over NFS."
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. DataSync lo phần copy hàng loạt: chạy theo lịch, truyền song song và kiểm tra tính toàn vẹn. Sau đó S3 File Gateway đưa bucket ra dưới dạng NFS share và giữ các file vừa dùng trong cache tại chỗ, nên máy trạm vẫn mount như cũ với độ trễ thấp.\nA — Transfer Family là endpoint để truyền file qua SFTP/FTPS, không phải NFS share để mount và không có cache tại chỗ.\nB — Tape Gateway giả lập thư viện băng từ cho phần mềm backup, máy trạm không mở clip trực tiếp từ đó được.\nC — Volume Gateway cung cấp block volume qua iSCSI, không phải NFS share, và dữ liệu không nằm trong bucket S3 của khách hàng dưới dạng object đọc được.\nGhi nhớ: DataSync để chuyển dữ liệu, File Gateway để tiếp tục dùng NFS/SMB tại chỗ với dữ liệu nằm trên S3.",
+  "references": [
+   "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html",
+   "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-60",
+  "domain": "Design High-Performing Architectures",
+  "topic": "ECS hoặc EKS trên Fargate cho container",
+  "stem": "A farming cooperative has built container images for five services, such as harvest forecasts and invoicing. Each service has its own load pattern and must scale separately. The cooperative wants AWS to operate the orchestrator's control plane and does not want to choose, patch, or resize any virtual machines. The images must be used as they are. Which deployment choices, each on its own, meet these conditions? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create an Amazon ECS service on AWS Fargate for each image, with Service Auto Scaling."
+   },
+   {
+    "key": "B",
+    "text": "Create an Amazon ECS service for each image on an Auto Scaling group of EC2 container instances."
+   },
+   {
+    "key": "C",
+    "text": "Create a deployment for each image on Amazon EKS with Fargate profiles and horizontal pod autoscaling."
+   },
+   {
+    "key": "D",
+    "text": "Create a deployment for each image on a Kubernetes cluster that is installed on EC2 instances."
+   },
+   {
+    "key": "E",
+    "text": "Extract the code from each image, and deploy it as AWS Lambda functions behind Amazon API Gateway."
+   }
+  ],
+  "answer": [
+   "A",
+   "C"
+  ],
+  "multi": true,
+  "explanation": "Đáp án A, C. ECS và EKS đều có control plane do AWS vận hành. Khi chạy trên Fargate, mỗi task hay pod có tài nguyên riêng nên không còn máy ảo nào để chọn hay vá. Mỗi service tự scale theo tải của nó.\nB — Control plane được quản lý, nhưng EC2 container instance vẫn do hợp tác xã chọn cỡ, vá lỗi và scale.\nD — Phải tự lo cả control plane lẫn worker node, tốn công nhất.\nE — Tách code ra khỏi image là sửa ứng dụng, trái điều kiện dùng image nguyên trạng.\nGhi nhớ: Chọn orchestrator (ECS hay EKS) và chọn nơi chạy (EC2 hay Fargate) là hai quyết định riêng. Không muốn quản lý máy thì chọn Fargate.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/AWS_Fargate.html",
+   "https://docs.aws.amazon.com/eks/latest/userguide/fargate.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-61",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Nạp streaming, biến đổi, ghi S3 và truy vấn SQL",
+  "stem": "A payroll provider receives time-clock events from thousands of client devices every second. Each event must be masked and enriched while it is in motion, before anything is written to Amazon S3. Auditors then run occasional SQL queries on the stored files and should not need a database server. The provider asks for complete pipelines that satisfy all of these points on their own. Which pipelines should the solutions architect propose? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "AWS DMS receives the events from the devices, AWS Glue writes them to S3, and Amazon Athena queries the files."
+   },
+   {
+    "key": "B",
+    "text": "Amazon Data Firehose writes raw events to S3, a nightly Amazon EMR job transforms the files, and Amazon Athena queries them."
+   },
+   {
+    "key": "C",
+    "text": "Amazon Kinesis Data Streams receives the events, Managed Service for Apache Flink transforms them, Firehose writes to S3, and Amazon Athena queries the files."
+   },
+   {
+    "key": "D",
+    "text": "Amazon SQS receives the events, an S3 event notification pulls them into a bucket, and the RDS query editor reads the files."
+   },
+   {
+    "key": "E",
+    "text": "Amazon MSK receives the events, an AWS Glue streaming job transforms them and writes to S3, and Amazon Athena queries the files."
+   }
+  ],
+  "answer": [
+   "C",
+   "E"
+  ],
+  "multi": true,
+  "explanation": "Đáp án C, E. Cả hai đều đủ bốn khâu: nhận stream (Kinesis hoặc MSK), biến đổi khi dữ liệu đang chảy (Flink hoặc Glue streaming), ghi xuống S3, rồi truy vấn SQL serverless bằng Athena.\nA — DMS sao chép dữ liệu từ database, không phải nơi để hàng nghìn thiết bị gửi event vào.\nB — Dữ liệu thô đã nằm trên S3 trước khi được che và làm giàu, trái yêu cầu biến đổi trước khi lưu, lại trễ đến tối.\nD — S3 event notification chỉ gửi thông báo đi, không kéo message từ SQS về bucket. RDS query editor cũng không đọc file trên S3.\nGhi nhớ: Kiểm tra pipeline theo từng khâu: nguồn stream, engine biến đổi, nơi lưu, công cụ query. Thiếu hoặc sai thứ tự một khâu là loại.",
+  "references": [
+   "https://docs.aws.amazon.com/managed-flink/latest/java/what-is.html",
+   "https://docs.aws.amazon.com/glue/latest/dg/add-job-streaming.html",
+   "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-62",
+  "domain": "Design Cost-Optimized Architectures",
+  "topic": "Gateway endpoint cho DynamoDB thay cho NAT từng AZ",
+  "stem": "An electric utility is designing a new VPC for a meter reading service. The service will run on EC2 instances in private subnets across three Availability Zones. The instances start from a complete machine image, and the only thing they contact outside the VPC is an Amazon DynamoDB table in the same Region. No component may be reachable from the internet. Which network design will have the LOWEST monthly cost?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Create a DynamoDB gateway endpoint, associate it with every private route table, and do not create any NAT gateway."
+   },
+   {
+    "key": "B",
+    "text": "Create a NAT gateway in each Availability Zone and add a default route from each private subnet to it."
+   },
+   {
+    "key": "C",
+    "text": "Create one small NAT instance, disable its source/destination check, and route all three private subnets through it."
+   },
+   {
+    "key": "D",
+    "text": "Create a DynamoDB interface endpoint with a network interface in each Availability Zone, and do not create any NAT gateway."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. DynamoDB hỗ trợ gateway endpoint, loại endpoint không có phí giờ và phí theo GB. Một endpoint gắn với mọi private route table là đủ cho cả ba AZ. Vì không còn nơi nào khác cần tới, NAT gateway là thừa.\nB — Trả tiền giờ cho ba NAT gateway và phí xử lý mỗi GB chỉ để tới một dịch vụ AWS.\nC — Rẻ hơn NAT gateway nhưng vẫn tốn tiền EC2, phải vá, và là điểm lỗi duy nhất.\nD — Cũng riêng tư, nhưng interface endpoint tính theo giờ ở mỗi AZ và theo GB. Loại này hợp khi truy cập từ on-premises.\nGhi nhớ: VPC chỉ cần DynamoDB hoặc S3 cùng Region thì dùng gateway endpoint và bỏ hẳn NAT.",
+  "references": [
+   "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-ddb.html",
+   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/privatelink-interface-endpoints.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-63",
+  "domain": "Design Secure Architectures",
+  "topic": "Object Lock compliance và KMS key tự xoay",
+  "stem": "A car rental company photographs every vehicle at hand-over and saves the images to a versioned Amazon S3 bucket. For 18 months, nobody at the company, including holders of the root credentials, may delete or replace an image. The images must also be encrypted with a key that rotates every year without staff action. Which measures should the company combine? (Select TWO.)",
+  "options": [
+   {
+    "key": "A",
+    "text": "Enable S3 Object Lock with a default retention of 550 days in governance mode."
+   },
+   {
+    "key": "B",
+    "text": "Encrypt the objects with SSE-C and have the upload service supply a new key each year."
+   },
+   {
+    "key": "C",
+    "text": "Enable S3 Object Lock with a default retention of 550 days in compliance mode."
+   },
+   {
+    "key": "D",
+    "text": "Encrypt the objects with SSE-KMS and a customer managed key that has automatic rotation enabled."
+   },
+   {
+    "key": "E",
+    "text": "Import the company's own key material into AWS KMS and schedule yearly automatic rotation for that key."
+   }
+  ],
+  "answer": [
+   "C",
+   "D"
+  ],
+  "multi": true,
+  "explanation": "Đáp án C, D. Compliance mode không cho ai xóa hay ghi đè version đang bị khóa, kể cả root. Thời hạn giữ mặc định chỉ khai được theo ngày hoặc năm, nên 18 tháng được đặt thành 550 ngày. SSE-KMS với customer managed key có bật rotation thì KMS tự thay key material mỗi năm.\nA — Governance mode vẫn cho người có quyền s3:BypassGovernanceRetention gỡ khóa, nên chưa chặn được mọi người trong công ty.\nB — Với SSE-C, công ty phải tự lưu, tự gửi và tự đổi key, trái yêu cầu không cần nhân viên thao tác.\nE — KMS không tự động xoay key có material import. Loại key này chỉ xoay theo yêu cầu, sau khi có người nhập material mới.\nGhi nhớ: Đề nói kể cả root cũng không xóa được thì là compliance mode. Tự động xoay chỉ dành cho symmetric key có material do KMS sinh ra.",
+  "references": [
+   "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+   "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-64",
+  "domain": "Design Secure Architectures",
+  "topic": "Ghi log Session Manager trực tiếp vào S3",
+  "stem": "Technicians at a furniture maker open interactive shells on Amazon EC2 instances through AWS Systems Manager Session Manager. After a disputed change on a production line server, management wants the commands typed and the output shown in each shell to be kept in Amazon S3 for three years. The IT group does not want to build or run a collection pipeline. What should be done?",
+  "options": [
+   {
+    "key": "A",
+    "text": "Turn on S3 logging in the Session Manager preferences, select the bucket, and allow the instance role to write to it."
+   },
+   {
+    "key": "B",
+    "text": "Install the CloudWatch agent on each instance to collect shell history files, and schedule export tasks from CloudWatch Logs to S3."
+   },
+   {
+    "key": "C",
+    "text": "Create a CloudTrail trail for Systems Manager events, and deliver the trail's log files to the S3 bucket."
+   },
+   {
+    "key": "D",
+    "text": "Stream terminal output to Amazon Kinesis Data Streams, and run a consumer function that writes the records to the S3 bucket."
+   }
+  ],
+  "answer": [
+   "A"
+  ],
+  "explanation": "Đáp án A. Session Manager có sẵn tùy chọn ghi nội dung phiên vào S3. Chỉ cần bật trong preferences, chọn bucket và cho instance role quyền ghi. Lifecycle rule của S3 có thể lo thời hạn ba năm.\nB — Phải cài agent trên từng máy và chạy lịch export, trong khi dịch vụ đã làm sẵn. File history còn sửa được và không có phần output.\nC — CloudTrail ghi API call như StartSession, cho biết ai mở phiên. Nó không có lệnh đã gõ và kết quả bên trong.\nD — Đây chính là pipeline phải tự xây và vận hành, điều bộ phận IT không muốn.\nGhi nhớ: Ai mở phiên thì xem CloudTrail. Đã gõ gì trong phiên thì bật session logging của Session Manager.",
+  "references": [
+   "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-logging-s3.html",
+   "https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-auditing.html"
+  ]
+ },
+ {
+  "id": "saa-review-4-65",
+  "domain": "Design High-Performing Architectures",
+  "topic": "Cluster placement group cho tính toán liên kết chặt",
+  "stem": "A dental clinic group trains an imaging model on eight GPU instances that exchange gradients thousands of times per second. Network delay between the instances now limits the training speed. A failed run can be restarted from a checkpoint, so the group accepts that all instances depend on one Availability Zone. It wants the lowest latency and the highest network throughput between the instances. How should the instances be launched?",
+  "options": [
+   {
+    "key": "A",
+    "text": "In a spread placement group, with enhanced networking and traffic between private IP addresses"
+   },
+   {
+    "key": "B",
+    "text": "In a partition placement group over three Availability Zones, with traffic between private IP addresses"
+   },
+   {
+    "key": "C",
+    "text": "In a cluster placement group, with enhanced networking and traffic between Elastic IP addresses"
+   },
+   {
+    "key": "D",
+    "text": "In a cluster placement group, with enhanced networking and traffic between private IP addresses"
+   }
+  ],
+  "answer": [
+   "D"
+  ],
+  "explanation": "Đáp án D. Cluster placement group đặt các instance gần nhau trong cùng một AZ, trên phân đoạn mạng có băng thông rất cao, nên độ trễ thấp nhất. Dùng private IP thì traffic đi đúng đường tối ưu này và một flow đạt được tốc độ cao hơn mức thông thường.\nA — Spread cố ý tách máy ra các phần cứng khác nhau để tăng độ bền, không giảm độ trễ.\nB — Traffic phải đi giữa các AZ nên trễ hơn. Khả năng chịu lỗi này lại không cần, vì đã có checkpoint.\nC — Traffic qua public IP bị giới hạn băng thông mỗi flow thấp hơn và không tận dụng được đường nội bộ của placement group.\nGhi nhớ: Các node trao đổi liên tục (HPC, train phân tán) → cluster placement group, enhanced networking, private IP.",
+  "references": [
+   "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-strategies.html",
+   "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html"
+  ]
+ }
+]
