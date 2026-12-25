@@ -730,7 +730,7 @@
   "answer": [
    "C"
   ],
-  "explanation": "Đáp án C. AMI chỉ có giá trị trong một Region. Khi copy AMI sang Region khác, các EBS snapshot đi kèm cũng được copy, nên bản sao chứa đủ OS, cấu hình và dữ liệu. Trong lúc chờ chỉ tốn tiền lưu snapshot.\nA — AMI ID chỉ dùng được ở Region tạo ra nó. Region thứ hai không tìm thấy ID đó, và khi Region đầu hỏng thì cũng không còn bản nào để dùng.\nB — Một Auto Scaling group chỉ hoạt động trong một Region, không thêm subnet của Region khác được.\nD — EBS volume chỉ gắn được vào instance cùng Availability Zone, không thể gắn xuyên Region.\nGhi nhớ: AMI, snapshot, EBS đều có phạm vi. Muốn dùng ở Region khác thì phải copy trước khi có sự cố.",
+  "explanation": "Đáp án C. AMI chỉ có giá trị trong một Region. Khi copy AMI sang Region khác, các EBS snapshot đi kèm cũng được copy, nên bản sao chứa đủ OS, cấu hình và dữ liệu. Trong lúc chờ chỉ tốn tiền lưu snapshot.\nA — AMI ID chỉ dùng được ở Region tạo ra nó. Region thứ hai không tìm thấy ID đó, và khi Region đầu hỏng thì cũng không còn bản nào để dùng.\nB — Một Auto Scaling group chỉ hoạt động trong một Region, không thêm subnet của Region khác được.\nD — EBS volume chỉ dùng được trong Region của nó, không thể gắn vào instance ở Region khác.\nGhi nhớ: AMI, snapshot, EBS đều có phạm vi. Muốn dùng ở Region khác thì phải copy trước khi có sự cố.",
   "references": [
    "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/CopyingAMIs.html"
   ]
@@ -1166,9 +1166,10 @@
   "answer": [
    "B"
   ],
-  "explanation": "Đáp án B. Discovery tool của AWS Transform chạy tại chỗ, thu thập danh sách server, mức sử dụng và kết nối mạng giữa chúng. Dữ liệu này dùng để đánh giá và chọn kích thước instance. Đây là hướng thay thế cho Migration Hub và Application Discovery Service, vốn không còn nhận khách hàng mới.\nA — Application Migration Service sao chép và khởi chạy server trên AWS. Nó dành cho bước di chuyển, không phải bước khảo sát phụ thuộc.\nC — AWS Config theo dõi cấu hình tài nguyên AWS, không dùng để khám phá mức sử dụng và kết nối của máy ảo tại chỗ.\nD — Trusted Advisor chỉ xem xét tài nguyên đã nằm trong tài khoản AWS.\nGhi nhớ: Khảo sát trước khi di chuyển (inventory, utilization, dependency) là việc của công cụ discovery; hiện nay AWS hướng tới AWS Transform.",
+  "explanation": "Đáp án B. Discovery tool của AWS Transform chạy tại chỗ, thu thập danh sách server, mức sử dụng và kết nối mạng giữa chúng. Dữ liệu này dùng để đánh giá và chọn kích thước instance. Đây là hướng thay thế cho Migration Hub và Application Discovery Service, vốn không còn nhận khách hàng mới.\nA — Application Migration Service (nay đổi tên thành AWS Transform MGN) sao chép và khởi chạy server trên AWS. Nó dành cho bước di chuyển, không phải bước khảo sát phụ thuộc.\nC — AWS Config theo dõi cấu hình tài nguyên AWS, không dùng để khám phá mức sử dụng và kết nối của máy ảo tại chỗ.\nD — Trusted Advisor chỉ xem xét tài nguyên đã nằm trong tài khoản AWS.\nGhi nhớ: Khảo sát trước khi di chuyển (inventory, utilization, dependency) là việc của công cụ discovery; hiện nay AWS hướng tới AWS Transform.",
   "references": [
-   "https://docs.aws.amazon.com/transform/latest/userguide/discovery-tool.html"
+   "https://docs.aws.amazon.com/transform/latest/userguide/discovery-tool.html",
+   "https://docs.aws.amazon.com/mgn/latest/ug/General-Questions-FAQ.html"
   ]
  },
  {

@@ -19,7 +19,7 @@ export default function ReleaseBankList({ release, preview, listClass, toggleCla
       ))}
     </ul>
     {hidden > 0 && (
-      <button type="button" className={`text-link ${toggleClass}`} onClick={() => setShowAll(prev => !prev)}>
+      <button type="button" className={`text-link ${toggleClass}`} aria-expanded={showAll} onClick={() => setShowAll(prev => !prev)}>
         {showAll ? t('updates.showLess') : t('updates.showMore', { count: hidden })}
       </button>
     )}

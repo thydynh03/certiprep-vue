@@ -249,7 +249,7 @@
   "answer": [
    "B"
   ],
-  "explanation": "Đáp án B. EFS Regional lưu dữ liệu trên nhiều AZ và cho rất nhiều pod cùng mount NFS để đọc ghi. Pod trên Fargate dùng được EFS CSI driver, nhưng chỉ với static provisioning, nên phải tạo sẵn PersistentVolume.\nA — Không mount được EBS volume vào Fargate pod. EBS cũng chỉ nằm trong một AZ.\nC — Ephemeral storage mất theo pod, và tự đồng bộ giữa 80 pod vừa phức tạp vừa dễ xung đột.\nD — Ba file system riêng nên pod ở các AZ không thấy cùng dữ liệu cho đến lần đồng bộ sau. AZ hỏng thì mất phần thay đổi chưa đồng bộ.\nGhi nhớ: EKS trên Fargate cần volume dùng chung nhiều AZ thì chọn EFS với static provisioning, không phải EBS.",
+  "explanation": "Đáp án B. EFS Regional lưu dữ liệu trên nhiều AZ và cho rất nhiều pod cùng mount NFS để đọc ghi. Pod trên Fargate dùng được EFS CSI driver, nhưng chỉ với static provisioning, nên phải tạo sẵn PersistentVolume.\nA — Không mount được EBS volume vào Fargate pod. Multi-Attach cũng chỉ hoạt động trong một AZ.\nC — Ephemeral storage mất theo pod, và tự đồng bộ giữa 80 pod vừa phức tạp vừa dễ xung đột.\nD — Ba file system riêng nên pod ở các AZ không thấy cùng dữ liệu cho đến lần đồng bộ sau. AZ hỏng thì mất phần thay đổi chưa đồng bộ.\nGhi nhớ: EKS trên Fargate cần volume dùng chung nhiều AZ thì chọn EFS với static provisioning, không phải EBS.",
   "references": [
    "https://docs.aws.amazon.com/eks/latest/userguide/efs-csi.html",
    "https://docs.aws.amazon.com/eks/latest/userguide/ebs-csi.html"

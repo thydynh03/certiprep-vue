@@ -725,10 +725,11 @@
   "answer": [
    "A"
   ],
-  "explanation": "Đáp án A. Muốn đọc một snapshot mã hóa được chia sẻ, tài khoản đích cần cả quyền trên snapshot lẫn quyền dùng KMS key đã mã hóa nó. Customer managed key cho phép sửa key policy để cấp quyền đó, sau đó tài khoản đích copy sang Region khác và mã hóa lại bằng key của mình.\nB — Key policy của AWS managed key aws/ebs không sửa được, nên snapshot dùng key này không chia sẻ được cho tài khoản khác.\nC — IAM policy ở tài khoản đích chưa đủ. Nếu key policy bên nguồn chưa cho phép tài khoản đó, lệnh copy vẫn lỗi vì không giải mã được.\nD — Không thể export key material của symmetric key do KMS tạo ra, và snapshot đã mã hóa cũng không thể đặt public.\nGhi nhớ: Chia sẻ snapshot mã hóa khác tài khoản = chia sẻ snapshot + mở key policy của customer managed key.",
+  "explanation": "Đáp án A. Muốn đọc một snapshot mã hóa được chia sẻ, tài khoản đích cần cả quyền trên snapshot lẫn quyền dùng KMS key đã mã hóa nó (hoặc một customer managed key được gắn thêm vào snapshot). Customer managed key cho phép sửa key policy để cấp quyền đó, sau đó tài khoản đích copy sang Region khác và mã hóa lại bằng key của mình.\nB — Key policy của AWS managed key aws/ebs không sửa được, nên bước cấp quyền trong phương án này không làm được. Từ tháng 11/2026, muốn chia sẻ snapshot dùng key này thì phải gắn thêm một customer managed key vào snapshot.\nC — IAM policy ở tài khoản đích chưa đủ. Nếu key policy bên nguồn chưa cho phép tài khoản đó, lệnh copy vẫn lỗi vì không giải mã được.\nD — Không thể export key material của symmetric key do KMS tạo ra, và snapshot đã mã hóa cũng không thể đặt public.\nGhi nhớ: Chia sẻ snapshot mã hóa khác tài khoản = chia sẻ snapshot + mở key policy của customer managed key.",
   "references": [
    "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modifying-snapshot-permissions.html",
-   "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html"
+   "https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html",
+   "https://docs.aws.amazon.com/ebs/latest/userguide/associated-kms-keys.html"
   ]
  },
  {
@@ -905,11 +906,11 @@
   "options": [
    {
     "key": "A",
-    "text": "Create Amazon Quick Sight datasets from both sources, publish the dashboards, and grant access to an IAM role for each audience."
+    "text": "Create AWS Quick Sight datasets from both sources, publish the dashboards, and grant access to an IAM role for each audience."
    },
    {
     "key": "B",
-    "text": "Create Amazon Quick Sight datasets from both sources, publish the dashboards, and share each one with the matching Quick Sight groups."
+    "text": "Create AWS Quick Sight datasets from both sources, publish the dashboards, and share each one with the matching Quick Sight groups."
    },
    {
     "key": "C",
@@ -923,9 +924,9 @@
   "answer": [
    "B"
   ],
-  "explanation": "Đáp án B. Amazon Quick Sight (tên cũ là QuickSight) đọc được cả S3 lẫn Aurora, ghép dữ liệu thành dataset và tạo dashboard tương tác. Quyền xem được cấp theo user và group của Quick Sight, nên giám sát viên chỉ thấy dashboard làm thêm giờ.\nA — Quyền trên dashboard được cấp cho user, group hoặc namespace của Quick Sight, không cấp cho IAM role.\nC — Athena trả về file kết quả trong S3, không phải biểu đồ tương tác.\nD — Glue biến đổi và lập danh mục dữ liệu, không có phần hiển thị cho người dùng nghiệp vụ.\nGhi nhớ: Cần dashboard nghiệp vụ từ nhiều nguồn và phân quyền theo nhóm người xem thì chọn Quick Sight, chia sẻ cho group.",
+  "explanation": "Đáp án B. AWS Quick Sight (tên cũ là Amazon QuickSight) đọc được cả S3 lẫn Aurora, ghép dữ liệu thành dataset và tạo dashboard tương tác. Quyền xem được cấp theo user và group của Quick Sight, nên giám sát viên chỉ thấy dashboard làm thêm giờ.\nA — Quyền trên dashboard được cấp cho user, group hoặc namespace của Quick Sight, không cấp cho IAM role.\nC — Athena trả về file kết quả trong S3, không phải biểu đồ tương tác.\nD — Glue biến đổi và lập danh mục dữ liệu, không có phần hiển thị cho người dùng nghiệp vụ.\nGhi nhớ: Cần dashboard nghiệp vụ từ nhiều nguồn và phân quyền theo nhóm người xem thì chọn Quick Sight, chia sẻ cho group.",
   "references": [
-   "https://docs.aws.amazon.com/quicksight/latest/user/sharing-a-dashboard.html",
+   "https://docs.aws.amazon.com/quick/latest/userguide/sharing-a-dashboard.html",
    "https://docs.aws.amazon.com/quicksight/latest/user/supported-data-sources.html"
   ]
  },
@@ -1058,10 +1059,11 @@
   "answer": [
    "A"
   ],
-  "explanation": "Đáp án A. Fargate cho đặt ephemeral storage tới 200 GiB ngay trong task definition, đủ chỗ cho 90 GB file tạm. Dung lượng này mất khi task kết thúc, đúng với nhu cầu, và không có instance nào phải chăm.\nB — Mặc định task Fargate chỉ có khoảng 20 GiB. Thêm memory không làm đĩa lớn hơn.\nC — Thư mục /tmp của Lambda tối đa 10 GB nên 90 GB file tạm không vừa.\nD — Đủ dung lượng, nhưng studio phải quản lý, vá lỗi và trả tiền cho EC2 instance.\nGhi nhớ: Container serverless cần nhiều chỗ tạm thì tăng ephemeralStorage của Fargate (tới 200 GiB). Cần giữ hoặc chia sẻ file mới tính tới EFS.",
+  "explanation": "Đáp án A. Fargate cho đặt ephemeral storage tới 200 GiB ngay trong task definition, đủ chỗ cho 90 GB file tạm. Dung lượng này mất khi task kết thúc, đúng với nhu cầu, và không có instance nào phải chăm.\nB — Mặc định task Fargate chỉ có khoảng 20 GiB. Thêm memory không làm đĩa lớn hơn.\nC — Thư mục /tmp của Lambda tối đa 10 GB (function dùng GPU tối đa 32 GB) nên 90 GB file tạm không vừa.\nD — Đủ dung lượng, nhưng studio phải quản lý, vá lỗi và trả tiền cho EC2 instance.\nGhi nhớ: Container serverless cần nhiều chỗ tạm thì tăng ephemeralStorage của Fargate (tới 200 GiB). Cần giữ hoặc chia sẻ file mới tính tới EFS.",
   "references": [
    "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-task-storage.html",
-   "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html"
+   "https://docs.aws.amazon.com/lambda/latest/dg/configuration-ephemeral-storage.html",
+   "https://docs.aws.amazon.com/lambda/latest/api/API_EphemeralStorage.html"
   ]
  },
  {
@@ -1676,7 +1678,7 @@
   "answer": [
    "C"
   ],
-  "explanation": "Đáp án C. AWS Serverless Application Repository là nơi các tổ chức công bố ứng dụng serverless đóng gói bằng SAM template. Khi deploy, CloudFormation tạo cùng lúc function, quyền và trigger trong account của viện.\nA — ECR Public Gallery chỉ phát hành container image. Kéo image về không tạo ra function, quyền hay trigger.\nB — CodeBuild biên dịch và kiểm thử code đã có sẵn, không phải kho ứng dụng của cộng đồng.\nD — Service Catalog chỉ chứa sản phẩm do chính tổ chức chuẩn bị từ trước, trong khi viện chưa có gì và muốn tìm bản do bên khác công bố.\nGhi nhớ: Tìm ứng dụng serverless viết sẵn để deploy ngay thì vào Serverless Application Repository.",
+  "explanation": "Đáp án C. AWS Serverless Application Repository là nơi các tổ chức công bố ứng dụng serverless đóng gói bằng SAM template. Khi deploy, CloudFormation tạo cùng lúc function, quyền và trigger trong account của viện.\nA — ECR Public Gallery chỉ phát hành container image. Kéo image về không tạo ra function, quyền hay trigger.\nB — CodeBuild biên dịch và kiểm thử code đã có sẵn, không phải kho ứng dụng của cộng đồng.\nD — Portfolio của Service Catalog chỉ có sản phẩm mà quản trị viên đã đưa vào từ trước, trong khi viện chưa có gì và muốn tìm bản do bên khác công bố.\nGhi nhớ: Tìm ứng dụng serverless viết sẵn để deploy ngay thì vào Serverless Application Repository.",
   "references": [
    "https://docs.aws.amazon.com/serverlessrepo/latest/devguide/what-is-serverlessrepo.html"
   ]

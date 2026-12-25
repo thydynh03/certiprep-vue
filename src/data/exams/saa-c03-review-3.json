@@ -260,10 +260,11 @@
   "answer": [
    "B"
   ],
-  "explanation": "Đáp án B. Dừng instance chỉ dừng tiền compute. Volume EBS vẫn được cấp phát nên tính theo GB-tháng cho cả tháng. Với 18 TB, đây là khoản lớn. Muốn giảm thì thu nhỏ dung lượng thừa, chọn loại rẻ hơn, hoặc snapshot rồi xóa volume không dùng.\nA — Instance On-Demand ở trạng thái stopped không bị tính tiền giờ. Cost Explorer cũng cho thấy số giờ đúng như dự kiến.\nC — Lambda chỉ tính lúc code chạy, vài lần mỗi ngày tốn gần như không đáng kể.\nD — Volume EBS chỉ sao chép bên trong một AZ, và việc đó không phát sinh phí truyền tải.\nGhi nhớ: Dừng instance không làm dừng phí EBS. Khi dự toán, hãy tính tiền ổ đĩa cho trọn tháng.",
+  "explanation": "Đáp án B. Dừng instance chỉ dừng tiền compute. Volume EBS vẫn được cấp phát nên tính theo GB-tháng cho cả tháng. Với 18 TB, đây là khoản lớn. Muốn giảm thì chuyển dữ liệu sang volume nhỏ hơn (EBS không cho giảm size tại chỗ), chọn loại rẻ hơn, hoặc snapshot rồi xóa volume không dùng.\nA — Instance On-Demand ở trạng thái stopped không bị tính tiền giờ. Cost Explorer cũng cho thấy số giờ đúng như dự kiến.\nC — Lambda chỉ tính lúc code chạy, vài lần mỗi ngày tốn gần như không đáng kể.\nD — Volume EBS thông thường chỉ sao chép bên trong một AZ. Loại multi-AZ có sao chép sang AZ thứ hai, nhưng giá đã gồm phần này nên không có phí truyền tải riêng.\nGhi nhớ: Dừng instance không làm dừng phí EBS. Khi dự toán, hãy tính tiền ổ đĩa cho trọn tháng.",
   "references": [
    "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html",
-   "https://aws.amazon.com/ebs/pricing/"
+   "https://aws.amazon.com/ebs/pricing/",
+   "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-multi-az-volumes.html"
   ]
  },
  {
@@ -914,7 +915,7 @@
   "answer": [
    "D"
   ],
-  "explanation": "Đáp án D. S3 lưu file lớn với giá thấp, bền và chịu được lượng ghi song song lớn. DynamoDB chỉ giữ một item nhỏ cho mỗi sample ID, tra cứu theo key nhanh, chịu được đợt ghi dồn và có sẵn ở nhiều AZ. Không còn phí license.\nA — Item của DynamoDB tối đa 400 KB, không chứa nổi ảnh 35 MB.\nB — Vẫn trả license, lưu BLOB đắt, và mọi lượt ghi vẫn dồn vào một primary.\nC — Volume EBS nằm trong một AZ và phụ thuộc một instance, nên không có tính sẵn sàng cao.\nGhi nhớ: File lớn, tra theo một key thì để file trong S3 và để con trỏ trong DynamoDB.",
+  "explanation": "Đáp án D. S3 lưu file lớn với giá thấp, bền và chịu được lượng ghi song song lớn. DynamoDB chỉ giữ một item nhỏ cho mỗi sample ID, tra cứu theo key nhanh, chịu được đợt ghi dồn và có sẵn ở nhiều AZ. Không còn phí license.\nA — Item của DynamoDB tối đa 400 KB, không chứa nổi ảnh 35 MB.\nB — Vẫn trả license, lưu BLOB đắt, và mọi lượt ghi vẫn dồn vào một primary.\nC — Mọi lượt đọc ghi file và index đều qua một instance duy nhất, máy đó hỏng là dịch vụ dừng, nên không có tính sẵn sàng cao.\nGhi nhớ: File lớn, tra theo một key thì để file trong S3 và để con trỏ trong DynamoDB.",
   "references": [
    "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-use-s3-too.html"
   ]
@@ -1250,9 +1251,10 @@
   "answer": [
    "D"
   ],
-  "explanation": "Đáp án D. DAX dùng cùng API với DynamoDB, nên ứng dụng chỉ cần đổi client và endpoint. Nó là cache read-through và write-through, trả dữ liệu đọc lặp lại trong vài micro giây.\nA — ElastiCache cũng nhanh, nhưng nhóm phải viết thêm code đọc cache, nạp cache và xóa dữ liệu cũ, điều mà đề cấm.\nB — Thêm read capacity chỉ chống throttle. Bảng không bị throttle, và mỗi lần đọc vẫn mất cỡ mili giây.\nC — Strongly consistent read cho dữ liệu mới nhất nhưng tốn gấp đôi capacity và không nhanh hơn.\nGhi nhớ: Đọc DynamoDB cỡ micro giây mà gần như không sửa code thì chọn DAX.",
+  "explanation": "Đáp án D. DAX dùng cùng API với DynamoDB, nên ứng dụng chỉ cần đổi client và endpoint. Nó là cache read-through và write-through, trả dữ liệu đọc lặp lại trong vài micro giây.\nA — Tự kiểm tra cache trước mỗi lần đọc nghĩa là nhóm phải viết thêm code đọc cache, nạp cache và xóa dữ liệu cũ, điều mà đề cấm. Từ tháng 11/2026, ElastiCache Serverless for Valkey có thêm tính năng DynamoDB caching không cần đoạn code này, nhưng phương án A không dùng tính năng đó.\nB — Thêm read capacity chỉ chống throttle. Bảng không bị throttle, và mỗi lần đọc vẫn mất cỡ mili giây.\nC — Strongly consistent read cho dữ liệu mới nhất nhưng tốn gấp đôi capacity và không nhanh hơn.\nGhi nhớ: Đọc DynamoDB cỡ micro giây mà gần như không sửa code thì chọn DAX.",
   "references": [
-   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
+   "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html",
+   "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/ddb-caching-comparison-dax.html"
   ]
  },
  {
@@ -1812,11 +1814,11 @@
   "options": [
    {
     "key": "A",
-    "text": "A Route 53 Resolver outbound endpoint, and a forwarding rule for clinic.internal that is associated with the VPC."
+    "text": "A Route 53 VPC Resolver outbound endpoint, and a forwarding rule for clinic.internal that is associated with the VPC."
    },
    {
     "key": "B",
-    "text": "A Route 53 Resolver inbound endpoint, and conditional forwarders for clinic.internal on the head office DNS servers."
+    "text": "A Route 53 VPC Resolver inbound endpoint, and conditional forwarders for clinic.internal on the head office DNS servers."
    },
    {
     "key": "C",
@@ -1830,10 +1832,11 @@
   "answer": [
    "A"
   ],
-  "explanation": "Đáp án A. Truy vấn xuất phát từ VPC và cần đi ra DNS server ở văn phòng, nên cần outbound endpoint. Forwarding rule cho Resolver biết tên miền nào phải chuyển tiếp và chuyển tới địa chỉ nào qua Direct Connect.\nB — Inbound endpoint phục vụ chiều ngược lại: máy ở văn phòng phân giải tên nằm trong AWS.\nC — Private hosted zone buộc phải chép record và đồng bộ liên tục, trái yêu cầu chỉ duy trì ở một nơi.\nD — Public hosted zone đưa thông tin tên miền nội bộ ra ngoài internet, trong khi record phải được giữ kín.\nGhi nhớ: VPC hỏi DNS on-premises thì dùng outbound endpoint và rule; on-premises hỏi DNS trong AWS thì dùng inbound endpoint.",
+  "explanation": "Đáp án A. Truy vấn xuất phát từ VPC và cần đi ra DNS server ở văn phòng, nên cần outbound endpoint. Forwarding rule cho Route 53 VPC Resolver (tên cũ là Route 53 Resolver) biết tên miền nào phải chuyển tiếp và chuyển tới địa chỉ nào qua Direct Connect.\nB — Inbound endpoint phục vụ chiều ngược lại: máy ở văn phòng phân giải tên nằm trong AWS.\nC — Private hosted zone buộc phải chép record và đồng bộ liên tục, trái yêu cầu chỉ duy trì ở một nơi.\nD — Public hosted zone đưa thông tin tên miền nội bộ ra ngoài internet, trong khi record phải được giữ kín.\nGhi nhớ: VPC hỏi DNS on-premises thì dùng outbound endpoint và rule; on-premises hỏi DNS trong AWS thì dùng inbound endpoint.",
   "references": [
    "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-forwarding-outbound-queries.html",
-   "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-overview-DSN-queries-to-vpc.html"
+   "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-overview-DSN-queries-to-vpc.html",
+   "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html"
   ]
  },
  {

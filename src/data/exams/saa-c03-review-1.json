@@ -286,7 +286,7 @@
   "answer": [
    "C"
   ],
-  "explanation": "Đáp án C. Ba node ở ba AZ nên mất một AZ vẫn còn hai node giữ quorum, availability group tự failover. FSx for Windows File Server bản Multi-AZ cung cấp SMB share cho witness và backup, và share này cũng failover sang AZ khác. Đội DBA vẫn toàn quyền cấu hình trên EC2.\nA — Tất cả nằm trong một AZ, AZ đó hỏng là cả cluster dừng. Share đặt trên một node cũng mất theo.\nB — EBS volume, kể cả Multi-Attach, chỉ gắn được trong một AZ nên không dùng chung cho node ở ba AZ.\nD — S3 là object storage, không có giao thức SMB nên Windows cluster không dùng làm file share được.\nGhi nhớ: Tự quản SQL Server HA trên EC2 thì đặt node ở nhiều AZ, SMB share dùng FSx for Windows Multi-AZ.",
+  "explanation": "Đáp án C. Ba node ở ba AZ nên mất một AZ vẫn còn hai node giữ quorum, availability group tự failover. FSx for Windows File Server bản Multi-AZ cung cấp SMB share cho witness và backup, và share này cũng failover sang AZ khác. Đội DBA vẫn toàn quyền cấu hình trên EC2.\nA — Tất cả nằm trong một AZ, AZ đó hỏng là cả cluster dừng. Share đặt trên một node cũng mất theo.\nB — Multi-Attach chỉ gắn volume vào các instance trong cùng một AZ, nên không dùng chung cho node ở ba AZ.\nD — S3 là object storage, không có giao thức SMB nên Windows cluster không dùng làm file share được.\nGhi nhớ: Tự quản SQL Server HA trên EC2 thì đặt node ở nhiều AZ, SMB share dùng FSx for Windows Multi-AZ.",
   "references": [
    "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/high-availability-multiAZ.html",
    "https://docs.aws.amazon.com/fsx/latest/WindowsGuide/sql-server.html"
